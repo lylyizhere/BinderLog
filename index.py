@@ -92,6 +92,11 @@ TRADUCOES_NAVEGACAO = {
         "English": "Photos",
         "Español": "Fotos",
     },
+    "aba_pendencias": {
+        "Português (Brasil)": "Pendências",
+        "English": "Pending",
+        "Español": "Pendientes",
+    },
     "aba_importar_csv": {
         "Português (Brasil)": "Importar CSV",
         "English": "Import CSV",
@@ -1273,6 +1278,15 @@ def init_db():
     run("ALTER TABLE colecao_eventos ADD COLUMN IF NOT EXISTS marcadores INTEGER NOT NULL DEFAULT 1")
     run("ALTER TABLE colecao_eventos ADD COLUMN IF NOT EXISTS conquistada BOOLEAN NOT NULL DEFAULT FALSE")
     run("ALTER TABLE colecao_eventos ADD COLUMN IF NOT EXISTS descricao TEXT")
+    run("""CREATE TABLE IF NOT EXISTS colecao_historico_conquistas (
+        id SERIAL PRIMARY KEY,
+        colecao_id INTEGER NOT NULL REFERENCES colecao(id) ON DELETE CASCADE,
+        membro_id INTEGER REFERENCES colecao_membros(id) ON DELETE CASCADE,
+        tipo TEXT NOT NULL,
+        registro_id INTEGER NOT NULL,
+        nome TEXT NOT NULL,
+        nivel INTEGER NOT NULL DEFAULT 1,
+        conquistada_em TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
 
     politica_colecao = (
         "owner_id = current_setting('binderlog.user_sub', true) OR "
@@ -1285,6 +1299,7 @@ def init_db():
         "colecao_membros",
         "colecao_eras",
         "colecao_eventos",
+        "colecao_historico_conquistas",
     ):
         run(f"ALTER TABLE {tabela} ENABLE ROW LEVEL SECURITY")
         run(f"ALTER TABLE {tabela} FORCE ROW LEVEL SECURITY")
@@ -1323,6 +1338,44 @@ def init_db():
     if siglas_eras_atualizadas:
         run_many("UPDATE colecao_eras SET sigla=? WHERE id=?", siglas_eras_atualizadas)
     run("UPDATE colecao_eras SET conquistada=TRUE WHERE diamantes>=3 AND conquistada=FALSE")
+    eras_conquistadas = q(
+        "SELECT id, colecao_id, membro_id, nome, diamantes FROM colecao_eras "
+        "WHERE conquistada=TRUE"
+    )
+    if not eras_conquistadas.empty:
+        for era in eras_conquistadas.itertuples():
+            existente = q(
+                "SELECT id FROM colecao_historico_conquistas "
+                "WHERE tipo='era' AND registro_id=? LIMIT 1",
+                (int(era.id),),
+            )
+            if existente.empty:
+                run(
+                    "INSERT INTO colecao_historico_conquistas "
+                    "(colecao_id, membro_id, tipo, registro_id, nome, nivel) "
+                    "VALUES (?,?,?,?,?,?)",
+                    (int(era.colecao_id), era.membro_id, "era", int(era.id),
+                     era.nome, int(era.diamantes)),
+                )
+    eventos_conquistados = q(
+        "SELECT id, colecao_id, membro_id, nome, marcadores "
+        "FROM colecao_eventos WHERE conquistada=TRUE"
+    )
+    if not eventos_conquistados.empty:
+        for evento in eventos_conquistados.itertuples():
+            existente = q(
+                "SELECT id FROM colecao_historico_conquistas "
+                "WHERE tipo='evento' AND registro_id=? LIMIT 1",
+                (int(evento.id),),
+            )
+            if existente.empty:
+                run(
+                    "INSERT INTO colecao_historico_conquistas "
+                    "(colecao_id, membro_id, tipo, registro_id, nome, nivel) "
+                    "VALUES (?,?,?,?,?,?)",
+                    (int(evento.colecao_id), evento.membro_id, "evento", int(evento.id),
+                     evento.nome, int(evento.marcadores)),
+                )
     try:
         run("UPDATE colecao SET idol=? WHERE idol IN ('Todos os membros', '-')",
             (GRUPO_COMPLETO,))
@@ -1793,9 +1846,12 @@ def adicionar_evento(card_id, membro_id=None):
         return
 
     marcador = marcadores_evento(nome)
-    run("INSERT INTO colecao_eventos "
-        "(colecao_id, membro_id, nome, sigla, marcadores) VALUES (?,?,?,?,?)",
-        (int(card_id), membro_id, nome, sigla_evento(nome), marcador))
+    novo_evento = q(
+        "INSERT INTO colecao_eventos "
+        "(colecao_id, membro_id, nome, sigla, marcadores, conquistada) "
+        "VALUES (?,?,?,?,?,FALSE) RETURNING id",
+        (int(card_id), membro_id, nome, sigla_evento(nome), marcador),
+    )
     st.session_state[chave_nome] = ""
     st.session_state[f"{prefixo}_marcadores"] = 1
     st.session_state.pop(chave_erro, None)
@@ -1804,20 +1860,46 @@ def adicionar_evento(card_id, membro_id=None):
 def atualizar_era(era_id, nome, diamantes, conquistada):
     if nome.strip():
         conquistada = era_conquistada(diamantes, conquistada)
+        anterior = q(
+            "SELECT colecao_id, membro_id, conquistada FROM colecao_eras WHERE id=?",
+            (int(era_id),),
+        )
         run(
             "UPDATE colecao_eras SET nome=?, sigla=?, diamantes=?, conquistada=? WHERE id=?",
             (nome.strip(), sigla_evento(nome), int(diamantes), bool(conquistada), int(era_id)),
         )
+        if conquistada and not anterior.empty and not bool(anterior.iloc[0]["conquistada"]):
+            registrar_conquista(
+                "era",
+                int(anterior.iloc[0]["colecao_id"]),
+                anterior.iloc[0]["membro_id"],
+                int(era_id),
+                nome.strip(),
+                int(diamantes),
+            )
         st.rerun()
 
 
 def atualizar_evento(evento_id, nome, marcadores, conquistada):
     if nome.strip():
         marcadores = marcadores_evento(nome)
+        anterior = q(
+            "SELECT colecao_id, membro_id, conquistada FROM colecao_eventos WHERE id=?",
+            (int(evento_id),),
+        )
         run(
             "UPDATE colecao_eventos SET nome=?, sigla=?, marcadores=?, conquistada=? WHERE id=?",
             (nome.strip(), sigla_evento(nome), int(marcadores), bool(conquistada), int(evento_id)),
         )
+        if conquistada and not anterior.empty and not bool(anterior.iloc[0]["conquistada"]):
+            registrar_conquista(
+                "evento",
+                int(anterior.iloc[0]["colecao_id"]),
+                anterior.iloc[0]["membro_id"],
+                int(evento_id),
+                nome.strip(),
+                int(marcadores),
+            )
         st.rerun()
 
 
@@ -1829,6 +1911,21 @@ def excluir_era(era_id):
 def excluir_evento(evento_id):
     run("DELETE FROM colecao_eventos WHERE id=?", (int(evento_id),))
     st.rerun()
+
+
+def registrar_conquista(tipo, colecao_id, membro_id, registro_id, nome, nivel):
+    existente = q(
+        "SELECT id FROM colecao_historico_conquistas "
+        "WHERE tipo=? AND registro_id=? LIMIT 1",
+        (tipo, int(registro_id)),
+    )
+    if existente.empty:
+        run(
+            "INSERT INTO colecao_historico_conquistas "
+            "(colecao_id, membro_id, tipo, registro_id, nome, nivel) "
+            "VALUES (?,?,?,?,?,?)",
+            (int(colecao_id), membro_id, tipo, int(registro_id), nome, int(nivel)),
+        )
 
 
 def renderizar_eras_eventos(card_id, membro_id=None, nome_membro=None):
@@ -1912,8 +2009,9 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
             if not nome_era.strip():
                 st.error(texto_detalhe("nome_sigla_era_obrigatorios"))
             else:
-                run("INSERT INTO colecao_eras "
-                    "(colecao_id, membro_id, nome, sigla, diamantes, conquistada) VALUES (?,?,?,?,?,?)",
+                nova_era = q("INSERT INTO colecao_eras "
+                    "(colecao_id, membro_id, nome, sigla, diamantes, conquistada) "
+                    "VALUES (?,?,?,?,?,?) RETURNING id",
                     (int(card_id), membro_id, nome_era.strip(), sigla_era.strip(),
                      int(diamantes_era), era_conquistada(diamantes_era)))
                 st.rerun()
@@ -2474,11 +2572,12 @@ renderizar_cabecalho(
     st.session_state.get("authenticated_user_picture", ""),
 )
 
-tab_painel, tab_tabela, tab_fotos, tab_imp = st.tabs(
+tab_painel, tab_tabela, tab_fotos, tab_pendencias, tab_imp = st.tabs(
     [
         texto_navegacao("aba_painel"),
         texto_navegacao("aba_tabela"),
         texto_navegacao("aba_fotos"),
+        texto_navegacao("aba_pendencias"),
         texto_navegacao("aba_importar_csv"),
     ]
 )
@@ -2583,12 +2682,24 @@ with tab_painel:
                 label_visibility="collapsed",
                 key="p_prio",
             )
+            status_visivel = st.segmented_control(
+                "Status",
+                ["Todos", "Incompletos", "Concluídos", "Sem foto"],
+                default="Todos",
+                key="p_status",
+            )
             vis = base_df
             if busca:
                 vis = vis[vis["idol"].str.contains(busca, case=False, regex=False)
                           | vis["grupo"].str.contains(busca, case=False, regex=False)]
             if prios:
                 vis = vis[vis["prioridade"].isin(prios)]
+            if status_visivel == "Incompletos":
+                vis = vis[vis["faltam"] > 0]
+            elif status_visivel == "Concluídos":
+                vis = vis[vis["faltam"] <= 0]
+            elif status_visivel == "Sem foto":
+                vis = vis[vis["url_foto"].isna()]
             vis = ordenar(vis, ordem)
             vis = vis.copy()
             n = st.session_state.setdefault("n_cards", 12)
@@ -2896,6 +3007,156 @@ with tab_fotos:
                         (_url(nova), int(sel_id)),
                     )
                     st.rerun()
+
+# ---------------------------------------------------------------- Pendências
+with tab_pendencias:
+    st.subheader(texto_navegacao("aba_pendencias"))
+    bots_pendencias = sorted(df_all["bot"].dropna().unique())
+    bot_pendente = st.selectbox(
+        texto_tabela("bot"),
+        [texto_painel("todos")] + bots_pendencias,
+        key="pendencias_bot",
+    )
+    df_pendencias = (
+        df_all
+        if bot_pendente == texto_painel("todos")
+        else df_all[df_all["bot"] == bot_pendente]
+    )
+
+    cartas_faltantes = int(df_pendencias["faltam"].clip(lower=0).sum())
+    sem_foto = int(df_pendencias["url_foto"].isna().sum())
+    contagem_urls = df_pendencias["url_foto"].dropna().value_counts()
+    repetidas = int((contagem_urls[contagem_urls > 1] - 1).sum())
+
+    card_ids = df_pendencias["id"].tolist()
+    if card_ids:
+        eras_pendentes = q(
+            "SELECT e.id, c.bot, c.grupo, c.idol, e.nome, e.diamantes "
+            "FROM colecao_eras e JOIN colecao c ON c.id=e.colecao_id "
+            "WHERE e.colecao_id = ANY(?) AND e.conquistada=FALSE "
+            "ORDER BY c.bot, c.idol, e.nome",
+            (card_ids,),
+        )
+        eventos_pendentes = q(
+            "SELECT e.id, c.bot, c.grupo, c.idol, e.nome, e.marcadores "
+            "FROM colecao_eventos e JOIN colecao c ON c.id=e.colecao_id "
+            "WHERE e.colecao_id = ANY(?) AND e.conquistada=FALSE "
+            "ORDER BY c.bot, c.idol, e.nome",
+            (card_ids,),
+        )
+    else:
+        eras_pendentes = pd.DataFrame()
+        eventos_pendentes = pd.DataFrame()
+
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric(texto_tabela("faltam"), cartas_faltantes)
+    c2.metric(texto_fotos("sem_foto_contagem", quantidade=sem_foto), sem_foto)
+    c3.metric(texto_detalhe("eras"), len(eras_pendentes))
+    c4.metric(texto_detalhe("eventos"), len(eventos_pendentes))
+    c5.metric("Repetidas", repetidas)
+
+    if cartas_faltantes:
+        st.subheader(texto_tabela("faltam"))
+        faltantes = df_pendencias[df_pendencias["faltam"] > 0].copy()
+        faltantes = ordenar(faltantes, "Mais cartas faltando")
+        st.dataframe(
+            faltantes[["bot", "grupo", "idol", "possuo", "total", "faltam", "prioridade"]],
+            hide_index=True,
+            width="stretch",
+        )
+        st.download_button(
+            "⬇️ Cartas faltantes",
+            faltantes[["bot", "grupo", "idol", "possuo", "total", "faltam", "prioridade"]].to_csv(index=False),
+            "cartas_faltantes.csv",
+            "text/csv",
+            key="download_cartas_faltantes",
+        )
+
+    if sem_foto:
+        st.subheader(texto_fotos("ajuste_individual"))
+        st.dataframe(
+            df_pendencias[df_pendencias["url_foto"].isna()][["bot", "grupo", "idol", "faltam"]],
+            hide_index=True,
+            width="stretch",
+        )
+
+    if not eras_pendentes.empty:
+        st.subheader(texto_detalhe("eras"))
+        eras_exibicao = eras_pendentes.rename(columns={
+            "grupo": texto_tabela("grupo"),
+            "idol": texto_tabela("idol"),
+            "nome": texto_detalhe("nome_era"),
+            "diamantes": texto_detalhe("diamantes_era"),
+        })
+        st.dataframe(
+            eras_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
+                           texto_detalhe("nome_era"), texto_detalhe("diamantes_era")]],
+            hide_index=True,
+            width="stretch",
+        )
+        st.download_button(
+            "⬇️ Eras pendentes",
+            eras_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
+                           texto_detalhe("nome_era"), texto_detalhe("diamantes_era")]].to_csv(index=False),
+            "eras_pendentes.csv",
+            "text/csv",
+            key="download_eras_pendentes",
+        )
+
+    if not eventos_pendentes.empty:
+        st.subheader(texto_detalhe("eventos"))
+        eventos_exibicao = eventos_pendentes.rename(columns={
+            "grupo": texto_tabela("grupo"),
+            "idol": texto_tabela("idol"),
+            "nome": texto_detalhe("nome_evento"),
+            "marcadores": texto_detalhe("marcadores"),
+        })
+        st.dataframe(
+            eventos_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
+                              texto_detalhe("nome_evento"), texto_detalhe("marcadores")]],
+            hide_index=True,
+            width="stretch",
+        )
+        st.download_button(
+            "⬇️ Eventos pendentes",
+            eventos_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
+                              texto_detalhe("nome_evento"), texto_detalhe("marcadores")]].to_csv(index=False),
+            "eventos_pendentes.csv",
+            "text/csv",
+            key="download_eventos_pendentes",
+        )
+
+    if eras_pendentes.empty and eventos_pendentes.empty:
+        st.success(texto_detalhe("nada_faltando"))
+
+    st.subheader("Histórico de conquistas")
+    card_ids_historico = df_pendencias["id"].tolist()
+    if card_ids_historico:
+        historico = q(
+            "SELECT h.tipo, h.nome, h.nivel, h.conquistada_em, c.bot, c.grupo, c.idol "
+            "FROM colecao_historico_conquistas h "
+            "JOIN colecao c ON c.id=h.colecao_id "
+            "WHERE h.colecao_id = ANY(?) "
+            "ORDER BY h.conquistada_em DESC",
+            (card_ids_historico,),
+        )
+    else:
+        historico = pd.DataFrame()
+
+    if historico.empty:
+        st.caption("Nenhuma conquista registrada ainda.")
+    else:
+        historico["conquistada_em"] = pd.to_datetime(
+            historico["conquistada_em"], utc=True
+        ).dt.tz_convert(None)
+        historico["mes"] = historico["conquistada_em"].dt.strftime("%Y-%m")
+        por_mes = historico.groupby("mes").size()
+        st.bar_chart(por_mes)
+        st.dataframe(
+            historico[["conquistada_em", "tipo", "nome", "nivel", "bot", "grupo", "idol"]],
+            hide_index=True,
+            width="stretch",
+        )
 
 # ---------------------------------------------------------------- Importar CSV
 with tab_imp:
