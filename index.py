@@ -255,6 +255,8 @@ TRADUCOES_NAVEGACAO = {
             "falta_era": "{quantidade} era(s) faltando",
             "falta_evento": "{quantidade} evento(s) faltando",
             "nada_faltando": "Tudo concluído",
+            "diamante_faltando": "Falta {diamantes}",
+            "diamantes_faltantes": "Faltam {diamantes}",
             "nome_evento": "Nome do evento",
             "sigla_gerada": "Sigla gerada: {sigla}",
             "marcadores_happy_birthday": "Marcadores do Happy Birthday",
@@ -314,6 +316,8 @@ TRADUCOES_NAVEGACAO = {
             "falta_era": "{quantidade} era(s) missing",
             "falta_evento": "{quantidade} event(s) missing",
             "nada_faltando": "Everything completed",
+            "diamante_faltando": "Missing {diamantes}",
+            "diamantes_faltantes": "Missing {diamantes}",
             "nome_evento": "Event name",
             "sigla_gerada": "Generated abbreviation: {sigla}",
             "marcadores_happy_birthday": "Happy Birthday markers",
@@ -373,6 +377,8 @@ TRADUCOES_NAVEGACAO = {
             "falta_era": "{quantidade} era(s) pendientes",
             "falta_evento": "{quantidade} evento(s) pendientes",
             "nada_faltando": "Todo completado",
+            "diamante_faltando": "Falta {diamantes}",
+            "diamantes_faltantes": "Faltan {diamantes}",
             "nome_evento": "Nombre del evento",
             "sigla_gerada": "Abreviatura generada: {sigla}",
             "marcadores_happy_birthday": "Marcadores de Happy Birthday",
@@ -1089,6 +1095,37 @@ def eh_happy_birthday(nome):
     return re.sub(r"[^a-z]", "", str(nome).casefold()) == "happybirthday"
 
 
+def era_conquistada(diamantes, conquistada=False):
+    return int(diamantes) >= 3 or bool(conquistada)
+
+
+def diamantes_faltantes(diamantes):
+    atual = int(diamantes)
+    return [nivel for nivel in (2, 3) if nivel > atual]
+
+
+def texto_diamantes_faltantes(diamantes):
+    faltantes = diamantes_faltantes(diamantes)
+    if not faltantes:
+        return texto_detalhe("nada_faltando")
+
+    idioma = st.session_state.get("idioma_interface", IDIOMAS[0])
+    atual = int(diamantes)
+
+    if len(faltantes) == 1:
+        if idioma == "Português (Brasil)":
+            return f"Tenho {atual}d; falta apenas a {faltantes[0]}d"
+        if idioma == "English":
+            return f"I have {atual}d; missing only {faltantes[0]}d"
+        return f"Tengo {atual}d; solo falta la {faltantes[0]}d"
+
+    if idioma == "Português (Brasil)":
+        return f"Tenho {atual}d; faltam a 2d e a 3d"
+    if idioma == "English":
+        return f"I have {atual}d; missing 2d and 3d"
+    return f"Tengo {atual}d; faltan las 2d y 3d"
+
+
 def icone_evento(nome):
     termo = re.sub(r"[^a-z0-9]", "", str(nome).casefold())
     icones = (
@@ -1230,6 +1267,7 @@ def init_db():
     ]
     if siglas_eras_atualizadas:
         run_many("UPDATE colecao_eras SET sigla=? WHERE id=?", siglas_eras_atualizadas)
+    run("UPDATE colecao_eras SET conquistada=TRUE WHERE diamantes>=3 AND conquistada=FALSE")
     try:
         run("UPDATE colecao SET idol=? WHERE idol IN ('Todos os membros', '-')",
             (GRUPO_COMPLETO,))
@@ -1712,6 +1750,7 @@ def adicionar_evento(card_id, membro_id=None):
 
 def atualizar_era(era_id, nome, diamantes, conquistada):
     if nome.strip():
+        conquistada = era_conquistada(diamantes, conquistada)
         run(
             "UPDATE colecao_eras SET nome=?, sigla=?, diamantes=?, conquistada=? WHERE id=?",
             (nome.strip(), sigla_evento(nome), int(diamantes), bool(conquistada), int(era_id)),
@@ -1767,7 +1806,10 @@ def renderizar_eras_eventos(card_id, membro_id=None, nome_membro=None):
 
 def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resumo):
     st.caption(f"{texto_detalhe('resumo')}: {resumo}")
-    eras_faltando = int((~eras["conquistada"].fillna(False)).sum()) if not eras.empty else 0
+    eras_faltando = int(sum(
+        not era_conquistada(era.diamantes, era.conquistada)
+        for era in eras.itertuples()
+    )) if not eras.empty else 0
     eventos_faltando = int((~eventos["conquistada"].fillna(False)).sum()) if not eventos.empty else 0
     c1, c2 = st.columns(2)
     with c1:
@@ -1802,9 +1844,9 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
                 st.error(texto_detalhe("nome_sigla_era_obrigatorios"))
             else:
                 run("INSERT INTO colecao_eras "
-                    "(colecao_id, membro_id, nome, sigla, diamantes) VALUES (?,?,?,?,?)",
+                    "(colecao_id, membro_id, nome, sigla, diamantes, conquistada) VALUES (?,?,?,?,?,?)",
                     (int(card_id), membro_id, nome_era.strip(), sigla_era.strip(),
-                     int(diamantes_era)))
+                     int(diamantes_era), era_conquistada(diamantes_era)))
                 st.rerun()
 
         if eras.empty:
@@ -1812,9 +1854,12 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
         else:
             for era in eras.itertuples():
                 diamantes = "💎" * int(era.diamantes)
-                estado = texto_detalhe("conquistada") if bool(era.conquistada) else texto_detalhe("faltando")
+                conquistada = era_conquistada(era.diamantes, era.conquistada)
+                estado = texto_detalhe("conquistada") if conquistada else texto_detalhe("faltando")
                 with st.container(border=True):
-                    st.markdown(f"{'✅' if bool(era.conquistada) else '⭕'} **{esc(era.nome)}** · `{esc(era.sigla)}` · {diamantes} · {estado}")
+                    st.markdown(f"{'✅' if conquistada else '⭕'} **{esc(era.nome)}** · `{esc(era.sigla)}` · {diamantes} · {estado}")
+                    if not conquistada:
+                        st.caption(texto_diamantes_faltantes(era.diamantes))
                     with st.expander(texto_detalhe("editar")):
                         nome = st.text_input(texto_detalhe("nome_era"), value=era.nome, key=f"era_nome_{era.id}")
                         st.caption(texto_detalhe("sigla_gerada", sigla=sigla_evento(nome) or "—"))
@@ -1822,8 +1867,13 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
                                                    index=int(era.diamantes) - 1,
                                                    format_func=lambda n: "💎" * n,
                                                    key=f"era_diamantes_{era.id}")
-                        conquistada = st.checkbox(texto_detalhe("conquistada"), value=bool(era.conquistada),
-                                                  key=f"era_conquistada_{era.id}")
+                        conquistada_automatica = int(n_diamantes) >= 3
+                        conquistada = st.checkbox(
+                            texto_detalhe("conquistada"),
+                            value=era_conquistada(n_diamantes, era.conquistada),
+                            key=f"era_conquistada_{era.id}",
+                            disabled=conquistada_automatica,
+                        )
                         c_salvar, c_excluir = st.columns(2)
                         c_salvar.button(texto_detalhe("editar"), key=f"era_salvar_{era.id}",
                                         on_click=atualizar_era,
@@ -2252,8 +2302,11 @@ if card_selecionado:
                 st.caption(texto_detalhe("registros_anteriores"))
                 for era in eras_sem_membro.itertuples():
                     diamantes = "💎" * int(era.diamantes)
-                    estado = texto_detalhe("conquistada") if bool(era.conquistada) else texto_detalhe("faltando")
-                    st.markdown(f"{'✅' if bool(era.conquistada) else '⭕'} **{esc(era.nome)}** · `{esc(era.sigla)}` · {diamantes} · {estado}")
+                    conquistada = era_conquistada(era.diamantes, era.conquistada)
+                    estado = texto_detalhe("conquistada") if conquistada else texto_detalhe("faltando")
+                    st.markdown(f"{'✅' if conquistada else '⭕'} **{esc(era.nome)}** · `{esc(era.sigla)}` · {diamantes} · {estado}")
+                    if not conquistada:
+                        st.caption(texto_diamantes_faltantes(era.diamantes))
                 for evento in eventos_sem_membro.itertuples():
                     estado = texto_detalhe("conquistada") if bool(evento.conquistada) else texto_detalhe("faltando")
                     st.markdown(
