@@ -1103,6 +1103,29 @@ def era_conquistada(diamantes, conquistada=False):
     return int(diamantes) >= 3 or bool(conquistada)
 
 
+def era_estilo(bot):
+    bot_normalizado = str(bot).strip().casefold()
+    if bot_normalizado in ("aeri", "jisoo"):
+        return "stars"
+    if bot_normalizado in ("felix", "haewon"):
+        return "five_point_stars"
+    if bot_normalizado == "hanbin":
+        return "white_hearts"
+    return "diamonds"
+
+
+def era_visual(nivel, bot):
+    nivel = int(nivel)
+    estilo = era_estilo(bot)
+    if estilo == "stars":
+        return ("✦" * nivel) + f" {nivel}s"
+    if estilo == "five_point_stars":
+        return ("⭐" * nivel) + f" {nivel}s"
+    if estilo == "white_hearts":
+        return ("🤍" * nivel) + f" {nivel}h"
+    return ("💎" * nivel) + f" {nivel}d"
+
+
 def diamantes_faltantes(diamantes):
     atual = int(diamantes)
     return [nivel for nivel in (2, 3) if nivel > atual]
@@ -1155,7 +1178,7 @@ def icone_evento(nome):
         (("pride",), "🏳️‍🌈"),
         (("school",), "🏫"),
         (("spring",), "🌸"),
-        (("ships", "ship"), "🚢"),
+        (("ships", "ship", "relationship", "relacionamento", "casal"), "💕"),
         (("sleepover", "pajama"), "🌙"),
         (("sugarpop",), "🍭"),
         (("squidgames",), "🦑"),
@@ -1166,17 +1189,8 @@ def icone_evento(nome):
         (("taco",), "🌮"),
         (("verano", "summer"), "☀️"),
         (("winter",), "❄️"),
-        (("concert", "worldtour", "tour"), "🎤"),
-        (("showcase", "premiere"), "🎬"),
-        (("award", "awards"), "🏆"),
-        (("festival",), "🎪"),
-        (("anniversary",), "🎉"),
-        (("comeback", "release", "album"), "🎵"),
-        (("livestream", "onlineconcert", "broadcast"), "📹"),
-        (("popup", "popupevent"), "🛍️"),
         (("christmas", "xmas"), "🎄"),
         (("halloween",), "🎃"),
-        (("seasonsgreetings",), "🎁"),
     )
     return next((icone for termos, icone in icones
                  if any(termo_evento in termo for termo_evento in termos)), "📅")
@@ -1818,6 +1832,8 @@ def excluir_evento(evento_id):
 
 
 def renderizar_eras_eventos(card_id, membro_id=None, nome_membro=None):
+    card_bot = q("SELECT bot FROM colecao WHERE id=?", (int(card_id),))
+    bot = str(card_bot.iloc[0]["bot"]) if not card_bot.empty else ""
     sufixo = membro_id if membro_id is not None else "card"
     filtro_membro = "AND membro_id IS NOT DISTINCT FROM ?"
     parametros = (int(card_id), membro_id)
@@ -1827,10 +1843,23 @@ def renderizar_eras_eventos(card_id, membro_id=None, nome_membro=None):
                 f"WHERE colecao_id=? {filtro_membro} ORDER BY id", parametros)
     total_diamantes = sum(int(era.diamantes) for era in eras.itertuples())
     total_marcadores = sum(int(evento.marcadores) for evento in eventos.itertuples())
+    resumo_eras = (
+        f"{total_diamantes}✦"
+        if era_estilo(bot) == "stars"
+        else (
+            f"{total_diamantes}⭐"
+            if era_estilo(bot) == "five_point_stars"
+            else (
+                f"{total_diamantes}🤍"
+                if era_estilo(bot) == "white_hearts"
+                else texto_detalhe("diamantes_contagem", quantidade=total_diamantes)
+            )
+        )
+    )
     resumo = texto_detalhe(
         "resumo_registros",
         eras=texto_detalhe("eras_contagem", quantidade=len(eras)),
-        diamantes=texto_detalhe("diamantes_contagem", quantidade=total_diamantes),
+        diamantes=resumo_eras,
         eventos=texto_detalhe("eventos_contagem", quantidade=len(eventos)),
         marcadores=total_marcadores,
         rotulo_marcadores=texto_detalhe("marcadores"),
@@ -1839,12 +1868,12 @@ def renderizar_eras_eventos(card_id, membro_id=None, nome_membro=None):
 
     if nome_membro:
         with st.expander(titulo, expanded=False):
-            _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resumo)
+            _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resumo, bot)
     else:
-        _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resumo)
+        _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resumo, bot)
 
 
-def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resumo):
+def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resumo, bot=""):
     st.caption(f"{texto_detalhe('resumo')}: {resumo}")
     eras_faltando = int(sum(
         not era_conquistada(era.diamantes, era.conquistada)
@@ -1873,7 +1902,7 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
             st.caption(texto_detalhe("sigla_gerada", sigla=sigla_era or "—"))
             diamantes_era = st.selectbox(
                 texto_detalhe("diamantes_era"), [1, 2, 3],
-                format_func=lambda n: "💎" * n,
+                format_func=lambda n: era_visual(n, bot),
                 key=f"diamantes_era_{card_id}_{sufixo}",
             )
             enviar_era = st.form_submit_button(
@@ -1893,19 +1922,32 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
             st.info(texto_detalhe("nenhuma_era"))
         else:
             for era in eras.itertuples():
-                diamantes = "💎" * int(era.diamantes)
+                diamantes = era_visual(era.diamantes, bot)
                 conquistada = era_conquistada(era.diamantes, era.conquistada)
                 estado = texto_detalhe("conquistada") if conquistada else texto_detalhe("faltando")
                 with st.container(border=True):
                     st.markdown(f"{'✅' if conquistada else '⭕'} **{esc(era.nome)}** · `{esc(era.sigla)}` · {diamantes} · {estado}")
                     if not conquistada:
-                        st.caption(texto_diamantes_faltantes(era.diamantes))
+                        if era_estilo(bot) in ("stars", "five_point_stars"):
+                            faltantes = diamantes_faltantes(era.diamantes)
+                            if len(faltantes) == 1:
+                                st.caption(f"Tenho {era.diamantes}s; falta apenas a {faltantes[0]}s")
+                            else:
+                                st.caption(f"Tenho {era.diamantes}s; faltam a 2s e a 3s")
+                        elif era_estilo(bot) == "white_hearts":
+                            faltantes = diamantes_faltantes(era.diamantes)
+                            if len(faltantes) == 1:
+                                st.caption(f"Tenho {era.diamantes}h; falta apenas a {faltantes[0]}h")
+                            else:
+                                st.caption(f"Tenho {era.diamantes}h; faltam a 2h e a 3h")
+                        else:
+                            st.caption(texto_diamantes_faltantes(era.diamantes))
                     with st.expander(texto_detalhe("editar")):
                         nome = st.text_input(texto_detalhe("nome_era"), value=era.nome, key=f"era_nome_{era.id}")
                         st.caption(texto_detalhe("sigla_gerada", sigla=sigla_evento(nome) or "—"))
                         n_diamantes = st.selectbox(texto_detalhe("diamantes_era"), [1, 2, 3],
                                                    index=int(era.diamantes) - 1,
-                                                   format_func=lambda n: "💎" * n,
+                                                   format_func=lambda n: era_visual(n, bot),
                                                    key=f"era_diamantes_{era.id}")
                         conquistada_automatica = int(n_diamantes) >= 3
                         conquistada = st.checkbox(
@@ -2331,12 +2373,25 @@ if card_selecionado:
             with st.expander(texto_detalhe("registros_antigos"), expanded=False):
                 st.caption(texto_detalhe("registros_anteriores"))
                 for era in eras_sem_membro.itertuples():
-                    diamantes = "💎" * int(era.diamantes)
+                    diamantes = era_visual(era.diamantes, card["bot"])
                     conquistada = era_conquistada(era.diamantes, era.conquistada)
                     estado = texto_detalhe("conquistada") if conquistada else texto_detalhe("faltando")
                     st.markdown(f"{'✅' if conquistada else '⭕'} **{esc(era.nome)}** · `{esc(era.sigla)}` · {diamantes} · {estado}")
                     if not conquistada:
-                        st.caption(texto_diamantes_faltantes(era.diamantes))
+                        if era_estilo(card["bot"]) in ("stars", "five_point_stars"):
+                            faltantes = diamantes_faltantes(era.diamantes)
+                            if len(faltantes) == 1:
+                                st.caption(f"Tenho {era.diamantes}s; falta apenas a {faltantes[0]}s")
+                            else:
+                                st.caption(f"Tenho {era.diamantes}s; faltam a 2s e a 3s")
+                        elif era_estilo(card["bot"]) == "white_hearts":
+                            faltantes = diamantes_faltantes(era.diamantes)
+                            if len(faltantes) == 1:
+                                st.caption(f"Tenho {era.diamantes}h; falta apenas a {faltantes[0]}h")
+                            else:
+                                st.caption(f"Tenho {era.diamantes}h; faltam a 2h e a 3h")
+                        else:
+                            st.caption(texto_diamantes_faltantes(era.diamantes))
                 for evento in eventos_sem_membro.itertuples():
                     estado = texto_detalhe("conquistada") if bool(evento.conquistada) else texto_detalhe("faltando")
                     st.markdown(
