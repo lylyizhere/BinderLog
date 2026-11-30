@@ -248,6 +248,13 @@ TRADUCOES_NAVEGACAO = {
             "adicionar_era": "Adicionar era",
             "nome_sigla_era_obrigatorios": "Informe o nome e a sigla da era.",
             "nenhuma_era": "Nenhuma era adicionada ainda.",
+            "editar": "Editar",
+            "excluir": "Excluir",
+            "conquistada": "Conquistada",
+            "faltando": "Falta",
+            "falta_era": "{quantidade} era(s) faltando",
+            "falta_evento": "{quantidade} evento(s) faltando",
+            "nada_faltando": "Tudo concluído",
             "nome_evento": "Nome do evento",
             "sigla_gerada": "Sigla gerada: {sigla}",
             "marcadores_happy_birthday": "Marcadores do Happy Birthday",
@@ -300,6 +307,13 @@ TRADUCOES_NAVEGACAO = {
             "adicionar_era": "Add era",
             "nome_sigla_era_obrigatorios": "Enter both the era name and abbreviation.",
             "nenhuma_era": "No eras added yet.",
+            "editar": "Edit",
+            "excluir": "Delete",
+            "conquistada": "Completed",
+            "faltando": "Missing",
+            "falta_era": "{quantidade} era(s) missing",
+            "falta_evento": "{quantidade} event(s) missing",
+            "nada_faltando": "Everything completed",
             "nome_evento": "Event name",
             "sigla_gerada": "Generated abbreviation: {sigla}",
             "marcadores_happy_birthday": "Happy Birthday markers",
@@ -352,6 +366,13 @@ TRADUCOES_NAVEGACAO = {
             "adicionar_era": "Añadir era",
             "nome_sigla_era_obrigatorios": "Escribe el nombre y la abreviatura de la era.",
             "nenhuma_era": "Todavía no se ha añadido ninguna era.",
+            "editar": "Editar",
+            "excluir": "Eliminar",
+            "conquistada": "Conseguida",
+            "faltando": "Pendiente",
+            "falta_era": "{quantidade} era(s) pendientes",
+            "falta_evento": "{quantidade} evento(s) pendientes",
+            "nada_faltando": "Todo completado",
             "nome_evento": "Nombre del evento",
             "sigla_gerada": "Abreviatura generada: {sigla}",
             "marcadores_happy_birthday": "Marcadores de Happy Birthday",
@@ -1151,6 +1172,8 @@ def init_db():
         "INTEGER REFERENCES colecao_membros(id) ON DELETE CASCADE")
     run("ALTER TABLE colecao_eras ADD COLUMN IF NOT EXISTS sigla TEXT NOT NULL DEFAULT ''")
     run("ALTER TABLE colecao_eras ADD COLUMN IF NOT EXISTS diamantes INTEGER NOT NULL DEFAULT 1")
+    run("ALTER TABLE colecao_eras ADD COLUMN IF NOT EXISTS conquistada BOOLEAN NOT NULL DEFAULT FALSE")
+    run("ALTER TABLE colecao_eras ADD COLUMN IF NOT EXISTS descricao TEXT")
     run("""CREATE TABLE IF NOT EXISTS colecao_eventos (
         id SERIAL PRIMARY KEY,
         colecao_id INTEGER NOT NULL REFERENCES colecao(id) ON DELETE CASCADE,
@@ -1163,6 +1186,8 @@ def init_db():
         "INTEGER REFERENCES colecao_membros(id) ON DELETE CASCADE")
     run("ALTER TABLE colecao_eventos ADD COLUMN IF NOT EXISTS sigla TEXT NOT NULL DEFAULT ''")
     run("ALTER TABLE colecao_eventos ADD COLUMN IF NOT EXISTS marcadores INTEGER NOT NULL DEFAULT 1")
+    run("ALTER TABLE colecao_eventos ADD COLUMN IF NOT EXISTS conquistada BOOLEAN NOT NULL DEFAULT FALSE")
+    run("ALTER TABLE colecao_eventos ADD COLUMN IF NOT EXISTS descricao TEXT")
 
     politica_colecao = (
         "owner_id = current_setting('binderlog.user_sub', true) OR "
@@ -1677,13 +1702,41 @@ def adicionar_evento(card_id, membro_id=None):
     st.session_state.pop(chave_erro, None)
 
 
+def atualizar_era(era_id, nome, sigla, diamantes, conquistada):
+    if nome.strip() and sigla.strip():
+        run(
+            "UPDATE colecao_eras SET nome=?, sigla=?, diamantes=?, conquistada=? WHERE id=?",
+            (nome.strip(), sigla.strip(), int(diamantes), bool(conquistada), int(era_id)),
+        )
+        st.rerun()
+
+
+def atualizar_evento(evento_id, nome, marcadores, conquistada):
+    if nome.strip():
+        run(
+            "UPDATE colecao_eventos SET nome=?, sigla=?, marcadores=?, conquistada=? WHERE id=?",
+            (nome.strip(), sigla_evento(nome), int(marcadores), bool(conquistada), int(evento_id)),
+        )
+        st.rerun()
+
+
+def excluir_era(era_id):
+    run("DELETE FROM colecao_eras WHERE id=?", (int(era_id),))
+    st.rerun()
+
+
+def excluir_evento(evento_id):
+    run("DELETE FROM colecao_eventos WHERE id=?", (int(evento_id),))
+    st.rerun()
+
+
 def renderizar_eras_eventos(card_id, membro_id=None, nome_membro=None):
     sufixo = membro_id if membro_id is not None else "card"
     filtro_membro = "AND membro_id IS NOT DISTINCT FROM ?"
     parametros = (int(card_id), membro_id)
-    eras = q("SELECT nome, sigla, diamantes FROM colecao_eras "
+    eras = q("SELECT id, nome, sigla, diamantes, conquistada FROM colecao_eras "
              f"WHERE colecao_id=? {filtro_membro} ORDER BY id", parametros)
-    eventos = q("SELECT nome, sigla, marcadores FROM colecao_eventos "
+    eventos = q("SELECT id, nome, sigla, marcadores, conquistada FROM colecao_eventos "
                 f"WHERE colecao_id=? {filtro_membro} ORDER BY id", parametros)
     total_diamantes = sum(int(era.diamantes) for era in eras.itertuples())
     total_marcadores = sum(int(evento.marcadores) for evento in eventos.itertuples())
@@ -1706,6 +1759,21 @@ def renderizar_eras_eventos(card_id, membro_id=None, nome_membro=None):
 
 def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resumo):
     st.caption(f"{texto_detalhe('resumo')}: {resumo}")
+    eras_faltando = int((~eras["conquistada"].fillna(False)).sum()) if not eras.empty else 0
+    eventos_faltando = int((~eventos["conquistada"].fillna(False)).sum()) if not eventos.empty else 0
+    c1, c2 = st.columns(2)
+    with c1:
+        st.caption(
+            texto_detalhe("nada_faltando")
+            if eras_faltando == 0
+            else texto_detalhe("falta_era", quantidade=eras_faltando)
+        )
+    with c2:
+        st.caption(
+            texto_detalhe("nada_faltando")
+            if eventos_faltando == 0
+            else texto_detalhe("falta_evento", quantidade=eventos_faltando)
+        )
     col_eras, col_eventos = st.columns(2, gap="large")
     with col_eras:
         st.subheader(texto_detalhe("eras"))
@@ -1735,7 +1803,24 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
         else:
             for era in eras.itertuples():
                 diamantes = "💎" * int(era.diamantes)
-                st.markdown(f"**{esc(era.nome)}** · `{esc(era.sigla)}` · {diamantes}")
+                estado = texto_detalhe("conquistada") if bool(era.conquistada) else texto_detalhe("faltando")
+                with st.container(border=True):
+                    st.markdown(f"{'✅' if bool(era.conquistada) else '⭕'} **{esc(era.nome)}** · `{esc(era.sigla)}` · {diamantes} · {estado}")
+                    with st.expander(texto_detalhe("editar")):
+                        nome = st.text_input(texto_detalhe("nome_era"), value=era.nome, key=f"era_nome_{era.id}")
+                        sigla = st.text_input(texto_detalhe("sigla_era"), value=era.sigla, key=f"era_sigla_{era.id}")
+                        n_diamantes = st.selectbox(texto_detalhe("diamantes_era"), [1, 2, 3],
+                                                   index=int(era.diamantes) - 1,
+                                                   format_func=lambda n: "💎" * n,
+                                                   key=f"era_diamantes_{era.id}")
+                        conquistada = st.checkbox(texto_detalhe("conquistada"), value=bool(era.conquistada),
+                                                  key=f"era_conquistada_{era.id}")
+                        c_salvar, c_excluir = st.columns(2)
+                        c_salvar.button(texto_detalhe("editar"), key=f"era_salvar_{era.id}",
+                                        on_click=atualizar_era,
+                                        args=(era.id, nome, sigla, n_diamantes, conquistada))
+                        c_excluir.button(texto_detalhe("excluir"), key=f"era_excluir_{era.id}",
+                                         on_click=excluir_era, args=(era.id,))
 
     with col_eventos:
         st.subheader(texto_detalhe("eventos"))
@@ -1771,11 +1856,40 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
             st.info(texto_detalhe("nenhum_evento"))
         else:
             for evento in eventos.itertuples():
-                st.markdown(
-                    f"{icone_evento(evento.nome)} **{esc(evento.nome)}** · "
-                    f"`{esc(evento.sigla)}` · "
-                    f"{texto_detalhe('marcadores_evento', quantidade=int(evento.marcadores))}"
-                )
+                estado = texto_detalhe("conquistada") if bool(evento.conquistada) else texto_detalhe("faltando")
+                with st.container(border=True):
+                    st.markdown(
+                        f"{'✅' if bool(evento.conquistada) else '⭕'} "
+                        f"{icone_evento(evento.nome)} **{esc(evento.nome)}** · "
+                        f"`{esc(evento.sigla)}` · "
+                        f"{texto_detalhe('marcadores_evento', quantidade=int(evento.marcadores))} · "
+                        f"{estado}"
+                    )
+                    with st.expander(texto_detalhe("editar")):
+                        nome = st.text_input(texto_detalhe("nome_evento"), value=evento.nome,
+                                             key=f"evento_nome_{evento.id}")
+                        marcadores = int(evento.marcadores)
+                        if eh_happy_birthday(nome):
+                            marcadores = st.selectbox(
+                                texto_detalhe("marcadores_happy_birthday"),
+                                [1, 2],
+                                index=0 if marcadores == 1 else 1,
+                                key=f"evento_marcadores_{evento.id}",
+                            )
+                        else:
+                            st.caption(texto_detalhe("um_marcador"))
+                            marcadores = 1
+                        conquistada = st.checkbox(
+                            texto_detalhe("conquistada"),
+                            value=bool(evento.conquistada),
+                            key=f"evento_conquistada_{evento.id}",
+                        )
+                        c_salvar, c_excluir = st.columns(2)
+                        c_salvar.button(texto_detalhe("editar"), key=f"evento_salvar_{evento.id}",
+                                        on_click=atualizar_evento,
+                                        args=(evento.id, nome, marcadores, conquistada))
+                        c_excluir.button(texto_detalhe("excluir"), key=f"evento_excluir_{evento.id}",
+                                         on_click=excluir_evento, args=(evento.id,))
 
 
 def dialog_adicionar():
@@ -2115,12 +2229,12 @@ if card_selecionado:
                     int(card_selecionado), int(membro.id), membro.nome
                 )
         eras_sem_membro = q(
-            "SELECT nome, sigla, diamantes FROM colecao_eras "
+            "SELECT id, nome, sigla, diamantes, conquistada FROM colecao_eras "
             "WHERE colecao_id=? AND membro_id IS NULL ORDER BY id",
             (int(card_selecionado),),
         )
         eventos_sem_membro = q(
-            "SELECT nome, sigla, marcadores FROM colecao_eventos "
+            "SELECT id, nome, sigla, marcadores, conquistada FROM colecao_eventos "
             "WHERE colecao_id=? AND membro_id IS NULL ORDER BY id",
             (int(card_selecionado),),
         )
@@ -2129,12 +2243,15 @@ if card_selecionado:
                 st.caption(texto_detalhe("registros_anteriores"))
                 for era in eras_sem_membro.itertuples():
                     diamantes = "💎" * int(era.diamantes)
-                    st.markdown(f"**{esc(era.nome)}** · `{esc(era.sigla)}` · {diamantes}")
+                    estado = texto_detalhe("conquistada") if bool(era.conquistada) else texto_detalhe("faltando")
+                    st.markdown(f"{'✅' if bool(era.conquistada) else '⭕'} **{esc(era.nome)}** · `{esc(era.sigla)}` · {diamantes} · {estado}")
                 for evento in eventos_sem_membro.itertuples():
+                    estado = texto_detalhe("conquistada") if bool(evento.conquistada) else texto_detalhe("faltando")
                     st.markdown(
+                        f"{'✅' if bool(evento.conquistada) else '⭕'} "
                         f"{icone_evento(evento.nome)} **{esc(evento.nome)}** · "
                         f"`{esc(evento.sigla)}` · "
-                        f"{texto_detalhe('marcadores_evento', quantidade=int(evento.marcadores))}"
+                        f"{texto_detalhe('marcadores_evento', quantidade=int(evento.marcadores))} · {estado}"
                     )
     else:
         renderizar_eras_eventos(int(card_selecionado))
