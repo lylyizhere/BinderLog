@@ -246,7 +246,7 @@ TRADUCOES_NAVEGACAO = {
             "sigla_era": "Sigla da era",
             "diamantes_era": "Diamantes da era",
             "adicionar_era": "Adicionar era",
-            "nome_sigla_era_obrigatorios": "Informe o nome e a sigla da era.",
+            "nome_sigla_era_obrigatorios": "Informe o nome da era.",
             "nenhuma_era": "Nenhuma era adicionada ainda.",
             "editar": "Editar",
             "excluir": "Excluir",
@@ -305,7 +305,7 @@ TRADUCOES_NAVEGACAO = {
             "sigla_era": "Era abbreviation",
             "diamantes_era": "Era diamonds",
             "adicionar_era": "Add era",
-            "nome_sigla_era_obrigatorios": "Enter both the era name and abbreviation.",
+            "nome_sigla_era_obrigatorios": "Enter the era name.",
             "nenhuma_era": "No eras added yet.",
             "editar": "Edit",
             "excluir": "Delete",
@@ -364,7 +364,7 @@ TRADUCOES_NAVEGACAO = {
             "sigla_era": "Abreviatura de la era",
             "diamantes_era": "Diamantes de la era",
             "adicionar_era": "Añadir era",
-            "nome_sigla_era_obrigatorios": "Escribe el nombre y la abreviatura de la era.",
+            "nome_sigla_era_obrigatorios": "Escribe el nombre de la era.",
             "nenhuma_era": "Todavía no se ha añadido ninguna era.",
             "editar": "Editar",
             "excluir": "Eliminar",
@@ -1222,6 +1222,14 @@ def init_db():
     ]
     if siglas_atualizadas:
         run_many("UPDATE colecao_eventos SET sigla=? WHERE id=?", siglas_atualizadas)
+    eras = q("SELECT id, nome, sigla FROM colecao_eras")
+    siglas_eras_atualizadas = [
+        (sigla_evento(era.nome), int(era.id))
+        for era in eras.itertuples()
+        if era.sigla != sigla_evento(era.nome)
+    ]
+    if siglas_eras_atualizadas:
+        run_many("UPDATE colecao_eras SET sigla=? WHERE id=?", siglas_eras_atualizadas)
     try:
         run("UPDATE colecao SET idol=? WHERE idol IN ('Todos os membros', '-')",
             (GRUPO_COMPLETO,))
@@ -1702,11 +1710,11 @@ def adicionar_evento(card_id, membro_id=None):
     st.session_state.pop(chave_erro, None)
 
 
-def atualizar_era(era_id, nome, sigla, diamantes, conquistada):
-    if nome.strip() and sigla.strip():
+def atualizar_era(era_id, nome, diamantes, conquistada):
+    if nome.strip():
         run(
             "UPDATE colecao_eras SET nome=?, sigla=?, diamantes=?, conquistada=? WHERE id=?",
-            (nome.strip(), sigla.strip(), int(diamantes), bool(conquistada), int(era_id)),
+            (nome.strip(), sigla_evento(nome), int(diamantes), bool(conquistada), int(era_id)),
         )
         st.rerun()
 
@@ -1779,7 +1787,8 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
         st.subheader(texto_detalhe("eras"))
         with st.form(f"form_era_{card_id}_{sufixo}", clear_on_submit=True):
             nome_era = st.text_input(texto_detalhe("nome_era"))
-            sigla_era = st.text_input(texto_detalhe("sigla_era"))
+            sigla_era = sigla_evento(nome_era)
+            st.caption(texto_detalhe("sigla_gerada", sigla=sigla_era or "—"))
             diamantes_era = st.selectbox(
                 texto_detalhe("diamantes_era"), [1, 2, 3],
                 format_func=lambda n: "💎" * n,
@@ -1789,7 +1798,7 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
                 texto_detalhe("adicionar_era"), type="primary"
             )
         if enviar_era:
-            if not nome_era.strip() or not sigla_era.strip():
+            if not nome_era.strip():
                 st.error(texto_detalhe("nome_sigla_era_obrigatorios"))
             else:
                 run("INSERT INTO colecao_eras "
@@ -1808,7 +1817,7 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
                     st.markdown(f"{'✅' if bool(era.conquistada) else '⭕'} **{esc(era.nome)}** · `{esc(era.sigla)}` · {diamantes} · {estado}")
                     with st.expander(texto_detalhe("editar")):
                         nome = st.text_input(texto_detalhe("nome_era"), value=era.nome, key=f"era_nome_{era.id}")
-                        sigla = st.text_input(texto_detalhe("sigla_era"), value=era.sigla, key=f"era_sigla_{era.id}")
+                        st.caption(texto_detalhe("sigla_gerada", sigla=sigla_evento(nome) or "—"))
                         n_diamantes = st.selectbox(texto_detalhe("diamantes_era"), [1, 2, 3],
                                                    index=int(era.diamantes) - 1,
                                                    format_func=lambda n: "💎" * n,
@@ -1818,7 +1827,7 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
                         c_salvar, c_excluir = st.columns(2)
                         c_salvar.button(texto_detalhe("editar"), key=f"era_salvar_{era.id}",
                                         on_click=atualizar_era,
-                                        args=(era.id, nome, sigla, n_diamantes, conquistada))
+                                        args=(era.id, nome, n_diamantes, conquistada))
                         c_excluir.button(texto_detalhe("excluir"), key=f"era_excluir_{era.id}",
                                          on_click=excluir_era, args=(era.id,))
 
