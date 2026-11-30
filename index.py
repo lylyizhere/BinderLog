@@ -1095,6 +1095,10 @@ def eh_happy_birthday(nome):
     return re.sub(r"[^a-z]", "", str(nome).casefold()) == "happybirthday"
 
 
+def marcadores_evento(nome):
+    return 2 if eh_happy_birthday(nome) else 1
+
+
 def era_conquistada(diamantes, conquistada=False):
     return int(diamantes) >= 3 or bool(conquistada)
 
@@ -1130,8 +1134,38 @@ def icone_evento(nome):
     termo = re.sub(r"[^a-z0-9]", "", str(nome).casefold())
     icones = (
         (("birthday", "aniversario"), "🎂"),
+        (("airport", "flight", "aviation"), "✈️"),
+        (("autumn", "fall"), "🍂"),
+        (("booster",), "🚀"),
+        (("barbie",), "💄"),
+        (("cocacola", "coke"), "🥤"),
+        (("coquette",), "🎀"),
+        (("frostyfriends", "frosty"), "☃️"),
         (("fansign", "signing", "autograph"), "✍️"),
         (("fanmeeting", "meetandgreet"), "🫶"),
+        (("ken",), "🧢"),
+        (("kofi",), "☕"),
+        (("lunar", "moon", "chinese"), "🌙"),
+        (("lucky", "clover"), "🍀"),
+        (("lightstick",), "🔦"),
+        (("minive",), "🐰"),
+        (("olens",), "👁️"),
+        (("oreo",), "🍪"),
+        (("pets", "pet", "animal"), "🐾"),
+        (("pride",), "🏳️‍🌈"),
+        (("school",), "🏫"),
+        (("spring",), "🌸"),
+        (("ships", "ship"), "🚢"),
+        (("sleepover", "pajama"), "🌙"),
+        (("sugarpop",), "🍭"),
+        (("squidgames",), "🦑"),
+        (("sanrio",), "🎀"),
+        (("sanvalentin", "valentine"), "💘"),
+        (("sportsworld", "sport"), "🏅"),
+        (("skzoo",), "🐾"),
+        (("taco",), "🌮"),
+        (("verano", "summer"), "☀️"),
+        (("winter",), "❄️"),
         (("concert", "worldtour", "tour"), "🎤"),
         (("showcase", "premiere"), "🎬"),
         (("award", "awards"), "🏆"),
@@ -1259,6 +1293,13 @@ def init_db():
     ]
     if siglas_atualizadas:
         run_many("UPDATE colecao_eventos SET sigla=? WHERE id=?", siglas_atualizadas)
+    eventos_para_marcadores = q("SELECT id, nome FROM colecao_eventos")
+    marcadores_atualizados = [
+        (marcadores_evento(evento.nome), int(evento.id))
+        for evento in eventos_para_marcadores.itertuples()
+    ]
+    if marcadores_atualizados:
+        run_many("UPDATE colecao_eventos SET marcadores=? WHERE id=?", marcadores_atualizados)
     eras = q("SELECT id, nome, sigla FROM colecao_eras")
     siglas_eras_atualizadas = [
         (sigla_evento(era.nome), int(era.id))
@@ -1737,9 +1778,7 @@ def adicionar_evento(card_id, membro_id=None):
         st.session_state[chave_erro] = "nome_evento_obrigatorio"
         return
 
-    marcador = 1
-    if eh_happy_birthday(nome):
-        marcador = int(st.session_state.get(f"{prefixo}_marcadores", 1))
+    marcador = marcadores_evento(nome)
     run("INSERT INTO colecao_eventos "
         "(colecao_id, membro_id, nome, sigla, marcadores) VALUES (?,?,?,?,?)",
         (int(card_id), membro_id, nome, sigla_evento(nome), marcador))
@@ -1760,6 +1799,7 @@ def atualizar_era(era_id, nome, diamantes, conquistada):
 
 def atualizar_evento(evento_id, nome, marcadores, conquistada):
     if nome.strip():
+        marcadores = marcadores_evento(nome)
         run(
             "UPDATE colecao_eventos SET nome=?, sigla=?, marcadores=?, conquistada=? WHERE id=?",
             (nome.strip(), sigla_evento(nome), int(marcadores), bool(conquistada), int(evento_id)),
@@ -1893,11 +1933,7 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
         st.caption(texto_detalhe("sigla_gerada", sigla=sigla_gerada or "—"))
         chave_marcadores = f"{prefixo_evento}_marcadores"
         if eh_happy_birthday(nome_evento):
-            st.selectbox(
-                texto_detalhe("marcadores_happy_birthday"),
-                [1, 2],
-                key=chave_marcadores,
-            )
+            st.caption(texto_detalhe("marcadores_evento", quantidade=2))
         else:
             st.caption(texto_detalhe("um_marcador"))
         chave_erro = f"{prefixo_evento}_erro"
@@ -1927,17 +1963,11 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
                     with st.expander(texto_detalhe("editar")):
                         nome = st.text_input(texto_detalhe("nome_evento"), value=evento.nome,
                                              key=f"evento_nome_{evento.id}")
-                        marcadores = int(evento.marcadores)
-                        if eh_happy_birthday(nome):
-                            marcadores = st.selectbox(
-                                texto_detalhe("marcadores_happy_birthday"),
-                                [1, 2],
-                                index=0 if marcadores == 1 else 1,
-                                key=f"evento_marcadores_{evento.id}",
-                            )
+                        marcadores = marcadores_evento(nome)
+                        if marcadores == 2:
+                            st.caption(texto_detalhe("marcadores_evento", quantidade=2))
                         else:
                             st.caption(texto_detalhe("um_marcador"))
-                            marcadores = 1
                         conquistada = st.checkbox(
                             texto_detalhe("conquistada"),
                             value=bool(evento.conquistada),
