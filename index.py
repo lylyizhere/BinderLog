@@ -6,7 +6,7 @@ from contextlib import closing
 from html import escape as esc
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import quote, urljoin
+from urllib.parse import quote, urljoin, urlparse
 
 import pandas as pd
 import psycopg2
@@ -843,10 +843,13 @@ def _sql(sql):
 
 
 def q(sql, params=()):
-    with closing(conn()) as c, c.cursor() as cur:
-        cur.execute(_sql(sql), params)
-        cols = [d[0] for d in cur.description]
-        return pd.DataFrame(cur.fetchall(), columns=cols)
+    with closing(conn()) as c:
+        with c, c.cursor() as cur:  # "with c" confirma (commit) a transação; INSERT ... RETURNING precisa disso
+            cur.execute(_sql(sql), params)
+            if cur.description is None:
+                return pd.DataFrame()
+            cols = [d[0] for d in cur.description]
+            return pd.DataFrame(cur.fetchall(), columns=cols)
 
 
 def run(sql, params=()):
@@ -1422,7 +1425,17 @@ ALIAS_GRUPO = {
     "triples": "tripleS", "got the beat": "GOT the Beat",
 }
 def _url(x):
-    return x.strip() if isinstance(x, str) and x.strip() else None
+    if not isinstance(x, str):
+        return None
+    url = x.strip()
+    if not url:
+        return None
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return None
+    if parsed.username or parsed.password:
+        return None
+    return url
 
 
 def contexto(idol, grupo):
@@ -1846,7 +1859,7 @@ def adicionar_evento(card_id, membro_id=None):
         return
 
     marcador = marcadores_evento(nome)
-    novo_evento = q(
+    q(
         "INSERT INTO colecao_eventos "
         "(colecao_id, membro_id, nome, sigla, marcadores, conquistada) "
         "VALUES (?,?,?,?,?,FALSE) RETURNING id",
@@ -1877,7 +1890,6 @@ def atualizar_era(era_id, nome, diamantes, conquistada):
                 nome.strip(),
                 int(diamantes),
             )
-        st.rerun()
 
 
 def atualizar_evento(evento_id, nome, marcadores, conquistada):
@@ -1900,17 +1912,14 @@ def atualizar_evento(evento_id, nome, marcadores, conquistada):
                 nome.strip(),
                 int(marcadores),
             )
-        st.rerun()
 
 
 def excluir_era(era_id):
     run("DELETE FROM colecao_eras WHERE id=?", (int(era_id),))
-    st.rerun()
 
 
 def excluir_evento(evento_id):
     run("DELETE FROM colecao_eventos WHERE id=?", (int(evento_id),))
-    st.rerun()
 
 
 def registrar_conquista(tipo, colecao_id, membro_id, registro_id, nome, nivel):
@@ -2009,7 +2018,7 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
             if not nome_era.strip():
                 st.error(texto_detalhe("nome_sigla_era_obrigatorios"))
             else:
-                nova_era = q("INSERT INTO colecao_eras "
+                q("INSERT INTO colecao_eras "
                     "(colecao_id, membro_id, nome, sigla, diamantes, conquistada) "
                     "VALUES (?,?,?,?,?,?) RETURNING id",
                     (int(card_id), membro_id, nome_era.strip(), sigla_era.strip(),
@@ -2071,7 +2080,6 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
         )
         sigla_gerada = sigla_evento(nome_evento)
         st.caption(texto_detalhe("sigla_gerada", sigla=sigla_gerada or "—"))
-        chave_marcadores = f"{prefixo_evento}_marcadores"
         if eh_happy_birthday(nome_evento):
             st.caption(texto_detalhe("marcadores_evento", quantidade=2))
         else:
@@ -2237,10 +2245,10 @@ if card_selecionado:
                     int(card_selecionado), card["idol"], card["grupo"]
                 )
             registrar_sucesso_descricao("card", card_selecionado)
-        except MyMemoryRateLimited as erro:
+        except MyMemoryRateLimited:
             st.warning(texto_detalhe("traducao_pausada"))
             registrar_falha_descricao("card", card_selecionado)
-        except KProfilesRateLimited as erro:
+        except KProfilesRateLimited:
             st.warning(texto_detalhe("kprofiles_pausado"))
             registrar_falha_descricao("card", card_selecionado)
         except (requests.RequestException, ValueError) as erro:
@@ -2260,7 +2268,7 @@ if card_selecionado:
                 str(descricao_card),
                 original_card[0] if original_card else None,
             )
-        except MyMemoryRateLimited as erro:
+        except MyMemoryRateLimited:
             st.warning(texto_detalhe("traducao_pausada"))
         except (requests.RequestException, ValueError) as erro:
             st.warning(texto_detalhe("falha_traduzir_resumo", erro=erro))
@@ -2399,10 +2407,10 @@ if card_selecionado:
                                     int(membro.id), membro.nome, card["grupo"]
                                 )
                             registrar_sucesso_descricao("membro", membro.id)
-                        except MyMemoryRateLimited as erro:
+                        except MyMemoryRateLimited:
                             registrar_falha_descricao("membro", membro.id)
                             st.warning(texto_detalhe("traducao_pausada"))
-                        except KProfilesRateLimited as erro:
+                        except KProfilesRateLimited:
                             registrar_falha_descricao("membro", membro.id)
                             st.warning(texto_detalhe("kprofiles_pausado"))
                         except (requests.RequestException, ValueError) as erro:
@@ -2439,7 +2447,7 @@ if card_selecionado:
                                 original_membro[0] if original_membro else None,
                             )
                         )
-                    except MyMemoryRateLimited as erro:
+                    except MyMemoryRateLimited:
                         st.warning(texto_detalhe("traducao_pausada"))
                     except (requests.RequestException, ValueError) as erro:
                         st.warning(
