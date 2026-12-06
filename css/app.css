@@ -508,6 +508,26 @@ button p {color:inherit !important}
 .ph img {display:block; width:100%; height:100%; object-fit:cover; object-position:top; transition:transform .35s ease}
 .detail-photo {width:100%; max-width:260px; height:340px; overflow:hidden; border-radius:14px; background:var(--photo-bg)}
 .detail-photo img {display:block; width:100%; height:100%; object-fit:cover; object-position:top}
+[class*="st-key-membro_card_"] {
+    height:100%;
+    padding:14px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--card-bg);
+}
+.member-card__name {
+    margin-bottom:10px;
+    color:var(--heading);
+    font-size:18px;
+    font-weight:730;
+    letter-spacing:-.02em;
+}
+[class*="st-key-membro_card_"] [data-testid="stExpander"] {
+    margin:10px 0 6px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:var(--expander-bg);
+}
 .card-link:hover .ph img {transform:scale(1.035)}
 .ph.empty {display:grid; place-items:center; background:linear-gradient(145deg,var(--c1),var(--c2))}
 .ph .ini {font-size:46px; font-weight:800; opacity:.62; color:#fff}
