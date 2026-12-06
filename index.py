@@ -6,12 +6,19 @@ from contextlib import closing
 from html import escape as esc
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import quote, urljoin, urlparse
+from urllib.parse import quote, urljoin
 
 import pandas as pd
 import psycopg2
 import requests
 import streamlit as st
+
+from binderlog_utils import (
+    dataframe_para_csv_seguro,
+    inteiro_csv_seguro,
+    url_imagem_segura,
+    validar_tamanho_csv,
+)
 
 from kprofiles import (
     KProfilesRateLimited,
@@ -1425,17 +1432,7 @@ ALIAS_GRUPO = {
     "triples": "tripleS", "got the beat": "GOT the Beat",
 }
 def _url(x):
-    if not isinstance(x, str):
-        return None
-    url = x.strip()
-    if not url:
-        return None
-    parsed = urlparse(url)
-    if parsed.scheme not in ("http", "https") or not parsed.netloc:
-        return None
-    if parsed.username or parsed.password:
-        return None
-    return url
+    return url_imagem_segura(x)
 
 
 def contexto(idol, grupo):
@@ -1718,6 +1715,8 @@ def _norm(s):
 def parse_garam(banco, prio=None):
     """banco: CSV 'Bancodedados' (Grupo, Idol, Quantidade Total, Quantidade adquirida).
     prio: CSV 'Priolist' (Group, Idol, Priority, Category), opcional."""
+    if hasattr(banco, "seek"):
+        validar_tamanho_csv(banco)
     b = pd.read_csv(banco)
     b.columns = [str(c).strip() for c in b.columns]
     obrig = ["Grupo", "Idol", "Quantidade Total", "Quantidade adquirida"]
@@ -1731,25 +1730,26 @@ def parse_garam(banco, prio=None):
 
     # valida os números: linhas com valor vazio, texto ou negativo são ignoradas (e avisadas)
     avisos = []
-    b["n_total"] = pd.to_numeric(b["Quantidade Total"], errors="coerce")
-    b["n_possuo"] = pd.to_numeric(b["Quantidade adquirida"], errors="coerce")
-    invalido = (b["n_total"].isna() | b["n_possuo"].isna()
-                | (b["n_total"] < 0) | (b["n_possuo"] < 0))
+    b["n_total"] = b["Quantidade Total"].map(inteiro_csv_seguro)
+    b["n_possuo"] = b["Quantidade adquirida"].map(inteiro_csv_seguro)
+    invalido = b["n_total"].isna() | b["n_possuo"].isna()
     for r in b[invalido].itertuples():
         avisos.append(
             texto_importacao("linha_invalida", grupo=r.Grupo, idol=r.Idol)
         )
     b = b[~invalido].copy()
-    for r in b[b["n_possuo"] > b["n_total"]].itertuples():
+    acima_total = b["n_possuo"] > b["n_total"]
+    for r in b[acima_total].itertuples():
         avisos.append(
             texto_importacao(
                 "acima_total",
                 grupo=r.Grupo,
                 idol=r.Idol,
-                possuo=int(r.n_possuo),
-                total=int(r.n_total),
+                possuo=r.n_possuo,
+                total=r.n_total,
             )
         )
+    b = b[~acima_total].copy()
     b["k"] = (b["Grupo"] + "|" + b["Idol"]).str.casefold()
 
     out = pd.DataFrame({
@@ -1763,6 +1763,8 @@ def parse_garam(banco, prio=None):
     })
 
     if prio is not None:
+        if hasattr(prio, "seek"):
+            validar_tamanho_csv(prio)
         p = pd.read_csv(prio)
         p.columns = [str(c).strip() for c in p.columns]
         if {"Group", "Idol", "Priority", "Category"} <= set(p.columns):
@@ -2870,7 +2872,7 @@ with tab_tabela:
         )
         st.download_button(
             texto_tabela("baixar_csv"),
-            exportacao.to_csv(index=False),
+            dataframe_para_csv_seguro(exportacao),
             "binderlog.csv",
             "text/csv",
         )
@@ -3074,7 +3076,9 @@ with tab_pendencias:
         )
         st.download_button(
             "⬇️ Cartas faltantes",
-            faltantes[["bot", "grupo", "idol", "possuo", "total", "faltam", "prioridade"]].to_csv(index=False),
+            dataframe_para_csv_seguro(
+                faltantes[["bot", "grupo", "idol", "possuo", "total", "faltam", "prioridade"]]
+            ),
             "cartas_faltantes.csv",
             "text/csv",
             key="download_cartas_faltantes",
@@ -3104,8 +3108,10 @@ with tab_pendencias:
         )
         st.download_button(
             "⬇️ Eras pendentes",
-            eras_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
-                           texto_detalhe("nome_era"), texto_detalhe("diamantes_era")]].to_csv(index=False),
+            dataframe_para_csv_seguro(
+                eras_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
+                               texto_detalhe("nome_era"), texto_detalhe("diamantes_era")]]
+            ),
             "eras_pendentes.csv",
             "text/csv",
             key="download_eras_pendentes",
@@ -3127,8 +3133,10 @@ with tab_pendencias:
         )
         st.download_button(
             "⬇️ Eventos pendentes",
-            eventos_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
-                              texto_detalhe("nome_evento"), texto_detalhe("marcadores")]].to_csv(index=False),
+            dataframe_para_csv_seguro(
+                eventos_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
+                                  texto_detalhe("nome_evento"), texto_detalhe("marcadores")]]
+            ),
             "eventos_pendentes.csv",
             "text/csv",
             key="download_eventos_pendentes",
