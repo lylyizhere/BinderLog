@@ -36,7 +36,7 @@ BOTS = ["Garam", "Hanbin", "Felix", "Jisoo", "Haewon", "Aeri"]
 PRIORIDADES = ["Alta", "Média", "Baixa"]
 CATEGORIAS = ["Grupo", "Solo", "Outro"]
 GRUPO_COMPLETO = "Grupo completo"  # idol "-" no CSV: coleciona o grupo todo
-VERSAO_DESCRICAO = 8
+VERSAO_DESCRICAO = 9
 IDIOMAS = ("Português (Brasil)", "English", "Español")
 TRADUCOES_NAVEGACAO = {
     "label_idioma": {
@@ -2412,104 +2412,121 @@ if card_selecionado:
             else:
                 ordem_membros = list(membros.itertuples())
 
-            for membro in ordem_membros:
-                descricao_membro = membro.descricao_pt
-                fonte_membro = membro.descricao_url
-                descricao_membro_em_ingles = False
-                descricao_membro_desatualizada = (
-                    pd.isna(membro.descricao_versao)
-                    or int(membro.descricao_versao) < VERSAO_DESCRICAO
-                )
-                if descricao_membro_desatualizada:
-                    descricao_membro = None
-                    fonte_membro = None
-                original_membro = descricao_original("membro", membro.id)
-                if (
-                    (pd.isna(descricao_membro) or not str(descricao_membro).strip())
-                    and original_membro
-                ):
-                    descricao_membro, fonte_membro = original_membro
-                    descricao_membro_em_ingles = True
-                st.markdown(f"**{esc(str(membro.nome))}**")
-                resumo_vazio = (
-                    pd.isna(descricao_membro) or not str(descricao_membro).strip()
-                )
-                pode_buscar = descricao_pode_carregar("membro", membro.id)
-                if resumo_vazio and pode_buscar:
-                    if st.button(
-                        texto_detalhe(
-                            "carregar_resumo", membro=str(membro.nome)
-                        ),
-                        key=f"carregar_resumo_membro_{membro.id}",
-                    ):
-                        try:
-                            with st.spinner(
-                                texto_detalhe(
-                                    "carregando_resumo", membro=str(membro.nome)
-                                )
-                            ):
-                                descricao_membro, fonte_membro = atualizar_descricao_membro(
-                                    int(membro.id), membro.nome, card["grupo"]
-                                )
-                            registrar_sucesso_descricao("membro", membro.id)
-                        except MyMemoryRateLimited:
-                            registrar_falha_descricao("membro", membro.id)
-                            st.warning(texto_detalhe("traducao_pausada"))
-                        except KProfilesRateLimited:
-                            registrar_falha_descricao("membro", membro.id)
-                            st.warning(texto_detalhe("kprofiles_pausado"))
-                        except (requests.RequestException, ValueError) as erro:
-                            registrar_falha_descricao("membro", membro.id)
-                            st.caption(
-                                texto_detalhe(
-                                    "resumo_membro_indisponivel",
-                                    membro=str(membro.nome),
-                                    erro=erro,
-                                )
-                            )
-                        original_membro = descricao_original("membro", membro.id)
-                        if (
-                            original_membro
-                            and (
-                                pd.isna(descricao_membro)
-                                or not str(descricao_membro).strip()
-                            )
+            for indice in range(0, len(ordem_membros), 2):
+                colunas_membros = st.columns(2, gap="medium")
+                for deslocamento, membro in enumerate(ordem_membros[indice:indice + 2]):
+                    with colunas_membros[deslocamento]:
+                        with st.container(
+                            border=True,
+                            key=f"membro_card_{membro.id}",
                         ):
-                            descricao_membro, fonte_membro = original_membro
-                            descricao_membro_em_ingles = True
-                elif resumo_vazio:
-                    st.caption(
-                        texto_detalhe(
-                            "resumo_temporariamente_indisponivel",
-                            membro=str(membro.nome),
-                        )
-                    )
-                if pd.notna(descricao_membro) and str(descricao_membro).strip():
-                    try:
-                        descricao_membro, descricao_membro_em_ingles = (
-                            descricao_para_idioma(
-                                str(descricao_membro),
-                                original_membro[0] if original_membro else None,
+                            st.markdown(
+                                f'<div class="member-card__name">{esc(str(membro.nome))}</div>',
+                                unsafe_allow_html=True,
                             )
-                        )
-                    except MyMemoryRateLimited:
-                        st.warning(texto_detalhe("traducao_pausada"))
-                    except (requests.RequestException, ValueError) as erro:
-                        st.warning(
-                            texto_detalhe("falha_traduzir_resumo", erro=erro)
-                        )
-                if pd.notna(descricao_membro) and str(descricao_membro).strip():
-                    st.markdown(str(descricao_membro))
-                    if pd.notna(fonte_membro) and fonte_membro:
-                        texto_fonte = (
-                            texto_detalhe("fonte_original_ingles")
-                            if descricao_membro_em_ingles
-                            else texto_detalhe("traducao_automatica")
-                        )
-                        st.caption(f"Fonte: [KProfiles]({fonte_membro}) · {texto_fonte}")
-                renderizar_eras_eventos(
-                    int(card_selecionado), int(membro.id), membro.nome
-                )
+                            descricao_membro = membro.descricao_pt
+                            fonte_membro = membro.descricao_url
+                            descricao_membro_em_ingles = False
+                            descricao_membro_desatualizada = (
+                                pd.isna(membro.descricao_versao)
+                                or int(membro.descricao_versao) < VERSAO_DESCRICAO
+                            )
+                            if descricao_membro_desatualizada:
+                                descricao_membro = None
+                                fonte_membro = None
+                            original_membro = descricao_original("membro", membro.id)
+                            if (
+                                (pd.isna(descricao_membro) or not str(descricao_membro).strip())
+                                and original_membro
+                            ):
+                                descricao_membro, fonte_membro = original_membro
+                                descricao_membro_em_ingles = True
+
+                            resumo_vazio = (
+                                pd.isna(descricao_membro) or not str(descricao_membro).strip()
+                            )
+                            pode_buscar = descricao_pode_carregar("membro", membro.id)
+                            if resumo_vazio and pode_buscar:
+                                if st.button(
+                                    texto_detalhe(
+                                        "carregar_resumo", membro=str(membro.nome)
+                                    ),
+                                    key=f"carregar_resumo_membro_{membro.id}",
+                                    width="stretch",
+                                ):
+                                    try:
+                                        with st.spinner(
+                                            texto_detalhe(
+                                                "carregando_resumo", membro=str(membro.nome)
+                                            )
+                                        ):
+                                            descricao_membro, fonte_membro = atualizar_descricao_membro(
+                                                int(membro.id), membro.nome, card["grupo"]
+                                            )
+                                        registrar_sucesso_descricao("membro", membro.id)
+                                    except MyMemoryRateLimited:
+                                        registrar_falha_descricao("membro", membro.id)
+                                        st.warning(texto_detalhe("traducao_pausada"))
+                                    except KProfilesRateLimited:
+                                        registrar_falha_descricao("membro", membro.id)
+                                        st.warning(texto_detalhe("kprofiles_pausado"))
+                                    except (requests.RequestException, ValueError) as erro:
+                                        registrar_falha_descricao("membro", membro.id)
+                                        st.caption(
+                                            texto_detalhe(
+                                                "resumo_membro_indisponivel",
+                                                membro=str(membro.nome),
+                                                erro=erro,
+                                            )
+                                        )
+                                    original_membro = descricao_original("membro", membro.id)
+                                    if (
+                                        original_membro
+                                        and (
+                                            pd.isna(descricao_membro)
+                                            or not str(descricao_membro).strip()
+                                        )
+                                    ):
+                                        descricao_membro, fonte_membro = original_membro
+                                        descricao_membro_em_ingles = True
+                            elif resumo_vazio:
+                                st.caption(
+                                    texto_detalhe(
+                                        "resumo_temporariamente_indisponivel",
+                                        membro=str(membro.nome),
+                                    )
+                                )
+
+                            if pd.notna(descricao_membro) and str(descricao_membro).strip():
+                                try:
+                                    descricao_membro, descricao_membro_em_ingles = (
+                                        descricao_para_idioma(
+                                            str(descricao_membro),
+                                            original_membro[0] if original_membro else None,
+                                        )
+                                    )
+                                except MyMemoryRateLimited:
+                                    st.warning(texto_detalhe("traducao_pausada"))
+                                except (requests.RequestException, ValueError) as erro:
+                                    st.warning(
+                                        texto_detalhe("falha_traduzir_resumo", erro=erro)
+                                    )
+
+                            if pd.notna(descricao_membro) and str(descricao_membro).strip():
+                                with st.expander(texto_detalhe("resumo"), expanded=False):
+                                    st.markdown(str(descricao_membro))
+                                    if pd.notna(fonte_membro) and fonte_membro:
+                                        texto_fonte = (
+                                            texto_detalhe("fonte_original_ingles")
+                                            if descricao_membro_em_ingles
+                                            else texto_detalhe("traducao_automatica")
+                                        )
+                                        st.caption(
+                                            f"Fonte: [KProfiles]({fonte_membro}) · {texto_fonte}"
+                                        )
+                            renderizar_eras_eventos(
+                                int(card_selecionado), int(membro.id), membro.nome
+                            )
         eras_sem_membro = q(
             "SELECT id, nome, sigla, diamantes, conquistada FROM colecao_eras "
             "WHERE colecao_id=? AND membro_id IS NULL ORDER BY id",
