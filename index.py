@@ -2,7 +2,6 @@ import os
 import re
 import time
 import tomllib
-from contextlib import closing
 from html import escape as esc
 from html.parser import HTMLParser
 from pathlib import Path
@@ -12,6 +11,7 @@ import pandas as pd
 import psycopg2
 import requests
 import streamlit as st
+from psycopg2 import pool
 
 from binderlog_utils import (
     dataframe_para_csv_seguro,
@@ -806,6 +806,11 @@ def _secret(name):
 
 
 # ---------------------------------------------------------------- Banco (PostgreSQL)
+@st.cache_resource
+def _connection_pool(database_url):
+    return pool.ThreadedConnectionPool(1, 10, database_url)
+
+
 def conn():
     url = _secret("DATABASE_URL")
     if not url:
@@ -820,7 +825,7 @@ def conn():
     if not user_sub or not user_email or not owner_email:
         st.error(texto_sistema("login_necessario"))
         st.stop()
-    connection = psycopg2.connect(url)
+    connection = _connection_pool(url).getconn()
     try:
         with connection.cursor() as cursor:
             cursor.execute(
@@ -850,26 +855,42 @@ def _sql(sql):
 
 
 def q(sql, params=()):
-    with closing(conn()) as c:
+    c = conn()
+    try:
         with c, c.cursor() as cur:  # "with c" confirma (commit) a transação; INSERT ... RETURNING precisa disso
             cur.execute(_sql(sql), params)
             if cur.description is None:
                 return pd.DataFrame()
             cols = [d[0] for d in cur.description]
             return pd.DataFrame(cur.fetchall(), columns=cols)
+    finally:
+        _connection_pool(_secret("DATABASE_URL")).putconn(c)
 
 
 def run(sql, params=()):
-    with closing(conn()) as c:
+    c = conn()
+    try:
         with c, c.cursor() as cur:  # "with c" confirma (commit) a transação
             cur.execute(_sql(sql), params)
+    finally:
+        _connection_pool(_secret("DATABASE_URL")).putconn(c)
 
 
 def run_many(sql, linhas):
-    with closing(conn()) as c:
-        with c, c.cursor() as cur:
-            for linha in linhas:
-                cur.execute(_sql(sql), linha)
+    c = conn()
+    try:
+        with c:
+            with c.cursor() as cur:
+                cur.execute("SAVEPOINT binderlog_run_many")
+                for linha in linhas:
+                    cur.execute(_sql(sql), linha)
+                cur.execute("RELEASE SAVEPOINT binderlog_run_many")
+    except Exception:
+        if not c.closed:
+            c.rollback()
+        raise
+    finally:
+        _connection_pool(_secret("DATABASE_URL")).putconn(c)
 
 
 def texto_navegacao(chave):
@@ -1217,6 +1238,11 @@ def _normalizar_nome_grupo(nome):
 
 @st.cache_resource
 def init_db():
+    run("""CREATE TABLE IF NOT EXISTS binderlog_migrations (
+        versao INTEGER PRIMARY KEY,
+        aplicada_em TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+    run("INSERT INTO binderlog_migrations (versao) "
+        "VALUES (1) ON CONFLICT (versao) DO NOTHING")
     run("""CREATE TABLE IF NOT EXISTS colecao (
         id SERIAL PRIMARY KEY,
         owner_id TEXT,
@@ -1288,6 +1314,23 @@ def init_db():
     run("ALTER TABLE colecao_eventos ADD COLUMN IF NOT EXISTS marcadores INTEGER NOT NULL DEFAULT 1")
     run("ALTER TABLE colecao_eventos ADD COLUMN IF NOT EXISTS conquistada BOOLEAN NOT NULL DEFAULT FALSE")
     run("ALTER TABLE colecao_eventos ADD COLUMN IF NOT EXISTS descricao TEXT")
+    run("UPDATE colecao SET "
+        "total=GREATEST(0, COALESCE(total, 0)), "
+        "possuo=GREATEST(0, COALESCE(possuo, 0))")
+    run("UPDATE colecao SET possuo=LEAST(possuo, total)")
+    run("""
+        DO $$
+        BEGIN
+            IF NOT EXISTS (
+                SELECT 1 FROM pg_constraint
+                WHERE conname = 'colecao_quantidades_validas'
+            ) THEN
+                ALTER TABLE colecao
+                ADD CONSTRAINT colecao_quantidades_validas
+                CHECK (total >= 0 AND possuo >= 0 AND possuo <= total);
+            END IF;
+        END $$;
+    """)
     run("""CREATE TABLE IF NOT EXISTS colecao_historico_conquistas (
         id SERIAL PRIMARY KEY,
         colecao_id INTEGER NOT NULL REFERENCES colecao(id) ON DELETE CASCADE,
