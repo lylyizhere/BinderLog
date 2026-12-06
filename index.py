@@ -2,6 +2,7 @@ import os
 import re
 import time
 import tomllib
+from contextlib import closing
 from html import escape as esc
 from html.parser import HTMLParser
 from pathlib import Path
@@ -11,7 +12,6 @@ import pandas as pd
 import psycopg2
 import requests
 import streamlit as st
-from psycopg2 import pool
 
 from binderlog_utils import (
     dataframe_para_csv_seguro,
@@ -806,11 +806,6 @@ def _secret(name):
 
 
 # ---------------------------------------------------------------- Banco (PostgreSQL)
-@st.cache_resource
-def _connection_pool(database_url):
-    return pool.ThreadedConnectionPool(1, 10, database_url)
-
-
 def conn():
     url = _secret("DATABASE_URL")
     if not url:
@@ -825,29 +820,43 @@ def conn():
     if not user_sub or not user_email or not owner_email:
         st.error(texto_sistema("login_necessario"))
         st.stop()
-    connection = _connection_pool(url).getconn()
-    try:
-        with connection.cursor() as cursor:
-            cursor.execute(
-                "SELECT set_config('binderlog.user_sub', %s, false), "
-                "set_config('binderlog.user_email', %s, false), "
-                "set_config('binderlog.owner_email', %s, false)",
-                (user_sub, user_email, owner_email),
+    connection = None
+    for tentativa in range(2):
+        try:
+            connection = psycopg2.connect(
+                url,
+                connect_timeout=10,
+                application_name="BinderLog",
             )
-            cursor.execute(
-                "SELECT COALESCE(bool_or(rolsuper OR rolbypassrls), false) "
-                "FROM pg_roles WHERE rolname = current_user "
-                "OR pg_has_role(current_user, oid, 'MEMBER')"
-            )
-            bypasses_policies = cursor.fetchone()[0]
-        if bypasses_policies:
-            connection.close()
-            st.error(texto_sistema("role_insegura"))
-            st.stop()
-        return connection
-    except Exception:
-        connection.close()
-        raise
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT set_config('binderlog.user_sub', %s, false), "
+                    "set_config('binderlog.user_email', %s, false), "
+                    "set_config('binderlog.owner_email', %s, false)",
+                    (user_sub, user_email, owner_email),
+                )
+                cursor.execute(
+                    "SELECT COALESCE(bool_or(rolsuper OR rolbypassrls), false) "
+                    "FROM pg_roles WHERE rolname = current_user "
+                    "OR pg_has_role(current_user, oid, 'MEMBER')"
+                )
+                bypasses_policies = cursor.fetchone()[0]
+            if bypasses_policies:
+                connection.close()
+                st.error(texto_sistema("role_insegura"))
+                st.stop()
+            return connection
+        except psycopg2.OperationalError:
+            if connection is not None:
+                connection.close()
+                connection = None
+            if tentativa == 0:
+                time.sleep(1)
+    st.error(
+        "Não foi possível conectar ao PostgreSQL. "
+        "Confira DATABASE_URL e se o servidor/banco está disponível."
+    )
+    st.stop()
 
 
 def _sql(sql):
@@ -855,25 +864,19 @@ def _sql(sql):
 
 
 def q(sql, params=()):
-    c = conn()
-    try:
+    with closing(conn()) as c:
         with c, c.cursor() as cur:  # "with c" confirma (commit) a transação; INSERT ... RETURNING precisa disso
             cur.execute(_sql(sql), params)
             if cur.description is None:
                 return pd.DataFrame()
             cols = [d[0] for d in cur.description]
             return pd.DataFrame(cur.fetchall(), columns=cols)
-    finally:
-        _connection_pool(_secret("DATABASE_URL")).putconn(c)
 
 
 def run(sql, params=()):
-    c = conn()
-    try:
+    with closing(conn()) as c:
         with c, c.cursor() as cur:  # "with c" confirma (commit) a transação
             cur.execute(_sql(sql), params)
-    finally:
-        _connection_pool(_secret("DATABASE_URL")).putconn(c)
 
 
 def run_many(sql, linhas):
@@ -890,7 +893,7 @@ def run_many(sql, linhas):
             c.rollback()
         raise
     finally:
-        _connection_pool(_secret("DATABASE_URL")).putconn(c)
+        c.close()
 
 
 def texto_navegacao(chave):
