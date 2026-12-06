@@ -161,11 +161,10 @@ As fotos têm direitos autorais dos respectivos donos. O app só guarda o link p
 
 ## Testes e validação
 
-Este projeto ainda não inclui uma suíte de testes automatizados nem uma rotina de validação contínua no GitHub Actions.
-
-Para verificar a sintaxe dos arquivos Python, com o ambiente virtual ativado, execute:
+Execute a validação dos utilitários e a compilação dos arquivos com:
 
 ```bash
+python -m unittest discover -s tests -v
 python -m compileall -q index.py kprofiles.py
 ```
 
