@@ -7,6 +7,12 @@ from urllib.parse import urlparse
 MAX_CSV_BYTES = 5 * 1024 * 1024
 
 
+def quantidade_possuidas(total, manual, automatico):
+    limite = max(0, int(total))
+    quantidade = max(0, int(manual)) + max(0, int(automatico))
+    return min(limite, quantidade)
+
+
 def validar_tamanho_csv(arquivo, limite=MAX_CSV_BYTES):
     arquivo.seek(0, 2)
     tamanho = arquivo.tell()
