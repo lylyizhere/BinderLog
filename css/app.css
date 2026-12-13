@@ -553,6 +553,38 @@ button p {color:inherit !important}
 [data-testid="stDataEditor"] input[type="checkbox"] {
     accent-color:#be465a;
 }
+.st-key-table_filters {
+    margin:10px 0 16px;
+    padding:16px;
+    border:1px solid var(--line);
+    border-radius:18px;
+    background:var(--panel-raised);
+}
+.st-key-table_filters [data-testid="stHorizontalBlock"] {
+    align-items:end;
+    gap:.8rem !important;
+}
+.st-key-collection_table {
+    padding:5px;
+    border:1px solid var(--line);
+    border-radius:18px;
+    background:var(--panel-solid);
+    box-shadow:var(--card-shadow);
+}
+.st-key-collection_table [data-testid="stDataEditor"] {
+    border:0;
+    border-radius:13px;
+    box-shadow:none;
+}
+.st-key-collection_table [data-testid="stDataEditor"] [role="columnheader"] {
+    min-height:42px;
+}
+.st-key-manage_collections_dialog [data-testid="stSubheader"] {
+    margin-top:1.5rem;
+}
+.st-key-manage_collections_dialog [data-testid="stSelectbox"] {
+    margin-bottom:8px;
+}
 [data-testid="stMetric"] {
     min-height:92px;
     padding:14px;
@@ -784,6 +816,13 @@ button p {color:inherit !important}
     .st-key-manage_collections_dialog [data-testid="stColumn"] {
         width:auto !important;
         min-width:0 !important;
+    }
+    .st-key-table_filters {
+        padding:12px;
+    }
+    .st-key-collection_table {
+        padding:2px;
+        overflow-x:auto;
     }
     .hero {grid-template-columns:minmax(0,1fr) auto; gap:10px; padding:18px; margin-bottom:22px}
     .pill {display:none}
