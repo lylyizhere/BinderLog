@@ -19,6 +19,7 @@ from binderlog_utils import (
     url_imagem_segura,
     validar_tamanho_csv,
 )
+from local_summaries import buscar_resumo_local
 
 from kprofiles import (
     KProfilesRateLimited,
@@ -37,6 +38,7 @@ PRIORIDADES = ["Alta", "Média", "Baixa"]
 CATEGORIAS = ["Grupo", "Solo", "Outro"]
 GRUPO_COMPLETO = "Grupo completo"  # idol "-" no CSV: coleciona o grupo todo
 VERSAO_DESCRICAO = 9
+FONTE_RESUMO_LOCAL = "binderlog://resumos-idols.json"
 IDIOMAS = ("Português (Brasil)", "English", "Español")
 TRADUCOES_NAVEGACAO = {
     "label_idioma": {
@@ -55,9 +57,9 @@ TRADUCOES_NAVEGACAO = {
         "Español": "Progreso de la colección",
     },
     "adicionar_idol_bot": {
-        "Português (Brasil)": "＋  Adicionar idol / bot",
-        "English": "＋  Add idol / bot",
-        "Español": "＋  Añadir ídolo / bot",
+        "Português (Brasil)": "＋  Adicionar à coleção",
+        "English": "＋  Add to collection",
+        "Español": "＋  Añadir a la colección",
     },
     "foto_perfil": {
         "Português (Brasil)": "Foto do perfil",
@@ -110,9 +112,9 @@ TRADUCOES_NAVEGACAO = {
         "Español": "Importar CSV",
     },
     "painel_vazio": {
-        "Português (Brasil)": "Nada por aqui ainda. Use **Importar CSV** ou o botão **Adicionar idol / bot**.",
-        "English": "Nothing here yet. Use **Import CSV** or the **Add idol / bot** button.",
-        "Español": "Todavía no hay nada aquí. Usa **Importar CSV** o el botón **Añadir ídolo / bot**.",
+        "Português (Brasil)": "Nada por aqui ainda. Use **Importar CSV** ou o botão **Adicionar à coleção**.",
+        "English": "Nothing here yet. Use **Import CSV** or the **Add to collection** button.",
+        "Español": "Todavía no hay nada aquí. Usa **Importar CSV** o el botón **Añadir a la colección**.",
     },
     "progresso_geral": {
         "Português (Brasil)": "PROGRESSO GERAL",
@@ -138,6 +140,36 @@ TRADUCOES_NAVEGACAO = {
         "Português (Brasil)": "BOTS",
         "English": "BOTS",
         "Español": "BOTS",
+    },
+    "gerenciar_colecoes": {
+        "Português (Brasil)": "⚙️ Gerenciar coleções",
+        "English": "⚙️ Manage collections",
+        "Español": "⚙️ Gestionar colecciones",
+    },
+    "nenhuma_colecao": {
+        "Português (Brasil)": "Nenhuma coleção ativa.",
+        "English": "No active collections.",
+        "Español": "No hay colecciones activas.",
+    },
+    "excluir_colecao": {
+        "Português (Brasil)": "Excluir coleção",
+        "English": "Delete collection",
+        "Español": "Eliminar colección",
+    },
+    "confirmar_exclusao": {
+        "Português (Brasil)": "Excluir todos os cards do bot {bot}? Essa ação não pode ser desfeita.",
+        "English": "Delete all cards for bot {bot}? This cannot be undone.",
+        "Español": "¿Eliminar todas las tarjetas del bot {bot}? Esta acción no se puede deshacer.",
+    },
+    "confirmar": {
+        "Português (Brasil)": "Confirmar exclusão",
+        "English": "Confirm deletion",
+        "Español": "Confirmar eliminación",
+    },
+    "cancelar": {
+        "Português (Brasil)": "Cancelar",
+        "English": "Cancel",
+        "Español": "Cancelar",
     },
     "todos": {
         "Português (Brasil)": "Todos",
@@ -235,6 +267,7 @@ TRADUCOES_NAVEGACAO = {
             "sobre": "Sobre",
             "fonte_original_ingles": "texto original em inglês",
             "traducao_automatica": "tradução automática",
+            "fonte_resumo_local": "resumo do arquivo local",
             "falha_traduzir_resumo": "Não foi possível traduzir o resumo para o idioma selecionado: {erro}",
             "resumo_indisponivel": "O perfil ainda não tem um resumo disponível.",
             "membros": "Membros",
@@ -296,6 +329,7 @@ TRADUCOES_NAVEGACAO = {
             "sobre": "About",
             "fonte_original_ingles": "original English text",
             "traducao_automatica": "automatically translated",
+            "fonte_resumo_local": "summary from the local file",
             "falha_traduzir_resumo": "Could not translate the summary into the selected language: {erro}",
             "resumo_indisponivel": "No profile summary is available yet.",
             "membros": "Members",
@@ -357,6 +391,7 @@ TRADUCOES_NAVEGACAO = {
             "sobre": "Acerca de",
             "fonte_original_ingles": "texto original en inglés",
             "traducao_automatica": "traducción automática",
+            "fonte_resumo_local": "resumen del archivo local",
             "falha_traduzir_resumo": "No se pudo traducir el resumen al idioma seleccionado: {erro}",
             "resumo_indisponivel": "El perfil aún no tiene un resumen disponible.",
             "membros": "Integrantes",
@@ -414,7 +449,7 @@ TRADUCOES_NAVEGACAO = {
             "ajuda_intro": "O **BinderLog** ajuda você a acompanhar sua coleção de cards de K-pop: quais idols e grupos você coleciona, quantos cards já tem e quanto falta. Você também pode organizar eras, eventos e fotos.",
             "ajuda_comecar": "Como começar",
             "ajuda_passo_1": "Entre com sua conta Google.",
-            "ajuda_passo_2": "Cadastre seus idols manualmente pelo botão **Adicionar idol / bot**.",
+            "ajuda_passo_2": "Cadastre seus idols manualmente pelo botão **Adicionar à coleção**.",
             "ajuda_passo_3": "Atualize a quantidade de cards e organize sua coleção nas abas do app.",
             "ajuda_csv_sem_obrigacao": "Você não precisa criar nem ter um arquivo CSV para usar o BinderLog. O cadastro manual funciona normalmente.",
             "ajuda_csv_titulo": "O que é um arquivo CSV?",
@@ -432,7 +467,7 @@ TRADUCOES_NAVEGACAO = {
             "ajuda_intro": "**BinderLog** helps you keep track of your K-pop photocards: the idols and groups you collect, how many cards you have, and how many you still need. You can also organize eras, events, and photos.",
             "ajuda_comecar": "Getting started",
             "ajuda_passo_1": "Sign in with your Google account.",
-            "ajuda_passo_2": "Add idols manually using the **Add idol / bot** button.",
+            "ajuda_passo_2": "Add idols manually using the **Add to collection** button.",
             "ajuda_passo_3": "Update your card counts and organize your collection in the app's tabs.",
             "ajuda_csv_sem_obrigacao": "You don't need to create or have a CSV file to use BinderLog. You can manage your collection manually.",
             "ajuda_csv_titulo": "What is a CSV file?",
@@ -450,7 +485,7 @@ TRADUCOES_NAVEGACAO = {
             "ajuda_intro": "**BinderLog** te ayuda a llevar el control de tus tarjetas de K-pop: los ídolos y grupos que coleccionas, cuántas tarjetas tienes y cuántas te faltan. También puedes organizar eras, eventos y fotos.",
             "ajuda_comecar": "Cómo empezar",
             "ajuda_passo_1": "Inicia sesión con tu cuenta de Google.",
-            "ajuda_passo_2": "Añade tus ídolos manualmente con el botón **Añadir ídolo / bot**.",
+            "ajuda_passo_2": "Añade tus ídolos manualmente con el botón **Añadir a la colección**.",
             "ajuda_passo_3": "Actualiza la cantidad de tarjetas y organiza tu colección en las pestañas de la aplicación.",
             "ajuda_csv_sem_obrigacao": "No necesitas crear ni tener un archivo CSV para usar BinderLog. Puedes gestionar tu colección manualmente.",
             "ajuda_csv_titulo": "¿Qué es un archivo CSV?",
@@ -463,7 +498,7 @@ TRADUCOES_NAVEGACAO = {
     },
     "cadastro": {
         "Português (Brasil)": {
-            "titulo": "Adicionar idol / bot",
+            "titulo": "Adicionar à coleção",
             "idol_solista": "Idol / Solista",
             "grupo_ou_solo": "Grupo (ou SOLO)",
             "bot": "Bot",
@@ -479,7 +514,7 @@ TRADUCOES_NAVEGACAO = {
             "prioridades": {"Alta": "Alta", "Média": "Média", "Baixa": "Baixa"},
         },
         "English": {
-            "titulo": "Add idol / bot",
+            "titulo": "Add to collection",
             "idol_solista": "Idol / soloist",
             "grupo_ou_solo": "Group (or SOLO)",
             "bot": "Bot",
@@ -495,7 +530,7 @@ TRADUCOES_NAVEGACAO = {
             "prioridades": {"Alta": "High", "Média": "Medium", "Baixa": "Low"},
         },
         "Español": {
-            "titulo": "Añadir ídolo / bot",
+            "titulo": "Añadir a la colección",
             "idol_solista": "Ídolo / solista",
             "grupo_ou_solo": "Grupo (o SOLO)",
             "bot": "Bot",
@@ -1641,14 +1676,21 @@ def buscar_candidatas(tipo, base, grupo):
 
 def atualizar_descricao_card(card_id, idol, grupo):
     tipo, base, grupo_busca = contexto(idol, grupo)
-    perfil = buscar_perfil_kprofiles(
-        tipo,
-        base,
-        grupo_busca,
-        PESSOA_ALIAS_BUSCA.get(base.casefold(), base),
-        _termos_busca_imagem(tipo, base, grupo_busca),
-        VERSAO_CACHE_PERFIL,
-    )
+    perfil_local = buscar_resumo_local(tipo, base, grupo_busca)
+    if perfil_local:
+        perfil = {
+            "descricao": perfil_local["summary"],
+            "url": FONTE_RESUMO_LOCAL,
+        }
+    else:
+        perfil = buscar_perfil_kprofiles(
+            tipo,
+            base,
+            grupo_busca,
+            PESSOA_ALIAS_BUSCA.get(base.casefold(), base),
+            _termos_busca_imagem(tipo, base, grupo_busca),
+            VERSAO_CACHE_PERFIL,
+        )
     guardar_descricao_original("card", card_id, perfil["descricao"], perfil["url"])
     try:
         traducao = traduzir_descricao_ptbr(perfil["descricao"])
@@ -1664,14 +1706,21 @@ def atualizar_descricao_card(card_id, idol, grupo):
 
 def atualizar_descricao_membro(membro_id, nome, grupo):
     tipo, base, grupo_busca = contexto(nome, grupo)
-    perfil = buscar_perfil_kprofiles(
-        tipo,
-        base,
-        grupo_busca,
-        PESSOA_ALIAS_BUSCA.get(base.casefold(), base),
-        _termos_busca_imagem(tipo, base, grupo_busca),
-        VERSAO_CACHE_PERFIL,
-    )
+    perfil_local = buscar_resumo_local(tipo, base, grupo_busca)
+    if perfil_local:
+        perfil = {
+            "descricao": perfil_local["summary"],
+            "url": FONTE_RESUMO_LOCAL,
+        }
+    else:
+        perfil = buscar_perfil_kprofiles(
+            tipo,
+            base,
+            grupo_busca,
+            PESSOA_ALIAS_BUSCA.get(base.casefold(), base),
+            _termos_busca_imagem(tipo, base, grupo_busca),
+            VERSAO_CACHE_PERFIL,
+        )
     guardar_descricao_original("membro", membro_id, perfil["descricao"], perfil["url"])
     try:
         traducao = traduzir_descricao_ptbr(perfil["descricao"])
@@ -2230,6 +2279,55 @@ def dialog_adicionar():
     dialog_formulario()
 
 
+def dialog_gerenciar_colecoes():
+    @st.dialog(texto_painel("gerenciar_colecoes"))
+    def dialog_formulario():
+        bot_confirmar = st.session_state.get("confirmar_exclusao_bot")
+        if bot_confirmar:
+            st.warning(
+                texto_painel("confirmar_exclusao", bot=esc(bot_confirmar))
+            )
+            c_confirmar, c_cancelar = st.columns(2)
+            if c_confirmar.button(
+                texto_painel("confirmar"),
+                type="primary",
+                width="stretch",
+            ):
+                run("DELETE FROM colecao WHERE bot=?", (bot_confirmar,))
+                st.session_state.pop("confirmar_exclusao_bot", None)
+                st.session_state["bot_sel"] = texto_painel("todos")
+                st.rerun()
+            if c_cancelar.button(
+                texto_painel("cancelar"),
+                width="stretch",
+            ):
+                st.session_state.pop("confirmar_exclusao_bot", None)
+                st.rerun()
+            return
+
+        bots_ativos = sorted(df_all["bot"].dropna().unique())
+        if not bots_ativos:
+            st.info(texto_painel("nenhuma_colecao"))
+            return
+
+        for bot in bots_ativos:
+            quantidade = int((df_all["bot"] == bot).sum())
+            c_nome, c_excluir = st.columns([3, 1], vertical_alignment="center")
+            c_nome.markdown(
+                f"**{esc(bot)}**  \n"
+                f"{texto_painel('idols_contagem', quantidade=quantidade)}"
+            )
+            if c_excluir.button(
+                texto_painel("excluir_colecao"),
+                key=f"excluir_colecao_{bot}",
+                width="stretch",
+            ):
+                st.session_state["confirmar_exclusao_bot"] = bot
+                st.rerun()
+
+    dialog_formulario()
+
+
 # ---------------------------------------------------------------- Dados
 df_all = q(
     "SELECT id, bot, grupo, idol, categoria, prioridade, total, possuo, image_url, "
@@ -2266,17 +2364,33 @@ if card_selecionado:
     st.title(card["grupo"] if card["idol"] == GRUPO_COMPLETO else card["idol"])
     st.caption(f'{card["grupo"]} · {texto_detalhe("bot")} {card["bot"]}')
 
+    tipo_resumo_card, base_resumo_card, grupo_resumo_card = contexto(
+        card["idol"], card["grupo"]
+    )
+    resumo_local_card = buscar_resumo_local(
+        tipo_resumo_card, base_resumo_card, grupo_resumo_card
+    )
     descricao_card = card["descricao_pt"]
     fonte_descricao = card["descricao_url"]
     descricao_card_em_ingles = False
     descricao_card_desatualizada = (
         pd.isna(card["descricao_versao"])
         or int(card["descricao_versao"]) < VERSAO_DESCRICAO
+        or (
+            resumo_local_card is not None
+            and card["descricao_url"] != FONTE_RESUMO_LOCAL
+        )
     )
     if descricao_card_desatualizada:
         descricao_card = None
         fonte_descricao = None
     original_card = descricao_original("card", card_selecionado)
+    if resumo_local_card:
+        original_card = (resumo_local_card["summary"], FONTE_RESUMO_LOCAL)
+        guardar_descricao_original(
+            "card", card_selecionado, resumo_local_card["summary"],
+            FONTE_RESUMO_LOCAL,
+        )
     if (
         (pd.isna(descricao_card) or not str(descricao_card).strip())
         and original_card
@@ -2342,7 +2456,10 @@ if card_selecionado:
                     if descricao_card_em_ingles
                     else texto_detalhe("traducao_automatica")
                 )
-                st.caption(f"Fonte: [KProfiles]({fonte_descricao}) · {texto_fonte}")
+                if fonte_descricao == FONTE_RESUMO_LOCAL:
+                    st.caption(f"Fonte: {texto_detalhe('fonte_resumo_local')} · {texto_fonte}")
+                else:
+                    st.caption(f"Fonte: [KProfiles]({fonte_descricao}) · {texto_fonte}")
         else:
             st.caption(texto_detalhe("resumo_indisponivel"))
 
@@ -2438,6 +2555,31 @@ if card_selecionado:
                                 descricao_membro = None
                                 fonte_membro = None
                             original_membro = descricao_original("membro", membro.id)
+                            tipo_resumo_membro, base_resumo_membro, grupo_resumo_membro = (
+                                contexto(membro.nome, card["grupo"])
+                            )
+                            resumo_local_membro = buscar_resumo_local(
+                                tipo_resumo_membro,
+                                base_resumo_membro,
+                                grupo_resumo_membro,
+                            )
+                            if (
+                                resumo_local_membro is not None
+                                and membro.descricao_url != FONTE_RESUMO_LOCAL
+                            ):
+                                descricao_membro = None
+                                fonte_membro = None
+                            if resumo_local_membro:
+                                original_membro = (
+                                    resumo_local_membro["summary"],
+                                    FONTE_RESUMO_LOCAL,
+                                )
+                                guardar_descricao_original(
+                                    "membro",
+                                    membro.id,
+                                    resumo_local_membro["summary"],
+                                    FONTE_RESUMO_LOCAL,
+                                )
                             if (
                                 (pd.isna(descricao_membro) or not str(descricao_membro).strip())
                                 and original_membro
@@ -2524,9 +2666,16 @@ if card_selecionado:
                                             if descricao_membro_em_ingles
                                             else texto_detalhe("traducao_automatica")
                                         )
-                                        st.caption(
-                                            f"Fonte: [KProfiles]({fonte_membro}) · {texto_fonte}"
-                                        )
+                                        if fonte_membro == FONTE_RESUMO_LOCAL:
+                                            st.caption(
+                                                f"Fonte: {texto_detalhe('fonte_resumo_local')} · "
+                                                f"{texto_fonte}"
+                                            )
+                                        else:
+                                            st.caption(
+                                                f"Fonte: [KProfiles]({fonte_membro}) · "
+                                                f"{texto_fonte}"
+                                            )
                             renderizar_eras_eventos(
                                 int(card_selecionado), int(membro.id), membro.nome
                             )
@@ -2714,6 +2863,12 @@ with tab_painel:
                 f'<div class="lbl">{texto_painel("bots")}</div>',
                 unsafe_allow_html=True,
             )
+            if st.button(
+                texto_painel("gerenciar_colecoes"),
+                key="gerenciar_colecoes",
+                width="stretch",
+            ):
+                dialog_gerenciar_colecoes()
             with st.container(key="botes"):
                 for b in bots_ord:
                     sub = df_all if b == bot_todos else df_all[df_all["bot"] == b]
