@@ -8,11 +8,13 @@ from binderlog_utils import (
     assinatura_dataframe,
     dataframe_para_csv_seguro,
     inteiro_csv_seguro,
+    parse_garam,
     proteger_formula_csv,
     quantidade_faltante,
     quantidade_possuidas,
     url_imagem_segura,
     validar_tamanho_csv,
+    valores_duplicados,
 )
 
 
@@ -45,6 +47,52 @@ class BinderLogUtilsTests(unittest.TestCase):
     def test_calcula_faltantes_somando_quantidades_manualmente_e_automaticamente(self):
         self.assertEqual(quantidade_faltante(14, 10, 4), 0)
         self.assertEqual(quantidade_faltante(14, 10, 0), 4)
+
+    def test_identifica_todos_os_valores_repetidos(self):
+        self.assertEqual(
+            valores_duplicados(["grupo|annie", "grupo|bailey", "grupo|annie"]),
+            {"grupo|annie"},
+        )
+
+    def test_parse_garam_detecta_duplicatas_case_insensitive_e_grupo_completo(self):
+        csv = io.BytesIO(
+            "Grupo,Idol,Quantidade Total,Quantidade adquirida\n"
+            "ALLDAY PROJECT,Annie,14,10\n"
+            "allday project,annie,14,10\n"
+            "NewJeans,-,4,0\n"
+            "NewJeans,Todos os membros,4,0\n".encode()
+        )
+        _, _, duplicados = parse_garam(
+            csv,
+            texto_importacao=lambda chave, **valores: chave.format(**valores),
+            grupo_completo="Grupo completo",
+        )
+        pares = {
+            (linha.grupo.casefold(), linha.idol.casefold())
+            for linha in duplicados.itertuples()
+        }
+        self.assertEqual(
+            pares,
+            {
+                ("allday project", "annie"),
+                ("newjeans", "grupo completo"),
+            },
+        )
+
+    def test_parse_garam_detecta_duplicata_mesmo_com_uma_linha_invalida(self):
+        csv = io.BytesIO(
+            "Grupo,Idol,Quantidade Total,Quantidade adquirida\n"
+            "ALLDAY PROJECT,Annie,14,10\n"
+            "ALLDAY PROJECT,Annie,inválido,10\n".encode()
+        )
+        prev, avisos, duplicados = parse_garam(
+            csv,
+            texto_importacao=lambda chave, **valores: chave.format(**valores),
+            grupo_completo="Grupo completo",
+        )
+        self.assertEqual(len(prev), 1)
+        self.assertEqual(len(avisos), 1)
+        self.assertEqual(len(duplicados), 1)
 
     def test_limite_csv(self):
         arquivo = io.BytesIO(b"1" * 6)
