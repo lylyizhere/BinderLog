@@ -712,6 +712,14 @@ button p {color:inherit !important}
     text-align:center; font-weight:700; font-size:15px; white-space:nowrap;
     color:var(--text); font-variant-numeric:tabular-nums
 }
+.cnt-auto {
+    margin-top:2px;
+    color:var(--accent);
+    text-align:center;
+    font-size:9px;
+    line-height:1.15;
+    white-space:nowrap;
+}
 
 @media (max-width: 900px) {
     .block-container {padding:1.5rem 1.25rem 3rem}
