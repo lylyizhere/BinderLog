@@ -2091,6 +2091,12 @@ def limpar_filtros_painel():
     st.session_state["n_cards"] = 12
 
 
+def invalidar_editor_colecao():
+    revisao = int(st.session_state.get("collection_table_revision", 0))
+    st.session_state.pop(f"collection_table_editor_{revisao}", None)
+    st.session_state["collection_table_revision"] = revisao + 1
+
+
 def adicionar_evento(card_id, membro_id=None):
     chave_membro = membro_id if membro_id is not None else "card"
     prefixo = f"evento_{card_id}_{chave_membro}"
@@ -2472,7 +2478,8 @@ def dialog_gerenciar_colecoes():
                         (bot_grupo, nome_grupo),
                     )
                     st.session_state.pop("confirmar_exclusao_grupo", None)
-                    st.rerun()
+                    invalidar_editor_colecao()
+                    st.rerun(scope="app")
                 if c_cancelar.button(
                     texto_painel("cancelar"),
                     width="stretch",
@@ -2494,7 +2501,8 @@ def dialog_gerenciar_colecoes():
                     run("DELETE FROM colecao WHERE bot=?", (bot_confirmar,))
                     st.session_state.pop("confirmar_exclusao_bot", None)
                     st.session_state["bot_sel"] = texto_painel("todos")
-                    st.rerun()
+                    invalidar_editor_colecao()
+                    st.rerun(scope="app")
                 if c_cancelar.button(
                     texto_painel("cancelar"),
                     width="stretch",
@@ -2592,7 +2600,8 @@ def dialog_confirmar_exclusao_cards():
                 [(int(card_id),) for card_id in ids],
             )
             st.session_state.pop("confirmar_exclusao_cards", None)
-            st.rerun()
+            invalidar_editor_colecao()
+            st.rerun(scope="app")
         if c_cancelar.button(
             texto_tabela("cancelar_exclusao"),
             width="stretch",
@@ -3408,7 +3417,7 @@ with tab_tabela:
                 hide_index=True,
                 width="stretch",
                 height=min(620, max(260, 42 * (len(df_editor) + 1))),
-                key="collection_table_editor",
+                key=f"collection_table_editor_{st.session_state.get('collection_table_revision', 0)}",
                 disabled=["id", "faltam", "progresso"],
                 column_config={
                     "id": None,
