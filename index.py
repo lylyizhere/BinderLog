@@ -16,6 +16,7 @@ import streamlit as st
 from binderlog_utils import (
     dataframe_para_csv_seguro,
     inteiro_csv_seguro,
+    quantidade_possuidas,
     url_imagem_segura,
     validar_tamanho_csv,
 )
@@ -135,6 +136,21 @@ TRADUCOES_NAVEGACAO = {
         "Português (Brasil)": "cartas",
         "English": "cards",
         "Español": "cartas",
+    },
+    "contagem_automatica_card": {
+        "Português (Brasil)": "+{quantidade} automática(s)",
+        "English": "+{quantidade} automatic",
+        "Español": "+{quantidade} automática(s)",
+    },
+    "ajuste_manual_card": {
+        "Português (Brasil)": "Ajusta apenas a quantidade manual; eras e eventos são ajustados nos detalhes.",
+        "English": "Adjusts only the manual count; eras and events are changed in card details.",
+        "Español": "Ajusta solo la cantidad manual; las eras y eventos se cambian en los detalles.",
+    },
+    "conquista_conta_progresso": {
+        "Português (Brasil)": "Cada era ou evento conquistado soma 1 automaticamente ao progresso, sem alterar a quantidade manual.",
+        "English": "Each completed era or event adds 1 to progress automatically without changing the manual count.",
+        "Español": "Cada era o evento completado suma 1 automáticamente al progreso, sin cambiar la cantidad manual.",
     },
     "bots": {
         "Português (Brasil)": "BOTS",
@@ -648,19 +664,25 @@ TRADUCOES_NAVEGACAO = {
             "progresso": "Progresso",
             "url_foto": "URL da foto",
             "excluir": "Excluir",
+            "possuo_manual": "Tenho (manual)",
+            "possuo_auto": "Eras/eventos conquistados",
+            "possuo_total": "Tenho (total)",
+            "progresso_automatico": "Eras/eventos conquistados também contam para o progresso, até o limite do total.",
             "confirmar_exclusao_titulo": "Confirmar exclusão",
             "confirmar_exclusao_cards": "Excluir {quantidade} card(s)? Essa ação não pode ser desfeita.",
             "confirmar_exclusao": "Excluir selecionados",
             "cancelar_exclusao": "Cancelar",
             "salvar": "💾 Salvar alterações",
             "valores_negativos": "{idol} ({bot}): os valores não podem ser negativos.",
-            "possuo_maior_total": "{idol} ({bot}): 'Tenho' não pode ser maior que 'Total'.",
+            "possuo_maior_total": "{idol} ({bot}): o valor manual + eras/eventos conquistados não pode superar o total.",
             "duplicado": "{idol} ({grupo}) já existe no bot {bot}.",
             "baixar_csv": "⬇️ Baixar CSV",
             "colunas_exportadas": {
                 "bot": "Bot", "grupo": "Grupo", "idol": "Idol",
                 "categoria": "Categoria", "prioridade": "Prioridade",
-                "total": "Total", "possuo": "Tenho", "image_url": "URL da foto",
+                "total": "Total", "possuo": "Tenho (manual)",
+                "possuo_auto": "Eras/eventos conquistados", "possuo_total": "Tenho (total)",
+                "image_url": "URL da foto",
                 "descricao_pt": "Descrição (português)", "descricao_url": "URL da descrição",
                 "descricao_versao": "Versão da descrição",
             },
@@ -681,19 +703,25 @@ TRADUCOES_NAVEGACAO = {
             "progresso": "Progress",
             "url_foto": "Image URL",
             "excluir": "Delete",
+            "possuo_manual": "Owned (manual)",
+            "possuo_auto": "Completed eras/events",
+            "possuo_total": "Owned (total)",
+            "progresso_automatico": "Completed eras/events also count toward progress, up to the total.",
             "confirmar_exclusao_titulo": "Confirm deletion",
             "confirmar_exclusao_cards": "Delete {quantidade} card(s)? This cannot be undone.",
             "confirmar_exclusao": "Delete selected",
             "cancelar_exclusao": "Cancel",
             "salvar": "💾 Save changes",
             "valores_negativos": "{idol} ({bot}): values cannot be negative.",
-            "possuo_maior_total": "{idol} ({bot}): owned cards cannot exceed the total.",
+            "possuo_maior_total": "{idol} ({bot}): manual cards plus completed eras/events cannot exceed the total.",
             "duplicado": "{idol} ({grupo}) already exists for bot {bot}.",
             "baixar_csv": "⬇️ Download CSV",
             "colunas_exportadas": {
                 "bot": "Bot", "grupo": "Group", "idol": "Idol",
                 "categoria": "Category", "prioridade": "Priority",
-                "total": "Total", "possuo": "Owned", "image_url": "Image URL",
+                "total": "Total", "possuo": "Owned (manual)",
+                "possuo_auto": "Completed eras/events", "possuo_total": "Owned (total)",
+                "image_url": "Image URL",
                 "descricao_pt": "Description (Portuguese)", "descricao_url": "Description URL",
                 "descricao_versao": "Description version",
             },
@@ -714,19 +742,25 @@ TRADUCOES_NAVEGACAO = {
             "progresso": "Progreso",
             "url_foto": "URL de la imagen",
             "excluir": "Eliminar",
+            "possuo_manual": "Tengo (manual)",
+            "possuo_auto": "Eras/eventos completados",
+            "possuo_total": "Tengo (total)",
+            "progresso_automatico": "Las eras/eventos completados también cuentan para el progreso, hasta el total.",
             "confirmar_exclusao_titulo": "Confirmar eliminación",
             "confirmar_exclusao_cards": "¿Eliminar {quantidade} tarjeta(s)? Esta acción no se puede deshacer.",
             "confirmar_exclusao": "Eliminar seleccionadas",
             "cancelar_exclusao": "Cancelar",
             "salvar": "💾 Guardar cambios",
             "valores_negativos": "{idol} ({bot}): los valores no pueden ser negativos.",
-            "possuo_maior_total": "{idol} ({bot}): las tarjetas que tienes no pueden superar el total.",
+            "possuo_maior_total": "{idol} ({bot}): las tarjetas manuales más eras/eventos completados no pueden superar el total.",
             "duplicado": "{idol} ({grupo}) ya existe en el bot {bot}.",
             "baixar_csv": "⬇️ Descargar CSV",
             "colunas_exportadas": {
                 "bot": "Bot", "grupo": "Grupo", "idol": "Ídolo",
                 "categoria": "Categoría", "prioridade": "Prioridad",
-                "total": "Total", "possuo": "Tengo", "image_url": "URL de la imagen",
+                "total": "Total", "possuo": "Tengo (manual)",
+                "possuo_auto": "Eras/eventos completados", "possuo_total": "Tengo (total)",
+                "image_url": "URL de la imagen",
                 "descricao_pt": "Descripción (portugués)", "descricao_url": "URL de la descripción",
                 "descricao_versao": "Versión de la descripción",
             },
@@ -1850,7 +1884,18 @@ UPSERT = """INSERT INTO colecao (bot, grupo, idol, categoria, prioridade, total,
     VALUES (?,?,?,?,?,?,?)
     ON CONFLICT (owner_id, bot, grupo, idol) DO UPDATE SET
         categoria=excluded.categoria, prioridade=excluded.prioridade,
-        total=excluded.total, possuo=excluded.possuo"""
+        total=excluded.total,
+        possuo=LEAST(
+            excluded.possuo,
+            GREATEST(
+                0,
+                excluded.total
+                - (SELECT COUNT(*) FROM colecao_eras
+                   WHERE colecao_id=colecao.id AND conquistada=TRUE)
+                - (SELECT COUNT(*) FROM colecao_eventos
+                   WHERE colecao_id=colecao.id AND conquistada=TRUE)
+            )
+        )"""
 
 
 # ---------------------------------------------------------------- Importação Garam
@@ -1986,8 +2031,14 @@ def card_html(r):
 
 # ---------------------------------------------------------------- Ações
 def ajustar(id_, delta):
-    run("UPDATE colecao SET possuo = GREATEST(0, LEAST(total, possuo + ?)) WHERE id = ?",
-        (int(delta), int(id_)))
+    run(
+        "UPDATE colecao c SET possuo=GREATEST(0, LEAST("
+        "c.total - "
+        "(SELECT COUNT(*) FROM colecao_eras WHERE colecao_id=c.id AND conquistada=TRUE) - "
+        "(SELECT COUNT(*) FROM colecao_eventos WHERE colecao_id=c.id AND conquistada=TRUE), "
+        "c.possuo + ?)) WHERE c.id=?",
+        (int(delta), int(id_)),
+    )
 
 
 def selecionar_bot(nome):
@@ -2161,6 +2212,7 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
     col_eras, col_eventos = st.columns(2, gap="large")
     with col_eras:
         st.subheader(texto_detalhe("eras"))
+        st.caption(texto_painel("conquista_conta_progresso"))
         with st.form(f"form_era_{card_id}_{sufixo}", clear_on_submit=True):
             nome_era = st.text_input(texto_detalhe("nome_era"))
             sigla_era = sigla_evento(nome_era)
@@ -2231,6 +2283,7 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
 
     with col_eventos:
         st.subheader(texto_detalhe("eventos"))
+        st.caption(texto_painel("conquista_conta_progresso"))
         chave_membro = membro_id if membro_id is not None else "card"
         prefixo_evento = f"evento_{card_id}_{chave_membro}"
         chave_nome_evento = f"{prefixo_evento}_nome"
@@ -2447,7 +2500,16 @@ def dialog_confirmar_conclusao_colecao():
             type="primary",
             width="stretch",
         ):
-            run("UPDATE colecao SET possuo=total WHERE id=ANY(?)", (ids,))
+            run(
+                "UPDATE colecao c SET possuo=GREATEST(0, c.total "
+                "- (SELECT COUNT(*) FROM colecao_eras "
+                "WHERE colecao_id=c.id AND conquistada=TRUE) "
+                "- (SELECT COUNT(*) FROM colecao_eventos "
+                "WHERE colecao_id=c.id AND conquistada=TRUE) "
+                ") "
+                "WHERE c.id=ANY(?)",
+                (ids,),
+            )
             st.session_state.pop("confirmar_conclusao_ids", None)
             st.rerun()
         if c_cancelar.button(
@@ -2462,11 +2524,23 @@ def dialog_confirmar_conclusao_colecao():
 
 # ---------------------------------------------------------------- Dados
 df_all = q(
-    "SELECT id, bot, grupo, idol, categoria, prioridade, total, possuo, image_url, "
-    "descricao_pt, descricao_url, descricao_versao FROM colecao"
+    "SELECT c.id, c.bot, c.grupo, c.idol, c.categoria, c.prioridade, c.total, c.possuo, "
+    "COALESCE(e.conquistadas, 0) + COALESCE(v.conquistados, 0) AS possuo_auto, "
+    "c.image_url, c.descricao_pt, c.descricao_url, c.descricao_versao "
+    "FROM colecao c "
+    "LEFT JOIN (SELECT colecao_id, COUNT(*) AS conquistadas FROM colecao_eras "
+    "WHERE conquistada=TRUE GROUP BY colecao_id) e ON e.colecao_id=c.id "
+    "LEFT JOIN (SELECT colecao_id, COUNT(*) AS conquistados FROM colecao_eventos "
+    "WHERE conquistada=TRUE GROUP BY colecao_id) v ON v.colecao_id=c.id"
 )
-df_all["progresso"] = (df_all["possuo"] / df_all["total"].where(df_all["total"] > 0) * 100).fillna(0)
-df_all["faltam"] = df_all["total"] - df_all["possuo"]
+df_all["possuo_total"] = [
+    quantidade_possuidas(row.total, row.possuo, row.possuo_auto)
+    for row in df_all.itertuples()
+]
+df_all["progresso"] = (
+    df_all["possuo_total"] / df_all["total"].where(df_all["total"] > 0) * 100
+).fillna(0)
+df_all["faltam"] = df_all["total"] - df_all["possuo_total"]
 df_all["url_foto"] = df_all["image_url"].map(_url)
 ORDENS = ["Idol (A–Z)", "Grupo (A–Z)", "Menor progresso", "Maior progresso",
           "Mais cartas faltando", "Prioridade"]
@@ -2916,7 +2990,7 @@ def renderizar_cabecalho(tot_g, pos_g, nome_conta, email_conta, foto_conta):
 
 renderizar_cabecalho(
     int(df_all["total"].sum()),
-    int(df_all["possuo"].sum()),
+    int(df_all["possuo_total"].sum()),
     st.session_state["authenticated_user_name"],
     st.session_state["authenticated_user_email"],
     st.session_state.get("authenticated_user_picture", ""),
@@ -2947,7 +3021,7 @@ with tab_painel:
         sel = st.session_state["bot_sel"]
         bot_todos = texto_painel("todos")
         base_df = df_all if sel == bot_todos else df_all[df_all["bot"] == sel]
-        t, p = int(base_df["total"].sum()), int(base_df["possuo"].sum())
+        t, p = int(base_df["total"].sum()), int(base_df["possuo_total"].sum())
         v = pct(p, t)
         st.markdown(
             f'<div class="hero"><div><div class="lbl">{texto_painel("progresso_geral")}</div>'
@@ -2985,7 +3059,7 @@ with tab_painel:
                         st.markdown(f"**{esc(nome)}**")
                         st.progress(progresso / 100)
                         st.caption(
-                            f"{progresso:.0f}% · {int(destaque.possuo)} / "
+                            f"{progresso:.0f}% · {int(destaque.possuo_total)} / "
                             f"{int(destaque.total)} {texto_painel('cartas')}"
                         )
 
@@ -3004,7 +3078,7 @@ with tab_painel:
             with st.container(key="botes"):
                 for b in bots_ord:
                     sub = df_all if b == bot_todos else df_all[df_all["bot"] == b]
-                    vb = pct(sub["possuo"].sum(), sub["total"].sum())
+                    vb = pct(sub["possuo_total"].sum(), sub["total"].sum())
                     st.button(
                         f"{b}  ·  {texto_painel('idols_contagem', quantidade=len(sub))}",
                         key=f"bot_{b}",
@@ -3106,14 +3180,31 @@ with tab_painel:
                                 c1, c2, c3, c4 = st.columns(
                                     4, gap="small", vertical_alignment="center"
                                 )
-                                c1.button("−", key=f"m_{r.id}", on_click=ajustar, args=(r.id, -1),
-                                          disabled=bool(r.possuo <= 0))
+                                c1.button(
+                                    "−",
+                                    key=f"m_{r.id}",
+                                    on_click=ajustar,
+                                    args=(r.id, -1),
+                                    disabled=bool(r.possuo <= 0),
+                                    help=texto_painel("ajuste_manual_card"),
+                                )
                                 c2.markdown(
-                                    f'<div class="cnt">{r.possuo}/{r.total}</div>',
+                                    f'<div class="cnt">{int(r.possuo_total)}/{int(r.total)}</div>'
+                                    + (
+                                        f'<div class="cnt-auto">{texto_painel("contagem_automatica_card", quantidade=int(r.possuo_auto))}</div>'
+                                        if r.possuo_auto
+                                        else ""
+                                    ),
                                     unsafe_allow_html=True,
                                 )
-                                c3.button("+", key=f"a_{r.id}", on_click=ajustar, args=(r.id, 1),
-                                          disabled=bool(r.possuo >= r.total))
+                                c3.button(
+                                    "+",
+                                    key=f"a_{r.id}",
+                                    on_click=ajustar,
+                                    args=(r.id, 1),
+                                    disabled=bool(r.possuo_total >= r.total),
+                                    help=texto_painel("ajuste_manual_card"),
+                                )
                                 c4.markdown(ring(r.progresso, sm=True), unsafe_allow_html=True)
             if len(vis) > n:
                 st.button(
@@ -3131,6 +3222,7 @@ with tab_tabela:
         st.info(texto_tabela("vazio"))
     else:
         st.caption(texto_tabela("instrucoes"))
+        st.caption(texto_tabela("progresso_automatico"))
         f1, f2, f3, f4, f5 = st.columns(5)
         fb = f1.multiselect(texto_tabela("bot"), sorted(df_all["bot"].unique()), key="t_bot")
         fg = f2.multiselect(texto_tabela("grupo"), sorted(df_all["grupo"].unique(), key=str.casefold), key="t_grupo")
@@ -3174,9 +3266,10 @@ with tab_tabela:
 
         edited = st.data_editor(
             df, hide_index=True, width="stretch",
-            disabled=["id", "progresso", "faltam"],
+            disabled=["id", "possuo_auto", "possuo_total", "progresso", "faltam"],
             column_order=["bot", "grupo", "idol", "categoria", "prioridade",
-                          "total", "possuo", "faltam", "progresso", "image_url", "excluir"],
+                          "total", "possuo", "possuo_auto", "possuo_total",
+                          "faltam", "progresso", "image_url", "excluir"],
             column_config={
                 "bot": st.column_config.SelectboxColumn(texto_tabela("bot"), options=BOTS),
                 "grupo": texto_tabela("grupo"),
@@ -3190,7 +3283,13 @@ with tab_tabela:
                     options=list(traducoes_cadastro["prioridades"].values()),
                 ),
                 "total": st.column_config.NumberColumn(texto_tabela("total"), min_value=0, step=1),
-                "possuo": st.column_config.NumberColumn(texto_tabela("possuo"), min_value=0, step=1),
+                "possuo": st.column_config.NumberColumn(texto_tabela("possuo_manual"), min_value=0, step=1),
+                "possuo_auto": st.column_config.NumberColumn(
+                    texto_tabela("possuo_auto"), min_value=0, step=1
+                ),
+                "possuo_total": st.column_config.NumberColumn(
+                    texto_tabela("possuo_total"), min_value=0, step=1
+                ),
                 "faltam": st.column_config.NumberColumn(texto_tabela("faltam")),
                 "progresso": st.column_config.ProgressColumn(
                     texto_tabela("progresso"), min_value=0, max_value=100, format="%.0f%%"),
@@ -3210,7 +3309,7 @@ with tab_tabela:
                             "valores_negativos", idol=r.idol, bot=r.bot
                         )
                     )
-                elif r.possuo > r.total:
+                elif r.possuo + r.possuo_auto > r.total:
                     erros.append(
                         texto_tabela(
                             "possuo_maior_total", idol=r.idol, bot=r.bot
@@ -3238,9 +3337,13 @@ with tab_tabela:
                 dialog_confirmar_exclusao_cards()
             else:
                 st.rerun()
-        exportacao = q("SELECT * FROM colecao").rename(
-            columns=traducoes_tabela["colunas_exportadas"]
-        )
+        exportacao = df_all[
+            [
+                "id", "bot", "grupo", "idol", "categoria", "prioridade",
+                "total", "possuo", "possuo_auto", "possuo_total", "image_url",
+                "descricao_pt", "descricao_url", "descricao_versao",
+            ]
+        ].rename(columns=traducoes_tabela["colunas_exportadas"])
         st.download_button(
             texto_tabela("baixar_csv"),
             dataframe_para_csv_seguro(exportacao),
@@ -3449,6 +3552,7 @@ with tab_pendencias:
         st.subheader(texto_tabela("faltam"))
         faltantes = df_pendencias[df_pendencias["faltam"] > 0].copy()
         faltantes = ordenar(faltantes, "Mais cartas faltando")
+        faltantes["possuo"] = faltantes["possuo_total"]
         st.dataframe(
             faltantes[["bot", "grupo", "idol", "possuo", "total", "faltam", "prioridade"]],
             hide_index=True,
