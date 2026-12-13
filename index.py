@@ -14,6 +14,7 @@ import requests
 import streamlit as st
 
 from binderlog_utils import (
+    assinatura_dataframe,
     dataframe_para_csv_seguro,
     inteiro_csv_seguro,
     quantidade_possuidas,
@@ -1549,39 +1550,67 @@ def init_db():
         "WHERE conquistada=TRUE"
     )
     if not eras_conquistadas.empty:
-        for era in eras_conquistadas.itertuples():
-            existente = q(
-                "SELECT id FROM colecao_historico_conquistas "
-                "WHERE tipo='era' AND registro_id=? LIMIT 1",
-                (int(era.id),),
+        ids_eras = [int(era_id) for era_id in eras_conquistadas["id"]]
+        historico_existente = q(
+            "SELECT registro_id FROM colecao_historico_conquistas "
+            "WHERE tipo='era' AND registro_id=ANY(?)",
+            (ids_eras,),
+        )
+        ids_no_historico = {
+            int(registro_id) for registro_id in historico_existente["registro_id"]
+        }
+        novos_registros = [
+            (
+                int(era.colecao_id),
+                era.membro_id,
+                "era",
+                int(era.id),
+                era.nome,
+                int(era.diamantes),
             )
-            if existente.empty:
-                run(
-                    "INSERT INTO colecao_historico_conquistas "
-                    "(colecao_id, membro_id, tipo, registro_id, nome, nivel) "
-                    "VALUES (?,?,?,?,?,?)",
-                    (int(era.colecao_id), era.membro_id, "era", int(era.id),
-                     era.nome, int(era.diamantes)),
-                )
+            for era in eras_conquistadas.itertuples()
+            if int(era.id) not in ids_no_historico
+        ]
+        if novos_registros:
+            run_many(
+                "INSERT INTO colecao_historico_conquistas "
+                "(colecao_id, membro_id, tipo, registro_id, nome, nivel) "
+                "VALUES (?,?,?,?,?,?)",
+                novos_registros,
+            )
     eventos_conquistados = q(
         "SELECT id, colecao_id, membro_id, nome, marcadores "
         "FROM colecao_eventos WHERE conquistada=TRUE"
     )
     if not eventos_conquistados.empty:
-        for evento in eventos_conquistados.itertuples():
-            existente = q(
-                "SELECT id FROM colecao_historico_conquistas "
-                "WHERE tipo='evento' AND registro_id=? LIMIT 1",
-                (int(evento.id),),
+        ids_eventos = [int(evento_id) for evento_id in eventos_conquistados["id"]]
+        historico_existente = q(
+            "SELECT registro_id FROM colecao_historico_conquistas "
+            "WHERE tipo='evento' AND registro_id=ANY(?)",
+            (ids_eventos,),
+        )
+        ids_no_historico = {
+            int(registro_id) for registro_id in historico_existente["registro_id"]
+        }
+        novos_registros = [
+            (
+                int(evento.colecao_id),
+                evento.membro_id,
+                "evento",
+                int(evento.id),
+                evento.nome,
+                int(evento.marcadores),
             )
-            if existente.empty:
-                run(
-                    "INSERT INTO colecao_historico_conquistas "
-                    "(colecao_id, membro_id, tipo, registro_id, nome, nivel) "
-                    "VALUES (?,?,?,?,?,?)",
-                    (int(evento.colecao_id), evento.membro_id, "evento", int(evento.id),
-                     evento.nome, int(evento.marcadores)),
-                )
+            for evento in eventos_conquistados.itertuples()
+            if int(evento.id) not in ids_no_historico
+        ]
+        if novos_registros:
+            run_many(
+                "INSERT INTO colecao_historico_conquistas "
+                "(colecao_id, membro_id, tipo, registro_id, nome, nivel) "
+                "VALUES (?,?,?,?,?,?)",
+                novos_registros,
+            )
     try:
         run("UPDATE colecao SET idol=? WHERE idol IN ('Todos os membros', '-')",
             (GRUPO_COMPLETO,))
@@ -2091,12 +2120,6 @@ def limpar_filtros_painel():
     st.session_state["n_cards"] = 12
 
 
-def invalidar_editor_colecao():
-    revisao = int(st.session_state.get("collection_table_revision", 0))
-    st.session_state.pop(f"collection_table_editor_{revisao}", None)
-    st.session_state["collection_table_revision"] = revisao + 1
-
-
 def adicionar_evento(card_id, membro_id=None):
     chave_membro = membro_id if membro_id is not None else "card"
     prefixo = f"evento_{card_id}_{chave_membro}"
@@ -2478,7 +2501,6 @@ def dialog_gerenciar_colecoes():
                         (bot_grupo, nome_grupo),
                     )
                     st.session_state.pop("confirmar_exclusao_grupo", None)
-                    invalidar_editor_colecao()
                     st.rerun(scope="app")
                 if c_cancelar.button(
                     texto_painel("cancelar"),
@@ -2501,7 +2523,6 @@ def dialog_gerenciar_colecoes():
                     run("DELETE FROM colecao WHERE bot=?", (bot_confirmar,))
                     st.session_state.pop("confirmar_exclusao_bot", None)
                     st.session_state["bot_sel"] = texto_painel("todos")
-                    invalidar_editor_colecao()
                     st.rerun(scope="app")
                 if c_cancelar.button(
                     texto_painel("cancelar"),
@@ -2600,7 +2621,6 @@ def dialog_confirmar_exclusao_cards():
                 [(int(card_id),) for card_id in ids],
             )
             st.session_state.pop("confirmar_exclusao_cards", None)
-            invalidar_editor_colecao()
             st.rerun(scope="app")
         if c_cancelar.button(
             texto_tabela("cancelar_exclusao"),
@@ -3355,14 +3375,24 @@ with tab_tabela:
             key="table_manage_collections",
         ):
             dialog_gerenciar_colecoes()
+        opcoes_bots = sorted(df_all["bot"].unique())
+        opcoes_grupos = sorted(df_all["grupo"].unique(), key=str.casefold)
+        for chave, opcoes in (
+            ("t_bot", opcoes_bots),
+            ("t_grupo", opcoes_grupos),
+        ):
+            selecionados = st.session_state.get(chave, [])
+            validos = [valor for valor in selecionados if valor in opcoes]
+            if validos != selecionados:
+                st.session_state[chave] = validos
         with st.container(key="table_filters"):
             f1, f2, f3, f4 = st.columns([1.1, 1.4, 1, 1])
             fb = f1.multiselect(
-                texto_tabela("bot"), sorted(df_all["bot"].unique()), key="t_bot"
+                texto_tabela("bot"), opcoes_bots, key="t_bot"
             )
             fg = f2.multiselect(
                 texto_tabela("grupo"),
-                sorted(df_all["grupo"].unique(), key=str.casefold),
+                opcoes_grupos,
                 key="t_grupo",
             )
             fp = f3.multiselect(
@@ -3417,7 +3447,7 @@ with tab_tabela:
                 hide_index=True,
                 width="stretch",
                 height=min(620, max(260, 42 * (len(df_editor) + 1))),
-                key=f"collection_table_editor_{st.session_state.get('collection_table_revision', 0)}",
+                key=f"collection_table_editor_{assinatura_dataframe(df_editor)}",
                 disabled=["id", "faltam", "progresso"],
                 column_config={
                     "id": None,
@@ -3465,6 +3495,7 @@ with tab_tabela:
         if st.button(texto_tabela("salvar"), type="primary"):
             erros = []
             ids_exclusao = []
+            atualizacoes = []
             for r in edited.itertuples():
                 if r.excluir:
                     ids_exclusao.append(int(r.id))
@@ -3481,19 +3512,52 @@ with tab_tabela:
                         )
                     )
                 else:
-                    try:
-                        run("UPDATE colecao SET bot=?, grupo=?, idol=?, categoria=?, prioridade=?, "
-                            "total=?, possuo=? WHERE id=?",
-                            (r.bot, r.grupo, r.idol,
-                             traducoes_cadastro["categorias"].get(r.categoria, r.categoria),
-                             traducoes_cadastro["prioridades"].get(r.prioridade, r.prioridade),
-                             int(r.total), int(r.possuo), int(r.id)))
-                    except psycopg2.IntegrityError:
-                        erros.append(
-                            texto_tabela(
-                                "duplicado", idol=r.idol, grupo=r.grupo, bot=r.bot
-                            )
+                    atualizacoes.append(
+                        (
+                            r.bot,
+                            r.grupo,
+                            r.idol,
+                            traducoes_cadastro["categorias"].get(
+                                r.categoria, r.categoria
+                            ),
+                            traducoes_cadastro["prioridades"].get(
+                                r.prioridade, r.prioridade
+                            ),
+                            int(r.total),
+                            int(r.possuo),
+                            int(r.id),
                         )
+                    )
+
+            if not erros and atualizacoes:
+                try:
+                    run_many(
+                        "UPDATE colecao SET bot=?, grupo=?, idol=?, categoria=?, "
+                        "prioridade=?, total=?, possuo=? WHERE id=?",
+                        atualizacoes,
+                    )
+                except psycopg2.IntegrityError:
+                    repeticoes = {}
+                    for atualizacao in atualizacoes:
+                        chave = atualizacao[:3]
+                        repeticoes[chave] = repeticoes.get(chave, 0) + 1
+                    for atualizacao in atualizacoes:
+                        bot, grupo, idol = atualizacao[:3]
+                        conflito = repeticoes[(bot, grupo, idol)] > 1
+                        if not conflito:
+                            conflito = not q(
+                                "SELECT id FROM colecao "
+                                "WHERE bot=? AND grupo=? AND idol=? AND id<>? LIMIT 1",
+                                (bot, grupo, idol, atualizacao[-1]),
+                            ).empty
+                        if conflito:
+                            erros.append(
+                                texto_tabela(
+                                    "duplicado", idol=idol, grupo=grupo, bot=bot
+                                )
+                            )
+                    if not erros:
+                        raise
             if erros:
                 for e in erros:
                     st.error(e)
