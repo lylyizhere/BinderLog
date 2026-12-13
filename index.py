@@ -706,7 +706,7 @@ TRADUCOES_NAVEGACAO = {
             "cancelar_exclusao": "Cancelar",
             "salvar": "💾 Salvar alterações",
             "valores_negativos": "{idol} ({bot}): os valores não podem ser negativos.",
-            "possuo_maior_total": "{idol} ({bot}): o valor manual + eras/eventos conquistados não pode superar o total.",
+            "possuo_maior_total": "{idol} ({bot}): a quantidade manual não pode superar o total.",
             "duplicado": "{idol} ({grupo}) já existe no bot {bot}.",
             "baixar_csv": "⬇️ Baixar CSV",
             "colunas_exportadas": {
@@ -746,7 +746,7 @@ TRADUCOES_NAVEGACAO = {
             "cancelar_exclusao": "Cancel",
             "salvar": "💾 Save changes",
             "valores_negativos": "{idol} ({bot}): values cannot be negative.",
-            "possuo_maior_total": "{idol} ({bot}): manual cards plus completed eras/events cannot exceed the total.",
+            "possuo_maior_total": "{idol} ({bot}): the manual quantity cannot exceed the total.",
             "duplicado": "{idol} ({grupo}) already exists for bot {bot}.",
             "baixar_csv": "⬇️ Download CSV",
             "colunas_exportadas": {
@@ -786,7 +786,7 @@ TRADUCOES_NAVEGACAO = {
             "cancelar_exclusao": "Cancelar",
             "salvar": "💾 Guardar cambios",
             "valores_negativos": "{idol} ({bot}): los valores no pueden ser negativos.",
-            "possuo_maior_total": "{idol} ({bot}): las tarjetas manuales más eras/eventos completados no pueden superar el total.",
+            "possuo_maior_total": "{idol} ({bot}): la cantidad manual no puede superar el total.",
             "duplicado": "{idol} ({grupo}) ya existe en el bot {bot}.",
             "baixar_csv": "⬇️ Descargar CSV",
             "colunas_exportadas": {
@@ -3433,8 +3433,6 @@ with tab_tabela:
         df["excluir"] = False
         df["categoria"] = df["categoria"].map(traducoes_cadastro["categorias"].get)
         df["prioridade"] = df["prioridade"].map(traducoes_cadastro["prioridades"].get)
-        automaticas_por_id = df.set_index("id")["possuo_auto"].to_dict()
-
         df_editor = df[
             [
                 "id", "bot", "grupo", "idol", "categoria", "prioridade",
@@ -3505,7 +3503,7 @@ with tab_tabela:
                             "valores_negativos", idol=r.idol, bot=r.bot
                         )
                     )
-                elif r.possuo + automaticas_por_id[int(r.id)] > r.total:
+                elif r.possuo > r.total:
                     erros.append(
                         texto_tabela(
                             "possuo_maior_total", idol=r.idol, bot=r.bot
