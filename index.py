@@ -17,6 +17,7 @@ from binderlog_utils import (
     assinatura_dataframe,
     dataframe_para_csv_seguro,
     inteiro_csv_seguro,
+    quantidade_faltante,
     quantidade_possuidas,
     url_imagem_segura,
     validar_tamanho_csv,
@@ -697,6 +698,7 @@ TRADUCOES_NAVEGACAO = {
             "url_foto": "URL da foto",
             "excluir": "Excluir",
             "possuo_manual": "Tenho (manual)",
+            "automatico": "Auto (eras/eventos)",
             "possuo_auto": "Eras/eventos conquistados",
             "possuo_total": "Tenho (total)",
             "progresso_automatico": "Eras/eventos conquistados também contam para o progresso, até o limite do total.",
@@ -738,6 +740,7 @@ TRADUCOES_NAVEGACAO = {
             "url_foto": "Image URL",
             "excluir": "Delete",
             "possuo_manual": "Owned (manual)",
+            "automatico": "Auto (eras/events)",
             "possuo_auto": "Completed eras/events",
             "possuo_total": "Owned (total)",
             "progresso_automatico": "Completed eras/events also count toward progress, up to the total.",
@@ -779,6 +782,7 @@ TRADUCOES_NAVEGACAO = {
             "url_foto": "URL de la imagen",
             "excluir": "Eliminar",
             "possuo_manual": "Tengo (manual)",
+            "automatico": "Auto (eras/eventos)",
             "possuo_auto": "Eras/eventos completados",
             "possuo_total": "Tengo (total)",
             "progresso_automatico": "Las eras/eventos completados también cuentan para el progreso, hasta el total.",
@@ -2692,7 +2696,10 @@ df_all["possuo_total"] = [
 df_all["progresso"] = (
     df_all["possuo_total"] / df_all["total"].where(df_all["total"] > 0) * 100
 ).fillna(0)
-df_all["faltam"] = df_all["total"] - df_all["possuo_total"]
+df_all["faltam"] = [
+    quantidade_faltante(row.total, row.possuo, row.possuo_auto)
+    for row in df_all.itertuples()
+]
 df_all["url_foto"] = df_all["image_url"].map(_url)
 ORDENS = ["Idol (A–Z)", "Grupo (A–Z)", "Menor progresso", "Maior progresso",
           "Mais cartas faltando", "Prioridade"]
@@ -3442,7 +3449,7 @@ with tab_tabela:
         df_editor = df[
             [
                 "id", "bot", "grupo", "idol", "categoria", "prioridade",
-                "total", "possuo", "faltam", "progresso", "excluir",
+                "total", "possuo", "possuo_auto", "faltam", "progresso", "excluir",
             ]
         ]
         with st.container(key="collection_table"):
@@ -3452,7 +3459,7 @@ with tab_tabela:
                 width="stretch",
                 height=min(620, max(260, 42 * (len(df_editor) + 1))),
                 key=f"collection_table_editor_{assinatura_dataframe(df_editor)}",
-                disabled=["id", "faltam", "progresso"],
+                disabled=["id", "possuo_auto", "faltam", "progresso"],
                 column_config={
                     "id": None,
                     "bot": st.column_config.SelectboxColumn(
@@ -3480,6 +3487,9 @@ with tab_tabela:
                     "possuo": st.column_config.NumberColumn(
                         texto_tabela("possuo_manual"), min_value=0, step=1,
                         width="small",
+                    ),
+                    "possuo_auto": st.column_config.NumberColumn(
+                        texto_tabela("automatico"), width="small"
                     ),
                     "faltam": st.column_config.NumberColumn(
                         texto_tabela("faltam"), width="small"
