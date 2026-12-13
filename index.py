@@ -790,6 +790,7 @@ TRADUCOES_NAVEGACAO = {
             "arquivo_contexto": "Arquivo existe? {existe} · Pasta atual do terminal: {pasta}",
             "login_necessario": "Entre com uma conta Google para conectar sua coleção.",
             "role_insegura": "A conexão do banco usa uma conta que ignora as regras de privacidade do PostgreSQL. Configure DATABASE_URL com um usuário sem SUPERUSER e sem BYPASSRLS.",
+            "erro_operacao": "Não foi possível salvar a coleção: {erro}",
         },
         "English": {
             "erro_secrets_sintaxe": "Syntax error in secrets file {arquivo}: {erro}",
@@ -797,6 +798,7 @@ TRADUCOES_NAVEGACAO = {
             "arquivo_contexto": "File exists? {existe} · Current working directory: {pasta}",
             "login_necessario": "Sign in with a Google account to connect to your collection.",
             "role_insegura": "The database connection uses an account that can bypass PostgreSQL privacy policies. Set DATABASE_URL to a user without SUPERUSER or BYPASSRLS privileges.",
+            "erro_operacao": "Could not save the collection: {erro}",
         },
         "Español": {
             "erro_secrets_sintaxe": "Error de sintaxis en el archivo de secretos {arquivo}: {erro}",
@@ -804,6 +806,7 @@ TRADUCOES_NAVEGACAO = {
             "arquivo_contexto": "¿Existe el archivo? {existe} · Directorio actual de la terminal: {pasta}",
             "login_necessario": "Inicia sesión con una cuenta de Google para conectar tu colección.",
             "role_insegura": "La conexión a la base de datos usa una cuenta que puede omitir las políticas de privacidad de PostgreSQL. Configura DATABASE_URL con un usuario sin privilegios SUPERUSER ni BYPASSRLS.",
+            "erro_operacao": "No se pudo guardar la colección: {erro}",
         },
     },
 }
@@ -2226,6 +2229,10 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
                                          on_click=excluir_evento, args=(evento.id,))
 
 
+def solicitar_adicionar_colecao():
+    st.session_state["abrir_adicionar_colecao"] = True
+
+
 def dialog_adicionar():
     @st.dialog(texto_cadastro("titulo"))
     def dialog_formulario():
@@ -2273,6 +2280,13 @@ def dialog_adicionar():
                                 grupo=grupo,
                                 bot=bot,
                                 aba=texto_navegacao("aba_tabela"),
+                            )
+                        )
+                    except psycopg2.Error as erro:
+                        st.error(
+                            texto_sistema(
+                                "erro_operacao",
+                                erro=str(erro).splitlines()[0],
                             )
                         )
 
@@ -2725,7 +2739,6 @@ if card_selecionado:
     st.stop()
 
 # ---------------------------------------------------------------- Cabeçalho
-@st.fragment
 def renderizar_cabecalho(tot_g, pos_g, nome_conta, email_conta, foto_conta):
     with st.container(key="app_header"):
         c_tit, c_acoes = st.columns(
@@ -2764,12 +2777,12 @@ def renderizar_cabecalho(tot_g, pos_g, nome_conta, email_conta, foto_conta):
                 f'{esc(texto_navegacao("colecao_completa"))}</div>',
                 unsafe_allow_html=True,
             )
-            if c_btn.button(
+            c_btn.button(
                 texto_navegacao("adicionar_idol_bot"),
                 type="primary",
                 width="stretch",
-            ):
-                dialog_adicionar()
+                on_click=solicitar_adicionar_colecao,
+            )
             with c_user:
                 c_foto, c_menu = st.columns(
                     [1.1, 0.9], vertical_alignment="center"
@@ -2793,6 +2806,8 @@ renderizar_cabecalho(
     st.session_state["authenticated_user_email"],
     st.session_state.get("authenticated_user_picture", ""),
 )
+if st.session_state.pop("abrir_adicionar_colecao", False):
+    dialog_adicionar()
 
 tab_painel, tab_tabela, tab_fotos, tab_pendencias, tab_imp = st.tabs(
     [
