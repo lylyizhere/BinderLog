@@ -140,6 +140,8 @@ Abra no navegador o endereço indicado pelo Streamlit, normalmente `http://local
 
 Na aba **Importar CSV**, envie os arquivos da Garam (*Bancodedados* e *Priolist*).
 
+A importação mescla os dados: cards correspondentes são atualizados e os que não estão no CSV são mantidos. Se o arquivo tiver mais de uma linha para o mesmo grupo e idol, a importação fica bloqueada e mostra as duplicatas para correção.
+
 Cada pessoa deve entrar com sua própria conta Google para manter a coleção isolada. Não compartilhe a mesma conta Google entre usuários.
 
 ## Fotos dos idols
