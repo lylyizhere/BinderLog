@@ -4,6 +4,8 @@ import math
 import socket
 from urllib.parse import urlparse
 
+import pandas as pd
+
 
 MAX_CSV_BYTES = 5 * 1024 * 1024
 
@@ -22,6 +24,124 @@ def quantidade_possuidas(total, manual, automatico):
 def quantidade_faltante(total, manual, automatico):
     limite = max(0, int(total))
     return limite - quantidade_possuidas(total, manual, automatico)
+
+
+def valores_duplicados(valores):
+    vistos = set()
+    duplicados = set()
+    for valor in valores:
+        if valor in vistos:
+            duplicados.add(valor)
+        vistos.add(valor)
+    return duplicados
+
+
+def _normalizar_csv_texto(valor):
+    return " ".join(str(valor).split())
+
+
+def parse_garam(banco, prio=None, *, texto_importacao, grupo_completo):
+    if hasattr(banco, "seek"):
+        validar_tamanho_csv(banco)
+    dados = pd.read_csv(banco)
+    dados.columns = [str(coluna).strip() for coluna in dados.columns]
+    obrigatorias = [
+        "Grupo", "Idol", "Quantidade Total", "Quantidade adquirida"
+    ]
+    if not set(obrigatorias) <= set(dados.columns):
+        raise ValueError(
+            texto_importacao(
+                "erro_colunas_banco", colunas=", ".join(obrigatorias)
+            )
+        )
+    dados = dados[obrigatorias].dropna(subset=["Grupo", "Idol"]).copy()
+    dados["Grupo"] = dados["Grupo"].map(_normalizar_csv_texto)
+    dados["Idol"] = dados["Idol"].map(_normalizar_csv_texto)
+    dados["Idol"] = dados["Idol"].map(
+        lambda idol: grupo_completo
+        if idol.casefold() in {"-", "todos os membros", grupo_completo.casefold()}
+        else idol
+    )
+    dados["chave"] = (dados["Grupo"] + "|" + dados["Idol"]).str.casefold()
+    chaves_duplicadas = valores_duplicados(dados["chave"])
+    duplicados = (
+        dados.loc[dados["chave"].isin(chaves_duplicadas), ["Grupo", "Idol"]]
+        .drop_duplicates()
+        .rename(columns={"Grupo": "grupo", "Idol": "idol"})
+        .reset_index(drop=True)
+    )
+
+    avisos = []
+    dados["n_total"] = dados["Quantidade Total"].map(inteiro_csv_seguro)
+    dados["n_possuo"] = dados["Quantidade adquirida"].map(inteiro_csv_seguro)
+    invalido = dados["n_total"].isna() | dados["n_possuo"].isna()
+    for linha in dados[invalido].itertuples():
+        avisos.append(
+            texto_importacao(
+                "linha_invalida", grupo=linha.Grupo, idol=linha.Idol
+            )
+        )
+    dados = dados[~invalido].copy()
+    acima_total = dados["n_possuo"] > dados["n_total"]
+    for linha in dados[acima_total].itertuples():
+        avisos.append(
+            texto_importacao(
+                "acima_total",
+                grupo=linha.Grupo,
+                idol=linha.Idol,
+                possuo=linha.n_possuo,
+                total=linha.n_total,
+            )
+        )
+    dados = dados[~acima_total].copy()
+
+    saida = pd.DataFrame({
+        "grupo": dados["Grupo"],
+        "idol": dados["Idol"],
+        "total": dados["n_total"].astype(int),
+        "possuo": dados["n_possuo"].astype(int),
+        "categoria": dados["Grupo"].map(
+            lambda grupo: "Solo" if grupo.casefold() == "solo" else "Grupo"
+        ),
+        "prioridade": "Média",
+        "chave": dados["chave"],
+    })
+
+    if prio is not None:
+        if hasattr(prio, "seek"):
+            validar_tamanho_csv(prio)
+        prioridades = pd.read_csv(prio)
+        prioridades.columns = [str(coluna).strip() for coluna in prioridades.columns]
+        colunas_prio = {"Group", "Idol", "Priority", "Category"}
+        if colunas_prio <= set(prioridades.columns):
+            prioridades["chave"] = (
+                prioridades["Group"].map(_normalizar_csv_texto)
+                + "|"
+                + prioridades["Idol"].map(_normalizar_csv_texto)
+            ).str.casefold()
+            mapa_prioridade = dict(zip(
+                prioridades["chave"],
+                prioridades["Priority"].map(
+                    {"High": "Alta", "Medium": "Média", "Low": "Baixa"}
+                ),
+            ))
+            mapa_categoria = dict(zip(
+                prioridades["chave"],
+                prioridades["Category"].map(
+                    {"Group only": "Grupo", "Solo only": "Solo"}
+                ),
+            ))
+            saida["prioridade"] = saida["chave"].map(mapa_prioridade).fillna(
+                saida["prioridade"]
+            )
+            saida["categoria"] = saida["chave"].map(mapa_categoria).fillna(
+                saida["categoria"]
+            )
+        else:
+            raise ValueError(texto_importacao("erro_colunas_priolist"))
+
+    saida["possuo"] = saida[["possuo", "total"]].min(axis=1)
+    return saida.drop(columns="chave").reset_index(drop=True), avisos, duplicados
 
 
 def validar_tamanho_csv(arquivo, limite=MAX_CSV_BYTES):

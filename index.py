@@ -16,11 +16,10 @@ import streamlit as st
 from binderlog_utils import (
     assinatura_dataframe,
     dataframe_para_csv_seguro,
-    inteiro_csv_seguro,
+    parse_garam,
     quantidade_faltante,
     quantidade_possuidas,
     url_imagem_segura,
-    validar_tamanho_csv,
 )
 from local_summaries import buscar_resumo_local
 
@@ -49,13 +48,18 @@ TRADUCOES_NAVEGACAO = {
         "English": "Language",
         "Español": "Idioma",
     },
+    "tema_claro": {
+        "Português (Brasil)": "Tema claro",
+        "English": "Light theme",
+        "Español": "Tema claro",
+    },
     "colecao_bots_discord": {
         "Português (Brasil)": "Coleção de bots do Discord",
         "English": "Discord bot collection",
         "Español": "Colección de bots de Discord",
     },
-    "colecao_completa": {
-        "Português (Brasil)": "Coleção completa",
+    "progresso_colecao": {
+        "Português (Brasil)": "Progresso da coleção",
         "English": "Collection progress",
         "Español": "Progreso de la colección",
     },
@@ -577,6 +581,7 @@ TRADUCOES_NAVEGACAO = {
         "Português (Brasil)": {
             "entrar_google": "Entrar com Google",
             "login_copy": "Entre com sua conta Google para acessar sua coleção privada.",
+            "auth_nao_configurada": "O login com Google ainda não foi configurado. Configure a seção [auth] nos segredos do Streamlit e reinicie o app.",
             "como_usar": "Como usar o site",
             "titulo_ajuda": "Como usar o site",
             "ajuda_intro": "O **BinderLog** ajuda você a acompanhar sua coleção de cards de K-pop: quais idols e grupos você coleciona, quantos cards já tem e quanto falta. Você também pode organizar eras, eventos e fotos.",
@@ -595,6 +600,7 @@ TRADUCOES_NAVEGACAO = {
         "English": {
             "entrar_google": "Sign in with Google",
             "login_copy": "Sign in with your Google account to access your private collection.",
+            "auth_nao_configurada": "Google sign-in is not configured. Set up the [auth] section in Streamlit secrets and restart the app.",
             "como_usar": "How to use BinderLog",
             "titulo_ajuda": "How to use BinderLog",
             "ajuda_intro": "**BinderLog** helps you keep track of your K-pop photocards: the idols and groups you collect, how many cards you have, and how many you still need. You can also organize eras, events, and photos.",
@@ -613,6 +619,7 @@ TRADUCOES_NAVEGACAO = {
         "Español": {
             "entrar_google": "Iniciar sesión con Google",
             "login_copy": "Inicia sesión con tu cuenta de Google para acceder a tu colección privada.",
+            "auth_nao_configurada": "El inicio de sesión con Google no está configurado. Configura la sección [auth] en los secretos de Streamlit y reinicia la aplicación.",
             "como_usar": "Cómo usar BinderLog",
             "titulo_ajuda": "Cómo usar BinderLog",
             "ajuda_intro": "**BinderLog** te ayuda a llevar el control de tus tarjetas de K-pop: los ídolos y grupos que coleccionas, cuántas tarjetas tienes y cuántas te faltan. También puedes organizar eras, eventos y fotos.",
@@ -890,13 +897,14 @@ TRADUCOES_NAVEGACAO = {
     "importacao": {
         "Português (Brasil)": {
             "titulo": "Importar coleção da Garam",
-            "descricao": "O arquivo Bancodedados é obrigatório e contém o total e a quantidade adquirida. Priolist é opcional e preenche prioridade e categoria. Idols já existentes serão atualizados.",
+            "descricao": "O arquivo Bancodedados é obrigatório e contém o total e a quantidade adquirida. Priolist é opcional e preenche prioridade e categoria. Cards correspondentes serão atualizados; os demais serão mantidos.",
             "bot": "Bot",
             "bancodedados": "Bancodedados (.csv)",
             "priolist": "Priolist (.csv) — opcional",
             "previa": "Prévia da importação",
-            "linhas_prontas": "{quantidade} linhas prontas para importar",
+            "linhas_prontas": "{quantidade} linhas lidas",
             "avisos_csv": "⚠️ {quantidade} aviso(s) na leitura do CSV",
+            "erro_duplicados": "Há cards duplicados no CSV. Corrija ou remova estas combinações de grupo e idol antes de importar.",
             "col_grupo": "Grupo",
             "col_idol": "Idol",
             "col_total": "Total",
@@ -912,13 +920,14 @@ TRADUCOES_NAVEGACAO = {
         },
         "English": {
             "titulo": "Import a collection from Garam",
-            "descricao": "The Bancodedados file is required and contains the total and owned card counts. Priolist is optional and supplies priority and category. Existing idols will be updated.",
+            "descricao": "The Bancodedados file is required and contains the total and owned card counts. Priolist is optional and supplies priority and category. Matching cards will be updated; all other cards will be kept.",
             "bot": "Bot",
             "bancodedados": "Bancodedados (.csv)",
             "priolist": "Priolist (.csv) — optional",
             "previa": "Import preview",
-            "linhas_prontas": "{quantidade} rows ready to import",
+            "linhas_prontas": "{quantidade} rows read",
             "avisos_csv": "⚠️ {quantidade} CSV warning(s)",
+            "erro_duplicados": "The CSV contains duplicate cards. Fix or remove these group/idol pairs before importing.",
             "col_grupo": "Group",
             "col_idol": "Idol",
             "col_total": "Total",
@@ -934,13 +943,14 @@ TRADUCOES_NAVEGACAO = {
         },
         "Español": {
             "titulo": "Importar una colección de Garam",
-            "descricao": "El archivo Bancodedados es obligatorio y contiene el total y la cantidad de tarjetas que tienes. Priolist es opcional y aporta la prioridad y la categoría. Se actualizarán los ídolos que ya existan.",
+            "descricao": "El archivo Bancodedados es obligatorio y contiene el total y la cantidad de tarjetas que tienes. Priolist es opcional y aporta la prioridad y la categoría. Se actualizarán las tarjetas coincidentes; las demás se conservarán.",
             "bot": "Bot",
             "bancodedados": "Bancodedados (.csv)",
             "priolist": "Priolist (.csv) — opcional",
             "previa": "Vista previa de la importación",
-            "linhas_prontas": "{quantidade} filas listas para importar",
+            "linhas_prontas": "{quantidade} filas leídas",
             "avisos_csv": "⚠️ {quantidade} aviso(s) en el CSV",
+            "erro_duplicados": "El CSV contiene tarjetas duplicadas. Corrige o elimina estas combinaciones de grupo e ídolo antes de importar.",
             "col_grupo": "Grupo",
             "col_idol": "Ídolo",
             "col_total": "Total",
@@ -1220,11 +1230,7 @@ def mostrar_configuracoes_conta(nome, email, avatar_html):
         seletor_idioma()
         st.divider()
         st.session_state.setdefault("tema_claro", False)
-        st.toggle(
-            "Tema claro",
-            value=st.session_state["tema_claro"],
-            key="tema_claro",
-        )
+        st.toggle(texto_navegacao("tema_claro"), key="tema_claro")
         if st.button(
             texto_navegacao("sair_conta"),
             key="account_dialog_logout",
@@ -1236,7 +1242,19 @@ def mostrar_configuracoes_conta(nome, email, avatar_html):
 
 
 def autenticar_usuario():
-    if not st.user.is_logged_in:
+    estado_login = getattr(st.user, "is_logged_in", None)
+    if estado_login is None:
+        with st.container(key="login_screen"):
+            seletor_idioma()
+            st.markdown(
+                '<h1 class="login-title">BinderLog</h1>'
+                f'<p class="login-copy">{esc(texto_autenticacao("login_copy"))}</p>',
+                unsafe_allow_html=True,
+            )
+            st.error(texto_autenticacao("auth_nao_configurada"))
+        st.stop()
+
+    if not estado_login:
         with st.container(key="login_screen"):
             seletor_idioma()
             st.markdown(
@@ -1397,6 +1415,7 @@ def _normalizar_nome_grupo(nome):
     return re.sub(r"[^a-z0-9]", "", str(nome).casefold())
 
 
+# Schema setup is global; data backfills follow RLS and are cached per account.
 @st.cache_resource
 def init_db():
     run("""CREATE TABLE IF NOT EXISTS binderlog_migrations (
@@ -1528,6 +1547,14 @@ def init_db():
             f"USING ({condicao}) WITH CHECK ({condicao})"
         )
 
+    return True
+
+
+@st.cache_resource
+def migrar_dados_usuario(user_sub):
+    if user_sub != st.session_state.get("authenticated_user_sub"):
+        raise RuntimeError("The migration user does not match the authenticated session.")
+
     eventos = q("SELECT id, nome, sigla FROM colecao_eventos")
     siglas_atualizadas = [
         (sigla_evento(evento.nome), int(evento.id))
@@ -1649,6 +1676,7 @@ if st.session_state["tema_claro"]:
 autenticar_usuario()
 init_db()
 reivindicar_colecao_existente()
+migrar_dados_usuario(st.session_state["authenticated_user_sub"])
 
 
 # ---------------------------------------------------------------- Busca de imagens
@@ -1968,80 +1996,6 @@ UPSERT = """INSERT INTO colecao (bot, grupo, idol, categoria, prioridade, total,
 
 
 # ---------------------------------------------------------------- Importação Garam
-def _norm(s):
-    return " ".join(str(s).split())
-
-
-def parse_garam(banco, prio=None):
-    """banco: CSV 'Bancodedados' (Grupo, Idol, Quantidade Total, Quantidade adquirida).
-    prio: CSV 'Priolist' (Group, Idol, Priority, Category), opcional."""
-    if hasattr(banco, "seek"):
-        validar_tamanho_csv(banco)
-    b = pd.read_csv(banco)
-    b.columns = [str(c).strip() for c in b.columns]
-    obrig = ["Grupo", "Idol", "Quantidade Total", "Quantidade adquirida"]
-    if not set(obrig) <= set(b.columns):
-        raise ValueError(
-            texto_importacao("erro_colunas_banco", colunas=", ".join(obrig))
-        )
-    b = b[obrig].dropna(subset=["Grupo", "Idol"]).copy()
-    b["Grupo"] = b["Grupo"].map(_norm)
-    b["Idol"] = b["Idol"].map(_norm)
-
-    # valida os números: linhas com valor vazio, texto ou negativo são ignoradas (e avisadas)
-    avisos = []
-    b["n_total"] = b["Quantidade Total"].map(inteiro_csv_seguro)
-    b["n_possuo"] = b["Quantidade adquirida"].map(inteiro_csv_seguro)
-    invalido = b["n_total"].isna() | b["n_possuo"].isna()
-    for r in b[invalido].itertuples():
-        avisos.append(
-            texto_importacao("linha_invalida", grupo=r.Grupo, idol=r.Idol)
-        )
-    b = b[~invalido].copy()
-    acima_total = b["n_possuo"] > b["n_total"]
-    for r in b[acima_total].itertuples():
-        avisos.append(
-            texto_importacao(
-                "acima_total",
-                grupo=r.Grupo,
-                idol=r.Idol,
-                possuo=r.n_possuo,
-                total=r.n_total,
-            )
-        )
-    b = b[~acima_total].copy()
-    b["k"] = (b["Grupo"] + "|" + b["Idol"]).str.casefold()
-
-    out = pd.DataFrame({
-        "grupo": b["Grupo"],
-        "idol": b["Idol"].replace("-", GRUPO_COMPLETO),
-        "total": b["n_total"].astype(int),
-        "possuo": b["n_possuo"].astype(int),
-        "categoria": b["Grupo"].map(lambda g: "Solo" if g.casefold() == "solo" else "Grupo"),
-        "prioridade": "Média",
-        "k": b["k"],
-    })
-
-    if prio is not None:
-        if hasattr(prio, "seek"):
-            validar_tamanho_csv(prio)
-        p = pd.read_csv(prio)
-        p.columns = [str(c).strip() for c in p.columns]
-        if {"Group", "Idol", "Priority", "Category"} <= set(p.columns):
-            p["k"] = (p["Group"].map(_norm) + "|" + p["Idol"].map(_norm)).str.casefold()
-            pr = dict(zip(p["k"], p["Priority"].map(
-                {"High": "Alta", "Medium": "Média", "Low": "Baixa"})))
-            ca = dict(zip(p["k"], p["Category"].map(
-                {"Group only": "Grupo", "Solo only": "Solo"})))
-            out["prioridade"] = out["k"].map(pr).fillna(out["prioridade"])
-            out["categoria"] = out["k"].map(ca).fillna(out["categoria"])
-        else:
-            raise ValueError(texto_importacao("erro_colunas_priolist"))
-
-    out["possuo"] = out[["possuo", "total"]].min(axis=1)
-    return out.drop(columns="k").reset_index(drop=True), avisos
-
-
 def ordenar(df, ordem):
     df = df.copy()
     # "Grupo completo" é ordenado pelo nome do grupo
@@ -3122,7 +3076,7 @@ def renderizar_cabecalho(tot_g, pos_g, nome_conta, email_conta, foto_conta):
             )
             c_pill.markdown(
                 f'<div class="pill">{ring(pct(pos_g, tot_g), sm=True)} '
-                f'{esc(texto_navegacao("colecao_completa"))}</div>',
+                f'{esc(texto_navegacao("progresso_colecao"))}</div>',
                 unsafe_allow_html=True,
             )
             c_btn.button(
@@ -3918,12 +3872,28 @@ with tab_imp:
     )
     if f_banco:
         try:
-            prev, avisos = parse_garam(f_banco, f_prio)
+            prev, avisos, duplicados = parse_garam(
+                f_banco,
+                f_prio,
+                texto_importacao=texto_importacao,
+                grupo_completo=GRUPO_COMPLETO,
+            )
             st.divider()
             st.subheader(texto_importacao("previa"))
             st.caption(
                 texto_importacao("linhas_prontas", quantidade=len(prev))
             )
+            if not duplicados.empty:
+                st.error(texto_importacao("erro_duplicados"))
+                duplicados_exibicao = duplicados.rename(columns={
+                    "grupo": texto_importacao("col_grupo"),
+                    "idol": texto_importacao("col_idol"),
+                })
+                st.dataframe(
+                    duplicados_exibicao,
+                    hide_index=True,
+                    width="stretch",
+                )
             if avisos:
                 with st.expander(
                     texto_importacao("avisos_csv", quantidade=len(avisos))
@@ -3964,7 +3934,10 @@ with tab_imp:
                 },
             )
             if st.button(
-                texto_importacao("importar"), type="primary", width="stretch"
+                texto_importacao("importar"),
+                type="primary",
+                width="stretch",
+                disabled=not duplicados.empty,
             ):
                 run_many(
                     UPSERT,
