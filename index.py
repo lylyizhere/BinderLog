@@ -167,10 +167,40 @@ TRADUCOES_NAVEGACAO = {
         "English": "No active collections.",
         "Español": "No hay colecciones activas.",
     },
+    "cards_contagem": {
+        "Português (Brasil)": "{quantidade} cards",
+        "English": "{quantidade} cards",
+        "Español": "{quantidade} tarjetas",
+    },
     "excluir_colecao": {
         "Português (Brasil)": "Excluir coleção",
         "English": "Delete collection",
         "Español": "Eliminar colección",
+    },
+    "excluir_grupo": {
+        "Português (Brasil)": "Excluir grupo inteiro",
+        "English": "Delete entire group",
+        "Español": "Eliminar grupo completo",
+    },
+    "selecionar_bot": {
+        "Português (Brasil)": "Escolha o bot",
+        "English": "Choose bot",
+        "Español": "Elige el bot",
+    },
+    "selecionar_grupo": {
+        "Português (Brasil)": "Escolha o grupo",
+        "English": "Choose group",
+        "Español": "Elige el grupo",
+    },
+    "nenhum_grupo_para_excluir": {
+        "Português (Brasil)": "Este bot não tem grupos cadastrados para excluir.",
+        "English": "This bot has no groups to delete.",
+        "Español": "Este bot no tiene grupos para eliminar.",
+    },
+    "confirmar_exclusao_grupo": {
+        "Português (Brasil)": "Excluir {quantidade} cards do grupo {grupo} no bot {bot}, incluindo eras e eventos? Essa ação não pode ser desfeita.",
+        "English": "Delete {quantidade} cards for {grupo} in bot {bot}, including eras and events? This cannot be undone.",
+        "Español": "¿Eliminar {quantidade} tarjetas del grupo {grupo} en el bot {bot}, incluidas eras y eventos? Esta acción no se puede deshacer.",
     },
     "confirmar_exclusao": {
         "Português (Brasil)": "Excluir todos os cards do bot {bot}? Essa ação não pode ser desfeita.",
@@ -651,6 +681,7 @@ TRADUCOES_NAVEGACAO = {
         "Português (Brasil)": {
             "vazio": "Nada por aqui ainda.",
             "instrucoes": "Edite direto na tabela e clique em **Salvar alterações**. O total geral soma cada linha; cartas compartilhadas entre membros do mesmo grupo podem ser contadas mais de uma vez.",
+            "lista_cards": "Sua coleção",
             "bot": "Bot",
             "grupo": "Grupo",
             "prioridade": "Prioridade",
@@ -690,6 +721,7 @@ TRADUCOES_NAVEGACAO = {
         "English": {
             "vazio": "Nothing here yet.",
             "instrucoes": "Edit the table directly, then click **Save changes**. The overall total adds up every row; cards shared by members of the same group may be counted more than once.",
+            "lista_cards": "Your collection",
             "bot": "Bot",
             "grupo": "Group",
             "prioridade": "Priority",
@@ -729,6 +761,7 @@ TRADUCOES_NAVEGACAO = {
         "Español": {
             "vazio": "Todavía no hay nada aquí.",
             "instrucoes": "Edita la tabla directamente y luego pulsa **Guardar cambios**. El total general suma todas las filas; las tarjetas compartidas entre integrantes de un mismo grupo pueden contarse más de una vez.",
+            "lista_cards": "Tu colección",
             "bot": "Bot",
             "grupo": "Grupo",
             "prioridade": "Prioridad",
@@ -2411,6 +2444,43 @@ def dialog_gerenciar_colecoes():
     def dialog_formulario():
         with st.container(key="manage_collections_dialog"):
             bot_confirmar = st.session_state.get("confirmar_exclusao_bot")
+            grupo_confirmar = st.session_state.get("confirmar_exclusao_grupo")
+            if grupo_confirmar:
+                bot_grupo, nome_grupo = grupo_confirmar
+                quantidade = int(
+                    (
+                        (df_all["bot"] == bot_grupo)
+                        & (df_all["grupo"] == nome_grupo)
+                    ).sum()
+                )
+                st.warning(
+                    texto_painel(
+                        "confirmar_exclusao_grupo",
+                        quantidade=quantidade,
+                        grupo=esc(nome_grupo),
+                        bot=esc(bot_grupo),
+                    )
+                )
+                c_confirmar, c_cancelar = st.columns(2)
+                if c_confirmar.button(
+                    texto_painel("confirmar"),
+                    type="primary",
+                    width="stretch",
+                ):
+                    run(
+                        "DELETE FROM colecao WHERE bot=? AND grupo=?",
+                        (bot_grupo, nome_grupo),
+                    )
+                    st.session_state.pop("confirmar_exclusao_grupo", None)
+                    st.rerun()
+                if c_cancelar.button(
+                    texto_painel("cancelar"),
+                    width="stretch",
+                ):
+                    st.session_state.pop("confirmar_exclusao_grupo", None)
+                    st.rerun()
+                return
+
             if bot_confirmar:
                 st.warning(
                     texto_painel("confirmar_exclusao", bot=esc(bot_confirmar))
@@ -2452,6 +2522,53 @@ def dialog_gerenciar_colecoes():
                 ):
                     st.session_state["confirmar_exclusao_bot"] = bot
                     st.rerun()
+
+            st.divider()
+            st.subheader(texto_painel("excluir_grupo"))
+            grupos_normalizados = df_all["grupo"].fillna("").str.strip()
+            registros_grupo = df_all[
+                grupos_normalizados.ne("")
+                & grupos_normalizados.str.casefold().ne("solo")
+            ]
+            bots_com_grupos = sorted(registros_grupo["bot"].dropna().unique())
+            if not bots_com_grupos:
+                st.info(texto_painel("nenhum_grupo_para_excluir"))
+                return
+            bot_grupo = st.selectbox(
+                texto_painel("selecionar_bot"),
+                bots_com_grupos,
+                key="manage_group_bot",
+            )
+            grupos_bot = sorted(
+                registros_grupo.loc[
+                    registros_grupo["bot"] == bot_grupo, "grupo"
+                ].unique(),
+                key=str.casefold,
+            )
+            grupo = st.selectbox(
+                texto_painel("selecionar_grupo"),
+                grupos_bot,
+                key="manage_group_name",
+            )
+            quantidade = int(
+                (
+                    (registros_grupo["bot"] == bot_grupo)
+                    & (registros_grupo["grupo"] == grupo)
+                ).sum()
+            )
+            st.caption(
+                texto_painel("cards_contagem", quantidade=quantidade)
+            )
+            if st.button(
+                texto_painel("excluir_grupo"),
+                key="delete_group_collection",
+                width="stretch",
+            ):
+                st.session_state["confirmar_exclusao_grupo"] = (
+                    bot_grupo,
+                    grupo,
+                )
+                st.rerun()
 
     dialog_formulario()
 
@@ -3221,24 +3338,46 @@ with tab_tabela:
     if df_all.empty:
         st.info(texto_tabela("vazio"))
     else:
+        st.subheader(texto_tabela("lista_cards"))
         st.caption(texto_tabela("instrucoes"))
         st.caption(texto_tabela("progresso_automatico"))
-        f1, f2, f3, f4, f5 = st.columns(5)
-        fb = f1.multiselect(texto_tabela("bot"), sorted(df_all["bot"].unique()), key="t_bot")
-        fg = f2.multiselect(texto_tabela("grupo"), sorted(df_all["grupo"].unique(), key=str.casefold), key="t_grupo")
-        fp = f3.multiselect(
-            texto_tabela("prioridade"),
-            PRIORIDADES,
-            format_func=traducoes_cadastro["prioridades"].get,
-            key="t_prio",
-        )
-        fc = f4.multiselect(
-            texto_tabela("categoria"),
-            CATEGORIAS,
-            format_func=traducoes_cadastro["categorias"].get,
-            key="t_cat",
-        )
-        busca_t = f5.text_input(texto_tabela("buscar_idol"), key="t_busca")
+        if st.button(
+            texto_painel("gerenciar_colecoes"),
+            key="table_manage_collections",
+        ):
+            dialog_gerenciar_colecoes()
+        with st.container(key="table_filters"):
+            f1, f2, f3, f4 = st.columns([1.1, 1.4, 1, 1])
+            fb = f1.multiselect(
+                texto_tabela("bot"), sorted(df_all["bot"].unique()), key="t_bot"
+            )
+            fg = f2.multiselect(
+                texto_tabela("grupo"),
+                sorted(df_all["grupo"].unique(), key=str.casefold),
+                key="t_grupo",
+            )
+            fp = f3.multiselect(
+                texto_tabela("prioridade"),
+                PRIORIDADES,
+                format_func=traducoes_cadastro["prioridades"].get,
+                key="t_prio",
+            )
+            fc = f4.multiselect(
+                texto_tabela("categoria"),
+                CATEGORIAS,
+                format_func=traducoes_cadastro["categorias"].get,
+                key="t_cat",
+            )
+            f_busca, f_ordem = st.columns([1.7, 1])
+            busca_t = f_busca.text_input(
+                texto_tabela("buscar_idol"), key="t_busca"
+            )
+            ordem_tabela = f_ordem.selectbox(
+                texto_tabela("ordenar_por"),
+                ORDENS,
+                format_func=TRADUCOES_NAVEGACAO["ordens"][idioma].get,
+                key="t_ordem",
+            )
         df = df_all
         if fb:
             df = df[df["bot"].isin(fb)]
@@ -3251,52 +3390,69 @@ with tab_tabela:
         if busca_t:
             df = df[df["idol"].str.contains(busca_t, case=False, regex=False)
                     | df["grupo"].str.contains(busca_t, case=False, regex=False)]
-        df = ordenar(
-            df,
-            st.selectbox(
-                texto_tabela("ordenar_por"),
-                ORDENS,
-                format_func=TRADUCOES_NAVEGACAO["ordens"][idioma].get,
-                key="t_ordem",
-            ),
-        ).copy()
+        df = ordenar(df, ordem_tabela).copy()
         df["excluir"] = False
         df["categoria"] = df["categoria"].map(traducoes_cadastro["categorias"].get)
         df["prioridade"] = df["prioridade"].map(traducoes_cadastro["prioridades"].get)
+        automaticas_por_id = df.set_index("id")["possuo_auto"].to_dict()
 
-        edited = st.data_editor(
-            df, hide_index=True, width="stretch",
-            disabled=["id", "possuo_auto", "possuo_total", "progresso", "faltam"],
-            column_order=["bot", "grupo", "idol", "categoria", "prioridade",
-                          "total", "possuo", "possuo_auto", "possuo_total",
-                          "faltam", "progresso", "image_url", "excluir"],
-            column_config={
-                "bot": st.column_config.SelectboxColumn(texto_tabela("bot"), options=BOTS),
-                "grupo": texto_tabela("grupo"),
-                "idol": texto_tabela("idol"),
-                "categoria": st.column_config.SelectboxColumn(
-                    texto_tabela("categoria"),
-                    options=list(traducoes_cadastro["categorias"].values()),
-                ),
-                "prioridade": st.column_config.SelectboxColumn(
-                    texto_tabela("prioridade"),
-                    options=list(traducoes_cadastro["prioridades"].values()),
-                ),
-                "total": st.column_config.NumberColumn(texto_tabela("total"), min_value=0, step=1),
-                "possuo": st.column_config.NumberColumn(texto_tabela("possuo_manual"), min_value=0, step=1),
-                "possuo_auto": st.column_config.NumberColumn(
-                    texto_tabela("possuo_auto"), min_value=0, step=1
-                ),
-                "possuo_total": st.column_config.NumberColumn(
-                    texto_tabela("possuo_total"), min_value=0, step=1
-                ),
-                "faltam": st.column_config.NumberColumn(texto_tabela("faltam")),
-                "progresso": st.column_config.ProgressColumn(
-                    texto_tabela("progresso"), min_value=0, max_value=100, format="%.0f%%"),
-                "image_url": st.column_config.TextColumn(texto_tabela("url_foto")),
-                "excluir": st.column_config.CheckboxColumn(texto_tabela("excluir")),
-            },
-        )
+        df_editor = df[
+            [
+                "id", "bot", "grupo", "idol", "categoria", "prioridade",
+                "total", "possuo", "faltam", "progresso", "excluir",
+            ]
+        ]
+        with st.container(key="collection_table"):
+            edited = st.data_editor(
+                df_editor,
+                hide_index=True,
+                width="stretch",
+                height=min(620, max(260, 42 * (len(df_editor) + 1))),
+                key="collection_table_editor",
+                disabled=["id", "faltam", "progresso"],
+                column_config={
+                    "id": None,
+                    "bot": st.column_config.SelectboxColumn(
+                        texto_tabela("bot"), options=BOTS, width="small"
+                    ),
+                    "grupo": st.column_config.TextColumn(
+                        texto_tabela("grupo"), width="medium"
+                    ),
+                    "idol": st.column_config.TextColumn(
+                        texto_tabela("idol"), width="medium"
+                    ),
+                    "categoria": st.column_config.SelectboxColumn(
+                        texto_tabela("categoria"),
+                        options=list(traducoes_cadastro["categorias"].values()),
+                        width="small",
+                    ),
+                    "prioridade": st.column_config.SelectboxColumn(
+                        texto_tabela("prioridade"),
+                        options=list(traducoes_cadastro["prioridades"].values()),
+                        width="small",
+                    ),
+                    "total": st.column_config.NumberColumn(
+                        texto_tabela("total"), min_value=0, step=1, width="small"
+                    ),
+                    "possuo": st.column_config.NumberColumn(
+                        texto_tabela("possuo_manual"), min_value=0, step=1,
+                        width="small",
+                    ),
+                    "faltam": st.column_config.NumberColumn(
+                        texto_tabela("faltam"), width="small"
+                    ),
+                    "progresso": st.column_config.ProgressColumn(
+                        texto_tabela("progresso"),
+                        min_value=0,
+                        max_value=100,
+                        format="%.0f%%",
+                        width="small",
+                    ),
+                    "excluir": st.column_config.CheckboxColumn(
+                        texto_tabela("excluir"), width="small"
+                    ),
+                },
+            )
         if st.button(texto_tabela("salvar"), type="primary"):
             erros = []
             ids_exclusao = []
@@ -3309,7 +3465,7 @@ with tab_tabela:
                             "valores_negativos", idol=r.idol, bot=r.bot
                         )
                     )
-                elif r.possuo + r.possuo_auto > r.total:
+                elif r.possuo + automaticas_por_id[int(r.id)] > r.total:
                     erros.append(
                         texto_tabela(
                             "possuo_maior_total", idol=r.idol, bot=r.bot
@@ -3318,11 +3474,11 @@ with tab_tabela:
                 else:
                     try:
                         run("UPDATE colecao SET bot=?, grupo=?, idol=?, categoria=?, prioridade=?, "
-                            "total=?, possuo=?, image_url=? WHERE id=?",
+                            "total=?, possuo=? WHERE id=?",
                             (r.bot, r.grupo, r.idol,
                              traducoes_cadastro["categorias"].get(r.categoria, r.categoria),
                              traducoes_cadastro["prioridades"].get(r.prioridade, r.prioridade),
-                             int(r.total), int(r.possuo), _url(r.image_url), int(r.id)))
+                             int(r.total), int(r.possuo), int(r.id)))
                     except psycopg2.IntegrityError:
                         erros.append(
                             texto_tabela(
