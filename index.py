@@ -705,6 +705,7 @@ TRADUCOES_NAVEGACAO = {
             "confirmar_exclusao": "Excluir selecionados",
             "cancelar_exclusao": "Cancelar",
             "salvar": "💾 Salvar alterações",
+            "alteracoes_salvas": "Alterações salvas. Os cards foram atualizados.",
             "valores_negativos": "{idol} ({bot}): os valores não podem ser negativos.",
             "possuo_maior_total": "{idol} ({bot}): a quantidade manual não pode superar o total.",
             "duplicado": "{idol} ({grupo}) já existe no bot {bot}.",
@@ -745,6 +746,7 @@ TRADUCOES_NAVEGACAO = {
             "confirmar_exclusao": "Delete selected",
             "cancelar_exclusao": "Cancel",
             "salvar": "💾 Save changes",
+            "alteracoes_salvas": "Changes saved. The cards have been updated.",
             "valores_negativos": "{idol} ({bot}): values cannot be negative.",
             "possuo_maior_total": "{idol} ({bot}): the manual quantity cannot exceed the total.",
             "duplicado": "{idol} ({grupo}) already exists for bot {bot}.",
@@ -785,6 +787,7 @@ TRADUCOES_NAVEGACAO = {
             "confirmar_exclusao": "Eliminar seleccionadas",
             "cancelar_exclusao": "Cancelar",
             "salvar": "💾 Guardar cambios",
+            "alteracoes_salvas": "Cambios guardados. Las tarjetas se actualizaron.",
             "valores_negativos": "{idol} ({bot}): los valores no pueden ser negativos.",
             "possuo_maior_total": "{idol} ({bot}): la cantidad manual no puede superar el total.",
             "duplicado": "{idol} ({grupo}) ya existe en el bot {bot}.",
@@ -2669,6 +2672,9 @@ def dialog_confirmar_conclusao_colecao():
 
 
 # ---------------------------------------------------------------- Dados
+if st.session_state.pop("tabela_alteracoes_salvas", False):
+    st.toast(texto_tabela("alteracoes_salvas"), icon="✅")
+
 df_all = q(
     "SELECT c.id, c.bot, c.grupo, c.idol, c.categoria, c.prioridade, c.total, c.possuo, "
     "COALESCE(e.conquistadas, 0) + COALESCE(v.conquistados, 0) AS possuo_auto, "
@@ -3563,7 +3569,8 @@ with tab_tabela:
                 st.session_state["confirmar_exclusao_cards"] = ids_exclusao
                 dialog_confirmar_exclusao_cards()
             else:
-                st.rerun()
+                st.session_state["tabela_alteracoes_salvas"] = True
+                st.rerun(scope="app")
         exportacao = df_all[
             [
                 "id", "bot", "grupo", "idol", "categoria", "prioridade",
