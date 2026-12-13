@@ -42,7 +42,7 @@ class BinderLogUtilsTests(unittest.TestCase):
         self.assertEqual(quantidade_possuidas(5, 4, 3), 5)
         self.assertEqual(quantidade_possuidas(5, -2, 1), 1)
 
-    def test_calcula_faltantes_incluindo_eras_e_eventos_conquistados(self):
+    def test_calcula_faltantes_somando_quantidades_manualmente_e_automaticamente(self):
         self.assertEqual(quantidade_faltante(14, 10, 4), 0)
         self.assertEqual(quantidade_faltante(14, 10, 0), 4)
 
