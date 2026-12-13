@@ -8,6 +8,7 @@ from binderlog_utils import (
     dataframe_para_csv_seguro,
     inteiro_csv_seguro,
     proteger_formula_csv,
+    quantidade_possuidas,
     url_imagem_segura,
     validar_tamanho_csv,
 )
@@ -21,6 +22,11 @@ class BinderLogUtilsTests(unittest.TestCase):
         self.assertIsNone(inteiro_csv_seguro("-1"))
         self.assertIsNone(inteiro_csv_seguro("inf"))
         self.assertIsNone(inteiro_csv_seguro("texto"))
+
+    def test_soma_quantidades_manualmente_e_automaticamente_com_limite(self):
+        self.assertEqual(quantidade_possuidas(20, 4, 3), 7)
+        self.assertEqual(quantidade_possuidas(5, 4, 3), 5)
+        self.assertEqual(quantidade_possuidas(5, -2, 1), 1)
 
     def test_limite_csv(self):
         arquivo = io.BytesIO(b"1" * 6)
