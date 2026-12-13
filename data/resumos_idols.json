@@ -1,0 +1,1630 @@
+{
+  "format_version": 1,
+  "language": "en",
+  "entries": [
+    {
+      "id": "member:annie:alldayproject",
+      "heading": "Annie (ALLDAY PROJECT)",
+      "name": "Annie",
+      "aliases": [
+        "Annie"
+      ],
+      "type": "member",
+      "groups": [
+        "ALLDAY PROJECT"
+      ],
+      "summary": "Annie is a South Korean-American singer under The Black Label. She is a sub rapper and oldest member of the co-ed group ALLDAY PROJECT, with whom she debuted on June 23, 2025, with the single \"FAMOUS\".\n\nAnnie was also one of MEOVV's pre-debut members."
+    },
+    {
+      "id": "group:artms",
+      "heading": "ARTMS",
+      "name": "ARTMS",
+      "aliases": [
+        "ARTMS"
+      ],
+      "type": "group",
+      "groups": [],
+      "summary": "ARTMS is a 5-member South Korean girl group under MODHAUS. The group consists of HeeJin, HaSeul, Kim Lip, JinSoul, and Choerry, who are all members of the currently inactive girl group LOONA. They debuted on May 31, 2024, with their first full album, Dall.\n\nOn April 9, 2026, it was announced that HaSeul would be going on hiatus due to undergoing a necessary surgery for an longstanding injury on her left shoulder. As a result, she will not participate in promotions for the groups album Hyper-Ego or their upcoming world tour and ARTMS would be temporarily promoting as a 4-member group."
+    },
+    {
+      "id": "member:jinsoul:artms",
+      "heading": "Jinsoul",
+      "name": "Jinsoul",
+      "aliases": [
+        "Jinsoul"
+      ],
+      "type": "member",
+      "groups": [
+        "ARTMS"
+      ],
+      "summary": "JinSoul is a South Korean singer under MODHAUS. She is the seventh revealed member of the inactive girl group LOONA and its second subunit ODD EYE CIRCLE. She is also a member of the girl group ARTMS.\n\nJinSoul was officially revealed as the seventh member of LOONA on June 13, 2017 and subsequently released her solo self-titled single album JinSoul on June 26, 2017. She then debuted as a member of LOONA's second sub-unit ODD EYE CIRCLE on September 21, 2017. LOONA debuted on August 19, 2018, with their first mini album [+ +].\n\nJinSoul filed a lawsuit to terminate her contract with BlockBerryCreative on November 28, 2022, and later won the lawsuit on January 13, 2023. She then signed with MODHAUS and debuted as a member of ARTMS on May 31, 2024, with their first full album Dall."
+    },
+    {
+      "id": "member:haseul:artms",
+      "heading": "Haseul",
+      "name": "Haseul",
+      "aliases": [
+        "Haseul"
+      ],
+      "type": "member",
+      "groups": [
+        "ARTMS"
+      ],
+      "summary": "HaSeul is a South Korean singer under MODHAUS. She is the third revealed member of the inactive girl group LOONA and its first subunit LOONA 1/3. She is also a member of the girl group ARTMS.\n\nHaSeul was officially revealed as the third member and leader of LOONA on December 8, 2016 and subsequently released her solo self-titled single album HaSeul on December 15, 2016. She then debuted as the leader of LOONA's first sub-unit LOONA 1/3 on March 13, 2017. LOONA offically debuted on August 19, 2018, with their first mini album [+ +]. HaSeul took a break from LOONA's activities in 2020 due to mental health concerns before returning in June 2021.\n\nHaSeul filed a lawsuit to terminate her contract with BlockBerryCreative on November 28, 2022, and later won the lawsuit on June 16, 2023. She then signed with MODHAUS and debuted as a member of ARTMS on May 31, 2024, with their first full album Dall.\n\nOn April 9, 2026, it was announced that HaSeul would be going on hiatus due to undergoing a necessary surgery for an longstanding injury on her left shoulder. As a result, she will not participate in promotions for ARTMS' upcoming album Hyper-Ego or their upcoming world tour. Following her recovery, HaSeul will begin solo activities to the extent that her condition may allow. These said activities may include a solo single album and a concert."
+    },
+    {
+      "id": "member:kimlip:artms",
+      "heading": "Kim Lip",
+      "name": "Kim Lip",
+      "aliases": [
+        "Kim Lip"
+      ],
+      "type": "member",
+      "groups": [
+        "ARTMS"
+      ],
+      "summary": "Kim Lip is a South Korean singer under MODHAUS. She is the sixth revealed member of the inactive girl group LOONA and its second subunit ODD EYE CIRCLE. She is also a member of the girl group ARTMS.\n\nKim Lip was officially revealed as the sixth member of LOONA on May 15, 2017 and subsequently released her solo self-titled single album Kim Lip on May 23, 2017. She then debuted as the leader of LOONA's second sub-unit ODD EYE CIRCLE on September 21, 2017. LOONA debuted on August 19, 2018, with their first mini album [+ +].\n\nKim Lip filed a lawsuit to terminate her contract with BlockBerryCreative on November 28, 2022, and later won the lawsuit on January 13, 2023. She then signed with MODHAUS and debuted as a member of ARTMS on May 31, 2024, with their first full album Dall."
+    },
+    {
+      "id": "member:heejin:artms",
+      "heading": "Heejin",
+      "name": "Heejin",
+      "aliases": [
+        "Heejin"
+      ],
+      "type": "member",
+      "groups": [
+        "ARTMS"
+      ],
+      "summary": "HeeJin is a South Korean singer under MODHAUS. She is the first revealed member of the inactive girl group LOONA and its first subunit LOONA 1/3. She is also a member of the girl group ARTMS.\n\nHeeJin was officially revealed as the first member of LOONA on September 26, 2016 and subsequently released her solo self-titled single album HeeJin on June 26, 2017. She then debuted as a member of LOONA's first sub-unit LOONA 1/3 on March 13, 2017. LOONA debuted on August 19, 2018, with their first mini album [+ +].\n\nHeeJin filed a lawsuit to terminate her contract with BlockBerryCreative on November 28, 2022, and later won the lawsuit on January 13, 2023. She then signed with MODHAUS and debuted as a member of ARTMS on May 31, 2024, with their first full album Dall."
+    },
+    {
+      "id": "member:choerry:artms",
+      "heading": "Choerry",
+      "name": "Choerry",
+      "aliases": [
+        "Choerry"
+      ],
+      "type": "member",
+      "groups": [
+        "ARTMS"
+      ],
+      "summary": "Choi Yerim, better known under her stage name Choerry, is a South Korean singer and dancer under MODHAUS. She is the maknae of the girl group ARTMS and a member of its sub-unit, ODD EYE CIRCLE. She is also a member of LOONA, although the group is currently inactive.\n\nOn July 4, 2017, the eighth “Who’s Next Girl?” teaser was released, and Choerry was revealed as the eighth member on July 12. She subsequently released her solo single album \"Choerry\" on July 28, 2017.\n\nOn August 29, 2017, Choerry was revealed as the maknae of LOONA's second sub-unit, ODD EYE CIRCLE.\n\nChoerry debuted as a member of LOONA on August 20, 2018, with their first mini album \"[+ +]\". She later departed BlockBerryCreative in 2022 after a legal dispute.\n\nChoerry was initially cast after participating in a vocal contest. She later passed her audition for Polaris Entertainment-/BlockBerryCreative and became a trainee at the same time as fellow members HaSeul and YeoJin, either late 2015 or early 2016. Choerry and HaSeul lived near each other and would commute to Polaris-BlockBerry together as trainees.\n\nOn May 31, 2024, Choerry debuted as a member of ARTMS with their first album \"Dall\"."
+    },
+    {
+      "id": "member:bailey:alldayproject",
+      "heading": "Bailey (ALLDAY PROJECT)",
+      "name": "Bailey",
+      "aliases": [
+        "Bailey"
+      ],
+      "type": "member",
+      "groups": [
+        "ALLDAY PROJECT"
+      ],
+      "summary": "Bailey Sok is a South Korean-American singer, dancer, and choreographer under The Black Label. She is the main dancer and sub rapper of the co-ed group ALLDAY PROJECT, with whom she debuted with on June 23, 2025, with the single \"FAMOUS\"."
+    },
+    {
+      "id": "group:billlie",
+      "heading": "Billlie",
+      "name": "Billlie",
+      "aliases": [
+        "Billlie"
+      ],
+      "type": "group",
+      "groups": [],
+      "summary": "Billlie is a seven-member girl group under MYSTIC Story, consisting of Moon Sua, Suhyeon, Haram, Tsuki, Sheon, Siyoon, and Haruna. They debuted in 2021 with “the Billage of perception: chapter one” and its title track \"RING X RING\".\n\nThe group became known for an unusually developed narrative concept built around mystery, memory, and the repeated question of what happened to \"Billlie\". Rather than using their lore only as decoration, Billlie's albums, videos, and styling often connect back to that story world.\n\nMusically, Billlie has moved through experimental pop, rock touches, jazzier textures, and bright dance tracks while keeping a theatrical edge. Tsuki's viral performance moment helped bring broader attention to the group, but the team's appeal is broader than one fancam: the members are presented as characters inside a larger pop project.\n\nThe fandom is known as Billlie've. Billlie's appeal comes from the balance between concept, lineup, and musical personality, with the lore adding texture without overwhelming the group's pop identity.\n\nEarly in 2026, Billlie dropped their first full-length album \"the collective soul and unconscious: chapter two\". In August, it was announced that Haruna would be taking a hiatus due to health concerns, and on October 1, 2026, Mystic Story announced that Billlie's fandom name would be changed from 'Belllie've' to 'Billlie've'."
+    },
+    {
+      "id": "member:moonsua:billlie",
+      "heading": "Moon Sua",
+      "name": "Moon Sua",
+      "aliases": [
+        "Moon Sua"
+      ],
+      "type": "member",
+      "groups": [
+        "Billlie"
+      ],
+      "summary": "Moon Sua is a South Korean rapper, singer, and songwriter under MYSTIC Story. She is a member of the girl group Billlie and its sub unit Moon Sua X Siyoon.\n\nBefore debuting, Moon Sua was already known by fans as a trainee under YG Entertainment. She had been training under the agency since 2009 and was speculated to be part of the trainee group that was meant to be a younger version of 2NE1.\n\nIn 2015, she competed in the show 'Unpretty Rapstar 2' where she finished in 3rd place.\n\nSometime in 2019, Moon Sua left YG Entertainment after 10 years with the agency, and signed with MYSTIC Story.\n\nShe eventually joined the trainee group Mystic Rookies, who later became Billlie, with whom she made her debut on November 10, 2021 with the release of the mini album \"The Billage of Perception : Chapter One\".\n\nIn 2022, she was a contestant in JTBC' survival show The Second World, which allowed rappers to showcase their vocals through a singing competition.\n\nMoon Sua became an MC on MBC's \"Show Champion\" alongside fellow member Tsuki and WOOAH's Nana. Her first broadcast was held on February 8, 2023, while her last one was on November 15, 2023.\n\nOn September 12, 2023, it was announced that Moon Sua would go on a hiatus due to health issues. On April 12, 2024, MYSTIC Story announced that her hiatus was over and that she would be coming back to the group."
+    },
+    {
+      "id": "member:suhyeon:billlie",
+      "heading": "Suhyeon",
+      "name": "Suhyeon",
+      "aliases": [
+        "Suhyeon"
+      ],
+      "type": "member",
+      "groups": [
+        "Billlie"
+      ],
+      "summary": "Suhyeon is a South Korean singer; dancer, and actress under MYSTIC Story. She is a member of the girl group Billlie.\n\nIn 2016, she was a contestant on MNET' survival show Produce 101 where she was eliminated in episode 5 after ranking 69th place.\n\nIn 2017, Suhyeon became a contestant on the survival show MIXNINE, where she was eliminated in the final episode. In the same year, she made her acting debut in the drama \"Girls' Generation 1979\". In 2019, Suhyeon released a single, Around The World.\n\nShe was a member of the trainee group Mystic Rookies, who later became Billlie, with whom she made her debut on November 10, 2021 with the release of the mini album \"The Billage of Perception : Chapter One\".\n\nOn June 15, 2023, it was revelead that Suhyeon would go on a hiatus due to health issues. On April 12, 2024, MYSTIC Story announced that her hiatus was over and that she would be coming back to the group."
+    },
+    {
+      "id": "member:haram:billlie",
+      "heading": "Haram",
+      "name": "Haram",
+      "aliases": [
+        "Haram"
+      ],
+      "type": "member",
+      "groups": [
+        "Billlie"
+      ],
+      "summary": "Haram is a South Korean singer signed under MYSTIC Story. She began her career under SM Entertainment before transitioning to the subsidiary label MYSTIC Story. Haram was officially introduced as a trainee on February 18, 2020.\n\nShe was a member of Mystic Rookies, which later evolved into the group Billlie. Haram made her debut with Billlie on November 10, 2021, with the release of their mini album \"The Billage of Perception : Chapter One\"."
+    },
+    {
+      "id": "member:tsuki:billlie",
+      "heading": "Tsuki",
+      "name": "Tsuki",
+      "aliases": [
+        "Tsuki"
+      ],
+      "type": "member",
+      "groups": [
+        "Billlie"
+      ],
+      "summary": "Tsuki is a Japanese dancer, singer, and model signed under MYSTIC Story. She joined the company in 2019 and participated in the third season of the Japanese survival show \"Popteen Cover Girl War\" alongside fellow member Siyoon, which led to her becoming a regular model for the magazine starting in November 2019.\n\nOn November 25, 2020, Tsuki, using the stage name TARU, debuted as a member of the subunit MAGICOUR from the Japanese girl group 7+ME LINK with the single \"MAGIC\". She graduated from the group in December 2020.\n\nShe was officially introduced as part of Mystic Rookies on February 19, 2020, and later became a member of Billlie, debuting with the group on November 10, 2021, through the mini album \"The Billage of Perception : Chapter One\".\n\nTsuki began her role as an MC on MBC's \"Show Champion\" on February 8, 2023, alongside Moon Sua and WOOAH's Nana, with her final broadcast on November 15, 2023.\n\nOn March 24, 2023, it was announced that Tsuki would host the Japanese K-pop radio show \"Tsuki ENT.VIEW,\" which began airing on April 8, 2023.\n\nIn 2023, Tsuki participated in the Netflix semi-reality show \"Zombieverse,\" which premiered on August 8, 2023. She also appeared in its second season, \"Zombieverse: New Blood,\" which aired on November 19, 2024."
+    },
+    {
+      "id": "member:sheon:billlie",
+      "heading": "Sheon",
+      "name": "Sheon",
+      "aliases": [
+        "Sheon"
+      ],
+      "type": "member",
+      "groups": [
+        "Billlie"
+      ],
+      "summary": "Sheon is a South Korean dancer, rapper, and singer signed under MYSTIC Story. She is a member of the girl group Billlie and former pre-debut member of the disbanded girl group bugAboo.\n\nShe is also known for participating in Mnet's reality survival show Girls Planet 999.\n\nOn November 19, 2021, it was announced that Sheon would be joining Billlie, which had debuted earlier that month."
+    },
+    {
+      "id": "member:siyoon:billlie",
+      "heading": "Siyoon",
+      "name": "Siyoon",
+      "aliases": [
+        "Siyoon"
+      ],
+      "type": "member",
+      "groups": [
+        "Billlie"
+      ],
+      "summary": "Siyoon is a South Korean rapper, dancer, and singer under MYSTIC Story. She is a member of the girl group Billlie and its sub unit Moon Sua X Siyoon.\n\nIn October 2019, alongside fellow member Tsuki, Siyoon participated in the third season of the Japanese magazine Popteen' survival show called 'Popteen Cover Girl War'. This made her a regular model for Popteen starting November 2019.\n\nShe was a member of the trainee group Mystic Rookies, who later became Billlie, with whom she made her debut on November 10, 2021 with the release of the mini album \"The Billage of Perception : Chapter One\"."
+    },
+    {
+      "id": "member:haruna:billlie",
+      "heading": "Haruna",
+      "name": "Haruna",
+      "aliases": [
+        "Haruna"
+      ],
+      "type": "member",
+      "groups": [
+        "Billlie"
+      ],
+      "summary": "Haruna is a Japanese singer and dancer under MYSTIC Story. She is a member of the girl group Billlie.\n\nShe was a member of the trainee group Mystic Rookies, who later became Billlie, with whom she made her debut on November 10, 2021 with the release of the mini album \"The Billage of Perception : Chapter One\". On August 2026, it was announced that Haruna would be taking a temporary hiatus due to health concerns."
+    },
+    {
+      "id": "member:chungha:ioi",
+      "heading": "Chungha (I.O.I & SOLO)",
+      "name": "Chungha",
+      "aliases": [
+        "Chungha"
+      ],
+      "type": "member",
+      "groups": [
+        "I.O.I",
+        "Solo"
+      ],
+      "summary": "Chung Ha is a South Korean singer-songwriter and dancer. She finished fourth on the Mnet survival show Produce 101, becoming a member of the resulting project girl group I.O.I. She debuted alongside the group on May 4, 2016 with the mini-album Chrysalis. Following the dissolution of I.O.I in 2017, Chung Ha debuted as a solo artist with the mini album \"Hands on Me\".\n\nThe same year, Chung Ha made a cameo appearance in the Korean drama “Entourage” alongside her fellow I.O.I member Lim Na-young.\n\nOn January 2, 2019, she released her single album, \"Gotta Go\". With this track, Chung Ha won her first-ever music show trophy on the MBC Music's Show Champion. The new title brought about a new image for the singer, giving her a more girl crush concept compared to her previous releases. The image shift seemed to be exactly what she needed to kickstart a new milestone in her career, as the single achieved critical acclaim which included a rank of No. 3 on Billboard’s “The 25 Best K-pop Songs of 2019.” “Gotta Go” achieved a total of seven music show wins across promotions, as well as peaking at No. 1 on the Weekly K-Pop Hot 100 Chart.\n\nHer expansion into the U.S. market was first hinted in late 2019 when she collaborated on a track with Rich Brian, which would serve as the lead single for compilation album “Head in the Clouds II”. Much of 2020 was spent working on collaborations, including with the likes of TVXQ’s Changmin, pH-1, and Changmo. She also penned OSTs for popular dramas “Hotel Del Luna” and “Dr. Romantic 2”.\n\nIn 2025. Chung Ha participated in \"2025 Together Promise Festival,\" an environmental concert prepared by DB Insurance to raise awareness of environmental protection and traffic safety.\n\nIn 2026 to celebrate the ten year anniversary of I.O.I’s debut Chung Ha, alongside eight other members of I.O.I came together to release the mini album “I.O.I: Loop.\n\nOn September 14, 2026 it was announced that Chungha would end her partnership with MORE VISION as of September 21."
+    },
+    {
+      "id": "group:clc",
+      "heading": "CLC",
+      "name": "CLC",
+      "aliases": [
+        "CLC"
+      ],
+      "type": "group",
+      "groups": [],
+      "summary": "CLC (an acronym for CrystaL Clear) was a South Korean girl group formed by Cube Entertainment in 2015. The group consisted of five members: Seunghee, Yujin, Seungyeon, Sorn & Yeeun at the time of debut.\n\nTheir debut EP, 'First Love' was released on March 19, 2015. Two members, Elkie and Eunbin, were added to the group, following the release of their third EP, 'Refresh', on February 29, 2016. Eunbin, however, did not participate in official promotions until their fourth EP, Nu.clear, as she was competing on the survival show, 'Produce 101'.\n\nOn February 3, 2021, it was announced that Elkie had officially left Cube Entertainment as her contract with the agency was terminated in a mutual agreement between both parties.\n\nIn June 2021, SpoTV News confirmed that member Yujin will be an upcoming contestant in the competitive reality show, Girls Planet 999. During Episode 2, Yujin revealed that Cube Entertainment had dismissed CLC and its members, leading viewers to speculate that the group had disbanded, with no official confirmation yet from Cube. On October 22, 2021, in the finale, Yujin ranked 3rd and secured her spot in the debuting group, 'Kep1er'."
+    },
+    {
+      "id": "member:seunghee:clc",
+      "heading": "Seunghee",
+      "name": "Seunghee",
+      "aliases": [
+        "Seunghee"
+      ],
+      "type": "member",
+      "groups": [
+        "CLC"
+      ],
+      "summary": "Oh Seung Hee is the Main Vocalist and eldest member of the girl group CLC. She was the former leader of the group but stepped down to focus on her vocals. Her representative fruit in the group is Green Apple.\n\nShe debuted as a member of CLC on March 19, 2015, with the group's first mini album \"First Love\".\n\nOn March 20, 2024, Cube Entertainment announced that Seunghee's contract with them had been terminated following its expiration."
+    },
+    {
+      "id": "member:yujin:clc",
+      "heading": "Yujin",
+      "name": "Yujin",
+      "aliases": [
+        "Yujin"
+      ],
+      "type": "member",
+      "groups": [
+        "CLC"
+      ],
+      "summary": "Yujin is a South Korean singer, dancer, and actress currently signed to WAKEONE. She is best known as a member of CLC and a current member of the Kep1er, a project girl group formed through the Mnet survival program Girls Planet 999.\n\nShe began her entertainment career in 2014, appearing as a backup dancer for G.NA during her promotions for \"G.NA’s Secret\". On March 19, 2015, Yujin debuted as a member of CLC with their first mini album \"First Love\". The group gained recognition for their diverse music style and remained active until Cube Entertainment announced the conclusion of CLC's official activities on May 20, 2022. Although no longer under active management by Cube Entertainment, the members stated the group had not officially disbanded.\n\nIn June 2021, Yujin was introduced as a contestant on Girls Planet 999. She finished in third place during the final episode, earning her a place in Kep1er*. The group debuted on January 3, 2022, with the mini album \"First Impact” and the lead track \"WA DA DA\", which received commercial success both domestically and internationally.\n\nBy mid-2022, Yujin had officially parted ways with Cube Entertainment after more than a decade, as confirmed by her removal from their artist listings. Her departure marked a full transition to her new activities under WAKEONE. On May 30, 2024, it was announced that Yujin had renewed her contract with WAKEONE and would continue promoting as a core member of Kep1er's restructured seven-member lineup.\n\nOn July 6, 2026, ELSE Entertainment announced through its official Instagram account that Yujin had signed with the agency.\n\nOn August 29, 2026, Yujin performed at CLC 11th Anniversary Concert: After All in Hong Kong, marking CLC’s first full-group performance since 2020."
+    },
+    {
+      "id": "member:seungyeon:clc",
+      "heading": "Seungyeon",
+      "name": "Seungyeon",
+      "aliases": [
+        "Seungyeon"
+      ],
+      "type": "member",
+      "groups": [
+        "CLC"
+      ],
+      "summary": "Seungyeon (also known as Chang Seung Yeon) is a South Korean singer and dancer under Wild Entertainment Group. She is a former member of the girl group CLC.\n\nShe debuted as a member of CLC on March 19, 2015, with the group's first mini album \"First Love\".\n\nOn March 6, 2016, it was announced that CLC's leader role, originally held by Seunghee, would be passed onto Seungyeon.\n\nOn March 18, 2022, Seungyeon left Cube Entertainment after her exclusive contract concluded.\n\nOn February 8, 2023, Seungyeon announced that she had signed with Wild Entertainment Group as a solo artist."
+    },
+    {
+      "id": "member:sorn:clc",
+      "heading": "Sorn",
+      "name": "Sorn",
+      "aliases": [
+        "Sorn"
+      ],
+      "type": "member",
+      "groups": [
+        "CLC"
+      ],
+      "summary": "Sorn is a Thai singer and YouTuber under Wild Entertainment Group. She is a former member of CLC, a South Korean girl group formed by Cube Entertainment on March 19th, 2015. She has her own show called Produsorn that aired on United Cube's Official YouTube channel. Her representative fruit in the group is Watermelon. She announced her departure from Cube Entertainment in November 2021.\n\nSorn was 14 years old when she first started singing and 15 when she won the very first season of K-Pop Star Hunt in 2011. After her win, Cube Entertainment contacted her and wanted a contract with her. After discussing it with her parents, she decided to take time off to focus on her studies, and then in 2013, she moved to Korea from her home country of Thailand to become a Cube trainee.\n\nShe debuted as a member of CLC on March 19, 2015, with the group's first mini album First Love.\n\nIn 2017, Sorn began campaigning for fair royalty payments for foreign musicians based in South Korea. In a Facebook live interview, she revealed that she was being paid six times less than her Korean members, but also acknowledged that her agency tried to help the situation. In an Instagram story posted in 2019, Sorn stated that the issue had been resolved with the Federation of Korean Music Performers (FKMP).\n\nShe made her official solo debut with the digital single \"Run\" on March 23, 2021.\n\nOn November 16, 2021, it was announced that Sorn had officially left CLC and Cube Entertainment as her contract with the agency was terminated in a mutual agreement between both parties.\n\nOn December 3, Sorn announced that she had signed with Wild Entertainment Group as a solo artist. She released the single \"Sharp Objects\" on February 25, 2022."
+    },
+    {
+      "id": "member:yeeun:clc",
+      "heading": "Yeeun",
+      "name": "Yeeun",
+      "aliases": [
+        "Yeeun"
+      ],
+      "type": "member",
+      "groups": [
+        "CLC"
+      ],
+      "summary": "Yeeun, also known as Jang Yeeun, is a South Korean rapper and singer-songwriter under HiD Project. She used to be a part of the girl group CLC and a member of the project girl group EL7Z UP.\n\nOn March 19, 2015, she debuted as a CLC member with the release of the group’s first mini album “First Love”. Her representative fruit in the group was Tomato. In May 2020, she became a contestant on the survival show Good Girl. She departed CUBE Entertainment and concluded her contract which expired on March 18, 2022.\n\nOn August 11, 2022, she signed with SuperBell Company as a soloist. On April 13, 2023, she debuted as a soloist with the single album \"The Beginning\".\n\nOn April 24, 2023, she participated in the survival show Queendom Puzzle and finished in 7th place earning her spot in the project girl group EL7Z UP. They made their debut on September 14, 2023, with their first mini album “7+Up”.\n\nOn April 9, 2026, it was announced that Yeeun had joined HiD Project."
+    },
+    {
+      "id": "member:elkie:clc",
+      "heading": "Elkie",
+      "name": "Elkie",
+      "aliases": [
+        "Elkie"
+      ],
+      "type": "member",
+      "groups": [
+        "CLC"
+      ],
+      "summary": "Elkie is a Hong Kong singer-songwriter and actress under her own company KEYMAXii, formed in 2021.\n\nOn February 23, 2016, Elkie was announced as one of the two new members of the South Korean girl group CLC under Cube Entertainment. After promoting for almost 5 years with the group, it was announced on December 25, 2020, that Elkie had submitted a request to terminate her contract with Cube Entertainment, citing lack of payment and support for the group's development, implying the company has no plans for Elkie's future.\n\nOn February 3, 2021, it was announced that she had officially left the group and Cube Entertainment as her contract with the agency was terminated in a mutual agreement. After the group's state was unknown for a while, Seungyeon said In June of 2022 that CLC didn't disband, it was unknown if that statement also included Elkie as she had originally left the group. However, Sorn confirmed in an interview that CLC was still a 7-member group, confirming that Elkie was still a part of the lineup.\n\nElkie made her solo debut on November 23, 2018, with the digital single \"I Dream\".\n\nIn October 2023, she participated in the Taiwanese reality survival show Show Up Girls where she ended up ranking 1st place."
+    },
+    {
+      "id": "member:eunbin:clc",
+      "heading": "Eunbin",
+      "name": "Eunbin",
+      "aliases": [
+        "Eunbin"
+      ],
+      "type": "member",
+      "groups": [
+        "CLC"
+      ],
+      "summary": "Kwon Eunbin (also known simply as Eunbin) is a South Korean actress and singer under Cube Entertainment. She is a former member of the girl group CLC. She was added to CLC after appearing on Mnet's survival show \"Produce 101\".\n\nIn January 2016, Eunbin became a contestant on the survival show Produce 101, where she represented Cube Entertainment. She was eliminated in episode 10 after ranking 35th place.\n\nOn February 23, Cube Entertainment announced that Eunbin, alongside Elkie, would be joining CLC as the group's newest member. She made her official debut as a member of the group on February 29 with the mini album 'REFRESH'. However, she was unable to participate in the album's promotions due to her participation in Produce 101.\n\nIn February 2022, it was announced that Eunbin would be playing a major role in TVING’s upcoming original sci-fi thriller, After School War Activities, based on the webtoon of the same name.\n\nFollowing her departure from Cube Entertainment in 2026, she announced her intention to retire from the entertainment industry and live as a private citizen. She reunited with CLC for their After All concerts in Taiwan in July 2026 and Hong Kong in August 2026 before retiring from the entertainment industry."
+    },
+    {
+      "id": "member:eunbi:izone",
+      "heading": "Eunbi (IZ*ONE & SOLO)",
+      "name": "Eunbi",
+      "aliases": [
+        "Eunbi"
+      ],
+      "type": "member",
+      "groups": [
+        "IZ*ONE",
+        "Solo"
+      ],
+      "summary": "Kwon Eun Bi, or simply Eunbi, formerly known as Kazoo, is a South Korean singer-songwriter, actress, musical actress and businesswoman under RBW. She debuted as a member of the girl group Ye-A in 2014 before leaving the group shortly after debuting. In 2018, she gained fame by participating in Mnet's Produce 48, finishing 7th and joining the project group IZONE, which debuted in 2018. In February 2020, she made her debut as a songwriter, writing and composing the song \"Spaceship,\" which was released as a track on IZONE's first studio album, Bloom*Iz.\n\nAfter the group's disbandment in 2021, she launched her solo career with the release of her first mini album, \"OPEN\", on which she received writing credits for two songs, including the lead single \"Door.\" Following her solo debut, Eunbi was nominated for Rookie of the Year at the 36th Golden Disc Awards, Best New Female Artist at the 2021 Mnet Asian Music Awards, and Rookie of the Year at the 31st Seoul Music Awards.\n\nIn 2023, she released her first single album, \"The Flash\", along with the lead single of the same name. With this release, she achieved her first music show win as a soloist on SBS M's The Show.\n\nEunbi has also appeared on various variety shows, acted in musicals, and served as a mentor on survival shows. She participated in the 2023 survival show GIRL'S REVERSE and placed 1st, earning her a spot in the project group FE:VERSE.\n\nFollowing her fiery performance at Waterbomb in 2023, she was dubbed the \"Waterbomb Goddess.\" Eunbi captivated audiences with her sultry performance style and figure-accentuating outfits, quickly becoming a festival icon.\n\nIn 2024, she made her acting debut in the Japanese film series Stolen Identity 3.\n\nEunbi returned to the Waterbomb stage for the third consecutive year in 2025. This time, she delivered a special performance of \"Rumor\" alongside fellow Produce 48 contestant and Single's Inferno star Lee Sian."
+    },
+    {
+      "id": "member:evan:solo",
+      "heading": "Evan (SOLO & ENHYPEN)",
+      "name": "Evan",
+      "aliases": [
+        "Evan"
+      ],
+      "type": "member",
+      "groups": [
+        "Solo",
+        "ENHYPEN"
+      ],
+      "summary": "Lee Heeseung, known under the stage name Evan is a South Korean singer-songwriter, dancer, and producer under HYBE Labels and Belift Lab. He is best known as the former main vocalist,the oldest member and the centre of the boy group ENHYPEN.\n\nOn June 1, 2020, Heeseung was introduced as a contestant in the CJ ENM and Big Hit Entertainment's reality survival show I-LAND. On September 18, 2020, he ranked 5th place by 1,137,323 global votes and became a member of the boy group ENHYPEN.\n\nHe made his debut as a member of ENHYPEN on November 30, 2020, with their first mini album \"Border : Day One\".\n\nOn March 10, 2026, it was announced that Heeseung would be leaving ENHYPEN. On April 8, 2026, it was revealed that Heeseung would make his solo debut under the new moniker, Evan. He also launched his personal Instagram account.\n\nOn 10th June 2026, Evan announced his first digital single \"Ride Or Die\" which was released on June 22nd 2026."
+    },
+    {
+      "id": "group:fromis9",
+      "heading": "fromis_9",
+      "name": "fromis_9",
+      "aliases": [
+        "fromis_9"
+      ],
+      "type": "group",
+      "groups": [],
+      "summary": "fromis_9 is a South Korean girl group originally formed through the survival show Idol School, known for their bright pop sound and steady growth across multiple generations of K-pop. The group currently consists of Song Ha-young, Park Ji-won, Lee Chae-young, Lee Na-gyung, and Baek Ji-heon, following several lineup changes that reshaped the group over time. Their name combines “From Idol School” with the idea of a promise to fans, reflecting their origins and commitment as a fan-driven group. Since debuting under Stone Music Entertainment with creative direction from Pledis Entertainment, they have navigated multiple agency transitions while maintaining a consistent musical identity.\n\nThey officially debuted in 2018 with “To Heart,” quickly gaining attention for their youthful concept and polished performances. Releases like “Love Bomb,” “Fun!,” and “Feel Good (Secret Code)” helped define their signature sound, blending energetic pop with catchy hooks and vibrant visuals. Over time, the group steadily built a loyal fanbase, achieving chart success and eventually earning their first music show win with “Talk & Talk,” marking a major milestone in their career. Their continued releases, including “DM” and “Stay This Way,” further solidified their place as a dependable and evolving girl group within the industry.\n\nAs their career progressed, fromis_9 experienced significant changes, including member departures and shifts in management, ultimately reorganizing as a five-member group under a new agency. Despite these transitions, they continued to release music and expand their activities, including their first world tour and later projects like From Our 20’s. With their ability to adapt while maintaining their core identity, fromis_9 remains recognized for their resilience, consistent growth, and enduring connection with fans in an ever-changing K-pop landscape."
+    },
+    {
+      "id": "member:saerom:fromis9",
+      "heading": "Saerom",
+      "name": "Saerom",
+      "aliases": [
+        "Saerom"
+      ],
+      "type": "member",
+      "groups": [
+        "fromis_9"
+      ],
+      "summary": "Lee Saerom is a South Korean singer-songwriter and dancer under 333 Entertainment. She was the leader, one of the lead dancers, visuals, and the oldest member of the girl group fromis_9. Saerom competed in the second season of Dancing 9 in June 2014. She ranked 3rd in the survival show \"Idol School\" with 71,037 votes, earning her a spot in the group.\n\nSaerom appeared in B2ST and Apink's \"Skinny Baby\" MV in 2011 and 2BiC's \"Lonely Christmas\" MV in 2013. She debuted as the leader of fromis_9 on January 24, 2018, with the mini album To. Heart. Saerom also participated in songwriting for several of the group's albums, including \"The Way to Me\" from To. Heart and \"Close to You\" from To. Day.\n\nOn October 28, 2022, Saerom went on hiatus alongside Seoyeon due to health reasons, as announced by Pledis Entertainment."
+    },
+    {
+      "id": "member:hayoung:fromis9",
+      "heading": "Hayoung",
+      "name": "Hayoung",
+      "aliases": [
+        "Hayoung"
+      ],
+      "type": "member",
+      "groups": [
+        "fromis_9"
+      ],
+      "summary": "Song Hayoung is a South Korean singer-songwriter, dancer, and composer under ASND. She is the vice-captain, main vocalist, and main dancer of the girl group fromis_9.\n\nPrior to her debut, Hayoung used to join hip-hop dance competitions. Hayoung appeared and competed in the show \"Idol School\" where she ranked 2nd place, earning a spot in the group fromis_9.\n\nShe debuted as a member of fromis_9 on January 24, 2018, with the mini album To. Heart."
+    },
+    {
+      "id": "member:gyuri:fromis9",
+      "heading": "Gyuri",
+      "name": "Gyuri",
+      "aliases": [
+        "Gyuri"
+      ],
+      "type": "member",
+      "groups": [
+        "fromis_9"
+      ],
+      "summary": "Jang Gyuri is a South Korean singer and actress currently signed with Namoo Actors. She is a former member of the girl group fromis_9 which was formed through the show \"Idol School\". Placing 9th in the finale, and securing her spot in the group, she officially debuted with the mini-album \"To. Heart\" on January 24, 2018.\n\nDespite having debuted only a few months earlier, she competed in the survival show Produce 48. However, she was eliminated after ranking 25th overall.\n\nShe officially left fromis_9 in July of 2022."
+    },
+    {
+      "id": "member:jiwon:fromis9",
+      "heading": "Jiwon",
+      "name": "Jiwon",
+      "aliases": [
+        "Jiwon"
+      ],
+      "type": "member",
+      "groups": [
+        "fromis_9"
+      ],
+      "summary": "Park Jiwon is a South Korean singer-songwriter, dancer, and composer under ASND. She is the main vocalist of the girl group fromis_9.\n\nJiwon was first known as a JYP Trainee who competed in the survival show Sixteen, placing 13th in the final rankings. Although she didn't make it, she continued to pursue her dreams. Eventually, Jiwon competed in the show \"Idol School\" where she ranked 6th with 63,816 votes, earning her a spot in the group fromis_9.\n\nJiwon debuted as a member of fromis_9 on January 24, 2018, with the mini album To. Heart."
+    },
+    {
+      "id": "member:jisun:fromis9",
+      "heading": "Jisun",
+      "name": "Jisun",
+      "aliases": [
+        "Jisun"
+      ],
+      "type": "member",
+      "groups": [
+        "fromis_9"
+      ],
+      "summary": "Roh Jisun is a South Korean singer-songwriter under HYBE Labels. She was the center and one of the lead dancers of the girl group fromis_9.\n\nJisun competed in the survival show \"Idol School,\" where she ended up in the 1st place, earning her spot in the group fromis_9.\n\nShe debuted as a member of fromis_9 on January 24, 2018, with the mini album To. Heart."
+    },
+    {
+      "id": "member:seoyeon:fromis9",
+      "heading": "Seoyeon",
+      "name": "Seoyeon",
+      "aliases": [
+        "Seoyeon"
+      ],
+      "type": "member",
+      "groups": [
+        "fromis_9"
+      ],
+      "summary": "Lee Seoyeon is a South Korean rapper, singer-songwriter, dancer, and composer under H1GHR Music. She was the main rapper and one of the lead vocalists and lead dancers of the girl group fromis_9.\n\nAs a child Seoyeon was a trainee under YG Entertainment, starting when she was 10 years old. She was featured in a video of the trainee group titled 'Future 2NE1' performing YG's practice studio. This video was released in 2012, and garnered a lot of hype for the group. She was also listed as possibly a future member of BLACKPINK (called Pink Punk at the time) But four years later, when BLACKPINK still hadn't debuted, Seoyeon left YG in 2016 after being a trainee for six years.\n\nIn 2017, Seoyeon appeared and competed in the survival show \"Idol School\" where she ranked 7th with 61,083 votes, earning her a spot in fromis_9. She debuted as a member of fromis_9 on January 24, 2018, with the mini album \"To. Heart\".\n\nSeoyeon concluded her active period with fromis_9 when the members’ exclusive contracts with Pledis Entertainment expired on December 31, 2024. In January 2025 it was confirmed that five of the members chose to continue under a new label, while Seoyeon decided to pursue her own path rather than join the group’s newly reorganised lineup.\n\nOn November 7, 2025 Seoyeon confirmed her solo debut album under H1GHR MUSIC with the stage name, Y:SY.\n\nOn November 17, 2025, Y:SY made her solo debut with the English digital single, Naked."
+    },
+    {
+      "id": "member:chaeyoung:fromis9",
+      "heading": "Chaeyoung",
+      "name": "Chaeyoung",
+      "aliases": [
+        "Chaeyoung"
+      ],
+      "type": "member",
+      "groups": [
+        "fromis_9"
+      ],
+      "summary": "Lee Chaeyoung is a South Korean dancer, rapper, singer-songwriter under ASND. She is one of the main dancers and the lead rapper of the girl group fromis_9.\n\nIn 2017, Chaeyoung appeared and competed in the show \"Idol School\" where she ranked 4th with 65,318 votes, earning a spot in the group fromis_9.\n\nChaeyoung debuted as a member of fromis_9 on January 24, 2018, with the mini album To. Heart."
+    },
+    {
+      "id": "member:nagyung:fromis9",
+      "heading": "Nagyung",
+      "name": "Nagyung",
+      "aliases": [
+        "Nagyung"
+      ],
+      "type": "member",
+      "groups": [
+        "fromis_9"
+      ],
+      "summary": "Lee Nagyung is a South Korean singer-songwriter, actress, dancer, and composer under ASND. She is one of the lead vocalists and visuals of the girl group fromis_9.\n\nNagyung was born in Korea but had to move and study in China when she was younger. In 2017, she appeared and competed in the show \"Idol School\" where she ranked 5th with 64,001 votes, earning her a spot in the group.\n\nNagyung debuted as a member of fromis_9 on January 24, 2018, with the mini album To. Heart.\n\nOn October 2021, Nagyung made her acting debut in the popular K-drama \"Shadow Beauty\"."
+    },
+    {
+      "id": "member:jiheon:fromis9",
+      "heading": "Jiheon",
+      "name": "Jiheon",
+      "aliases": [
+        "Jiheon"
+      ],
+      "type": "member",
+      "groups": [
+        "fromis_9"
+      ],
+      "summary": "Baek Jiheon is a South Korean singer-songwriter under ASND. She is the maknae and sub rapper of the girl group fromis_9.\n\nPrior to debuting, Jiheon appeared and competed in the survival show \"Idol School\" where she ranked 8th with 59,577 votes, earning her a spot in the group fromis_9.\n\nShe debuted as the maknae of fromis_9 on January 24, 2018, with the mini album \"To. Heart\"."
+    },
+    {
+      "id": "group:girlset",
+      "heading": "GIRLSET",
+      "name": "GIRLSET",
+      "aliases": [
+        "GIRLSET"
+      ],
+      "type": "group",
+      "groups": [],
+      "summary": "GIRLSET, formerly VCHA, is an American girl group formed by JYP Entertainment in collaboration with Republic Records through the 2023 reality competition program A2K (America2Korea). Originally introduced as VCHA in September 2023, the group debuted with a six-member lineup and later rebranded as Girlset as a four-member group in 2025.\n\nVCHA was first announced as the winning lineup of A2K in September 2023 and released pre-debut music including \"SeVit (NEW LIGHT)\", followed by their official debut single “Girls of the Year” on January 26, 2024. The name VCHA (derived from the Korean word 비춰, meaning “to shine upon”) reflected the group’s mission to inspire and uplift fans.\n\nDue to member departures, KG in December 2024 and Kaylee in July 2025, the group underwent restructuring. On August 7, 2025, JYP announced the rebranding of the group as Girlset, with the remaining four members Camila, Lexi, Kendall, and Savanna continuing under the new name. Their first release as Girlset was the single “Commas” in August 2025, followed by “Little Miss” in November 2025.\n\nGIRLSET is noted for its global positioning and unique artistry, blending Western pop influences with K-pop training and production values, and aiming to connect with a worldwide audience."
+    },
+    {
+      "id": "member:camila:girlset",
+      "heading": "Camila",
+      "name": "Camila",
+      "aliases": [
+        "Camila"
+      ],
+      "type": "member",
+      "groups": [
+        "GIRLSET"
+      ],
+      "summary": "Camila is a Cuban-Canadian singer under JYP Entertainment. She is a member of the girl group GIRLSET (originally known as VCHA), which was formed through the survival show \"A2K\". She debuted with the group on January 26, 2024, with their first single album 'Girls of the Year\".\n\nBefore joining A2K, Camila was a finalist on The Voice Kids in 2016 with her brother, Zion. Previously, they had made it to the finale of The Junior Voice Quebec before making their rounds to The Voice Kids: France."
+    },
+    {
+      "id": "member:lexi:girlset",
+      "heading": "Lexi",
+      "name": "Lexi",
+      "aliases": [
+        "Lexi"
+      ],
+      "type": "member",
+      "groups": [
+        "GIRLSET"
+      ],
+      "summary": "Lexi is a Hmong-American singer and dancer under JYP Entertainment. She is a member of the girl group GIRLSET (formerly known as VCHA), which was formed through the survival show \"A2K\". She debuted with the group on January 26, 2024, with their first single album 'Girls of the Year\"."
+    },
+    {
+      "id": "member:kendall:girlset",
+      "heading": "Kendall",
+      "name": "Kendall",
+      "aliases": [
+        "Kendall"
+      ],
+      "type": "member",
+      "groups": [
+        "GIRLSET"
+      ],
+      "summary": "Kendall is a Vietnamese-American singer and dancer under JYP Entertainment. She is a member of the girl group GIRLSET (formerly known as VCHA), which was formed through the survival show \"A2K\". She debuted with the group on January 26, 2024, with their first single album 'Girls of the Year\"."
+    },
+    {
+      "id": "member:savanna:girlset",
+      "heading": "Savanna",
+      "name": "Savanna",
+      "aliases": [
+        "Savanna"
+      ],
+      "type": "member",
+      "groups": [
+        "GIRLSET"
+      ],
+      "summary": "Savanna is an American singer, dancer, and rapper under JYP Entertainment. She is a member of the girl group GIRLSET (formerly known as VCHA), which was formed through the survival show \"A2K\". She debuted in GIRLSET on January 26, 2024, with their first single album 'Girls of the Year\"."
+    },
+    {
+      "id": "member:giselle:aespa",
+      "heading": "Giselle (aespa)",
+      "name": "Giselle",
+      "aliases": [
+        "Giselle"
+      ],
+      "type": "member",
+      "groups": [
+        "aespa"
+      ],
+      "summary": "Giselle is a Japanese-Korean singer, rapper, and songwriter under SM Entertainment. She is best known as a member of the girl group aespa, where she contributes to the group’s rap, vocals, and lyrical composition. Since her debut, she has gained recognition for her multilingual abilities and distinct tone, adding versatility to aespa’s sound and concept.\n\nShe was introduced as a member of aespa in October 2020 through a press conference led by Lee Soo-man, and was later confirmed as the group’s final member. The group officially debuted on November 17, 2020, with the digital single “Black Mamba,” marking the beginning of their rise in the global K-pop scene. In 2024, Giselle expanded her individual activities with the release of her solo track “Dopamine,” which was unveiled as part of aespa’s special single “SYNK : Parallel Line,” connected to their second world tour.\n\nIn June 2023, Giselle temporarily stepped back from certain scheduled activities due to health concerns, including appearances and overseas promotions. Shortly after, her condition improved, and she resumed participation in group activities, continuing promotions with aespa."
+    },
+    {
+      "id": "group:hearts2hearts",
+      "heading": "Hearts2Hearts",
+      "name": "Hearts2Hearts",
+      "aliases": [
+        "Hearts2Hearts"
+      ],
+      "type": "group",
+      "groups": [],
+      "summary": "Hearts2Hearts, stylized as H2H, is a South Korean girl group formed by SM Entertainment. The octet consists of Carmen, Jiwoo, Yuha, Stella, Juun, A-na, Ian, and Ye-on. They debuted on February 24, 2025, with the single album \"The Chase\" and its title track of the same name.\n\nThe group’s name is intended to reflect their mission to connect with global fans through music filled with emotion and heartfelt messages. Their debut release \"The Chase\" achieved strong commercial performance, with first-week sales topping domestic charts and earning the group their first music show win shortly after debut.\n\nIn June 2025, Hearts2Hearts released the digital single “Style”, followed by their first EP “Focus” in October 2025, which included the pre-released track “Pretty Please”, They also released the digital single “Rude!” in February 2026.\n\nHearts2Hearts has performed at major events including SMTOWN Live 2025, international showcases, and festivals across Asia, building a growing global presence."
+    },
+    {
+      "id": "member:carmen:hearts2hearts",
+      "heading": "Carmen",
+      "name": "Carmen",
+      "aliases": [
+        "Carmen"
+      ],
+      "type": "member",
+      "groups": [
+        "Hearts2Hearts"
+      ],
+      "summary": "Carmen is an Indonesian singer under SM Entertainment. She is the eldest member of the South Korean girl group Hearts2Hearts. She debuted with Hearts2Hearts on February 24, 2025 with the single album “The Chase” with a title track of the same name."
+    },
+    {
+      "id": "member:jiwoo:hearts2hearts",
+      "heading": "Jiwoo",
+      "name": "Jiwoo",
+      "aliases": [
+        "Jiwoo"
+      ],
+      "type": "member",
+      "groups": [
+        "Hearts2Hearts"
+      ],
+      "summary": "Jiwoo is a South Korean singer under SM Entertainment. She is the leader of the girl group Hearts2Hearts. She debuted with Hearts2Hearts on February 24, 2025 with the single album “The Chase” with its title track of the same name."
+    },
+    {
+      "id": "member:yuha:hearts2hearts",
+      "heading": "Yuha",
+      "name": "Yuha",
+      "aliases": [
+        "Yuha"
+      ],
+      "type": "member",
+      "groups": [
+        "Hearts2Hearts"
+      ],
+      "summary": "Yuha is a South Korean singer under SM Entertainment. She is a member of the South Korean girl group Hearts2Hearts. She debuted with Hearts2Hearts on February 24, 2025 with the single album “The Chase” with its title track of the same name."
+    },
+    {
+      "id": "member:stella:hearts2hearts",
+      "heading": "Stella",
+      "name": "Stella",
+      "aliases": [
+        "Stella"
+      ],
+      "type": "member",
+      "groups": [
+        "Hearts2Hearts"
+      ],
+      "summary": "Stella is a South Korean-Canadian singer under SM Entertainment. She is a member of the girl group Hearts2Hearts. She debuted with Hearts2Hearts on February 24, 2025 with the single album “The Chase” with its title track of the same name."
+    },
+    {
+      "id": "member:juun:hearts2hearts",
+      "heading": "Juun",
+      "name": "Juun",
+      "aliases": [
+        "Juun"
+      ],
+      "type": "member",
+      "groups": [
+        "Hearts2Hearts"
+      ],
+      "summary": "Juun is a South Korean singer under SM Entertainment. She is a member of the South Korean girl group Hearts2Hearts. She debuted with Hearts2Hearts on February 24, 2025 with the single album “The Chase” with its title track of the same name."
+    },
+    {
+      "id": "member:ana:hearts2hearts",
+      "heading": "A-na",
+      "name": "A-na",
+      "aliases": [
+        "A-na"
+      ],
+      "type": "member",
+      "groups": [
+        "Hearts2Hearts"
+      ],
+      "summary": "A-na is a South Korean singer and MC under SM Entertainment. She is a member of the girl group Hearts2Hearts. She debuted with Hearts2Hearts on February 24, 2025 with the single album “The Chase” with its title track of the same name."
+    },
+    {
+      "id": "member:ian:hearts2hearts",
+      "heading": "Ian",
+      "name": "Ian",
+      "aliases": [
+        "Ian"
+      ],
+      "type": "member",
+      "groups": [
+        "Hearts2Hearts"
+      ],
+      "summary": "Ian is a South Korean singer under SM Entertainment. She is a member of the girl group Hearts2Hearts. She debuted with Hearts2Hearts on February 24, 2025 with the single album “The Chase” and its title track of the same name."
+    },
+    {
+      "id": "member:yeon:hearts2hearts",
+      "heading": "Ye-on",
+      "name": "Ye-on",
+      "aliases": [
+        "Ye-on"
+      ],
+      "type": "member",
+      "groups": [
+        "Hearts2Hearts"
+      ],
+      "summary": "Ye-on is a South Korean singer under SM Entertainment. She is a member of the girl group Hearts2Hearts. She debuted with Hearts2Hearts on February 24, 2025 with the single album “The Chase” with its title track of the same name."
+    },
+    {
+      "id": "member:irene:solo",
+      "heading": "Irene (SOLO, Red Velvet and IRENE & SEULGI)",
+      "name": "Irene",
+      "aliases": [
+        "Irene"
+      ],
+      "type": "member",
+      "groups": [
+        "Solo",
+        "Red Velvet",
+        "IRENE & SEULGI"
+      ],
+      "summary": "Bae Juhyun, popularly known as Irene, is a South Korean singer, rapper, dancer, and actress under SM Entertainment. She is best recognized as the leader and visual of the Kpop girl group Red Velvet and a member of its sub-unit Red Velvet – Irene & Seulgi.\n\nIrene debuted with Red Velvet on August 1, 2014, with the single \"Happiness\". In July 2020, she and fellow member Seulgi formed the group’s first sub-unit, releasing the mini album \"Monster\". She later made her solo debut on November 26, 2024, with the mini album \"Like A Flower\".\n\nBeyond music, Irene has pursued acting and television hosting. She made her acting debut in the 2021 film Double Patty and starred in the 2016 web drama Women at a Game Company. She has also hosted Music Bank (2015–2016) and variety shows like Laundry Day (2016–2017). In 2022, she launched her solo reality show, Irene's Work & Holiday."
+    },
+    {
+      "id": "group:ireneseulgi",
+      "heading": "IRENE & SEULGI",
+      "name": "IRENE & SEULGI",
+      "aliases": [
+        "IRENE & SEULGI"
+      ],
+      "type": "group",
+      "groups": [],
+      "summary": "Red Velvet - IRENE & SEULGI is the first sub-unit of Red Velvet, consisting of Irene and Seulgi. The duo made their debut on July 6, 2020, with the mini album \"Monster\".\n\nThey were originally set to debut on June 15, 2020, but it was delayed to sometime in July. It was explained that SM Entertainment judged that the album needed additional production in order to achieve a higher quality of music."
+    },
+    {
+      "id": "group:izna",
+      "heading": "izna",
+      "name": "izna",
+      "aliases": [
+        "izna"
+      ],
+      "type": "group",
+      "groups": [],
+      "summary": "izna is a six-member girl group under WAKEONE and The Black Label which formed through the survival show I-LAND 2 N/a in 2024.\n\nThe group consists of Mai, Bang Jeemin, Koko, Ryu Sarang, Choi Jungeun and Jeong Saebi, their group name and concept reflecting their limitless ability and potential. The members first took to the stage at the 2024 MAMA Awards, debuting shortly after with their first mini album N/a which featured self-titled track \"IZNA\" and dual promoted B-side \"TIMEBOMB\".\n\nIn 2025, izna had three comebacks, achieving music show wins for their respective singles SIGN and BEEP, along with title track “Mamma Mia” from their second mini album Not Just Pretty.\n\nThe rookie group is known for consistent, high energy performances, well-rounded members and concept versatility, creating a fast and rising momentum as a standout of the fifth generation. After a strong debut year, they won \"Favorite Rising Star\" at the 2025 MAMA Awards and \"Best Performance\" at the 40th Golden Disc Awards. In early 2026, izna took home four wins from the D Awards, including \"Best Group\" and \"Best Song\" for their single \"SIGN\".\n\nOn June 8th, 2026 the group released their highly anticipated third mini album, Set The Tempo, with \"METRONOME\" serving as the title track. On June 9th it was announced that izna had signed with Republic Records for global promotions, the group extending their music and presence across the world."
+    },
+    {
+      "id": "member:mai:izna",
+      "heading": "Mai",
+      "name": "Mai",
+      "aliases": [
+        "Mai"
+      ],
+      "type": "member",
+      "groups": [
+        "izna"
+      ],
+      "summary": "Mai is a Japanese dancer and singer under WAKEONE.\n\nIn 2024, she was a contestant on Mnet's survival show I-LAND2: N/a, where she ended up ranking 7th place in the final with 289,062 votes, but was chosen as the 6th member by the producers, thus securing her spot as a member of the final group, izna.\n\nMai made her debut with the group on November 25, 2024, with the release of their first mini album titled \"N/a\"."
+    },
+    {
+      "id": "member:jeemin:izna",
+      "heading": "Jeemin",
+      "name": "Jeemin",
+      "aliases": [
+        "Jeemin"
+      ],
+      "type": "member",
+      "groups": [
+        "izna"
+      ],
+      "summary": "Bang Jeemin is a South Korean dancer and singer under WAKEONE.\n\nShe first debuted as a child actress in 2013 in the drama \"All About My Romance\". She played in a total of four dramas until 2015.\n\nFrom June to September 2023, Bang Jeemin participated in HYBE and Belift Lab's survival show R U Next?, which formed ILLIT, where she ranked 4th place in the final, but was unable to debut as she wasn't chosen by the producers.\n\nIn 2024, she was a contestant on Mnet's survival show I-LAND2: N/a, where she ended up ranking 2nd place in the final with 591,495 votes, thus securing her spot as a member of the final group, izna.\n\nBang Jeemin made her debut with the group on November 25, 2024, with the release of their first mini album titled \"N/a\"."
+    },
+    {
+      "id": "member:jiyoon:izna",
+      "heading": "Jiyoon",
+      "name": "Jiyoon",
+      "aliases": [
+        "Jiyoon"
+      ],
+      "type": "member",
+      "groups": [
+        "izna"
+      ],
+      "summary": "Yoon Jiyoon is a South Korean singer.\n\nIn 2024, she was a contestant on Mnet's survival show I-LAND2: N/a, where she ended up ranking 3rd place in the final with 471,699 votes, thus securing her spot as a member of the final group, izna.\n\nYoon Jiyoon made her debut with the group on November 25, 2024, with the release of their first mini album titled \"N/a\".\n\nOn February 19, 2025, it was announced by WAKEONE that she would be taking a break for an undetermined time due to health issues. On August 19, 2025, it was reported that she would be leaving the group."
+    },
+    {
+      "id": "member:koko:izna",
+      "heading": "Koko",
+      "name": "Koko",
+      "aliases": [
+        "Koko"
+      ],
+      "type": "member",
+      "groups": [
+        "izna"
+      ],
+      "summary": "Koko is a Japanese dancer, rapper, and singer under WAKEONE.\n\nIn 2024, she was a contestant on Mnet's survival show I-LAND2: N/a, where she ended up ranking 4th place in the final with 320,124 votes, thus securing her spot as a member of the final group, izna.\n\nKoko made her debut with the group on November 25, 2024, with the release of their first mini album titled \"N/a\"."
+    },
+    {
+      "id": "member:sarang:izna",
+      "heading": "Sarang",
+      "name": "Sarang",
+      "aliases": [
+        "Sarang"
+      ],
+      "type": "member",
+      "groups": [
+        "izna"
+      ],
+      "summary": "Ryu Sarang is a South Korean dancer, singer, and rapper under WAKEONE.\n\nIn 2024, she was a contestant on Mnet' survival show I-LAND2: N/a, where she ended up ranking 5th place in the final with 319,693 votes, thus securing her spot as a member of the final group, izna.\n\nRyu Sarang made her debut with the group on November 25, 2024, with the release of their first mini album titled \"N/a\"."
+    },
+    {
+      "id": "member:jungeun:izna",
+      "heading": "Jungeun",
+      "name": "Jungeun",
+      "aliases": [
+        "Jungeun"
+      ],
+      "type": "member",
+      "groups": [
+        "izna"
+      ],
+      "summary": "Choi Jungeun is a South Korean singer and dancer under WAKEONE.\n\nPrior to debuting, she participated in Mnet's 2020 survival show \"CAP-TEEN\", but was sadly eliminated. In 2024, she was a contestant on Mnet's survival show I-LAND2: N/a, where she ended up ranking 1st place in the final with 823,393 votes, thus securing her spot as a member of the final group, izna.\n\nShe made her debut with the group on November 25, 2024, with the release of their first mini album titled \"N/a\"."
+    },
+    {
+      "id": "member:saebi:izna",
+      "heading": "Saebi",
+      "name": "Saebi",
+      "aliases": [
+        "Saebi"
+      ],
+      "type": "member",
+      "groups": [
+        "izna"
+      ],
+      "summary": "Jeong Saebi is a South Korean dancer and singer under WAKEONE.\n\nIn 2024, she was a contestant on Mnet' survival show I-LAND2: N/a, where she ended up ranking 6th place in the final with 294,721 votes, but was chosen as the 7th member by the producers, thus securing her spot as a member of the final group, izna.\n\nJeong Saebi made her debut with the group on November 25, 2024, with the release of their first mini album titled \"N/a\".\n\nOn February 26, 2025, it was reported that she would be the new MC for SBS MTV's The Show alongside WayV's Xiaojun and CRAVITY's Hyeongjun. Her first broadcast was held on March 4, 2025. The Show came to an end after broadcasting its last episode on November 11, 2025, marking Jeong Saebi's last appearance as an MC."
+    },
+    {
+      "id": "member:jaehyun:boynextdoor",
+      "heading": "Jaehyun (BOYNEXTDOOR)",
+      "name": "Jaehyun",
+      "aliases": [
+        "Jaehyun"
+      ],
+      "type": "member",
+      "groups": [
+        "BOYNEXTDOOR"
+      ],
+      "summary": "Jaehyun is a South Korean singer under KOZ Entertainment. He made his official debut as the leader of the boy group BOYNEXTDOOR on May 30th, 2023."
+    },
+    {
+      "id": "member:jake:enhypen",
+      "heading": "Jake (ENHYPEN)",
+      "name": "Jake",
+      "aliases": [
+        "Jake"
+      ],
+      "type": "member",
+      "groups": [
+        "ENHYPEN"
+      ],
+      "summary": "Sim Jaeyun, known under his stage name Jake, is a South Korean-Australian singer-songwriter and dancer under Belift Lab. He is best known as a member of the boy group ENHYPEN.\n\nOn June 1, 2020, Jake was introduced as a contestant in the CJ ENM and Big Hit Entertainment's reality survival show I-LAND. On September 18, 2020, he ranked as the 3rd place by 1,179,633 global votes and became a member of ENHYPEN.\n\nJake made his debut as a member of ENHYPEN on November 30, 2020, with their first mini album \"Border : Day One\"."
+    },
+    {
+      "id": "member:jiwoo:kard",
+      "heading": "Jiwoo (KARD & SOLO)",
+      "name": "Jiwoo",
+      "aliases": [
+        "Jiwoo"
+      ],
+      "type": "member",
+      "groups": [
+        "KARD",
+        "Solo"
+      ],
+      "summary": "Jeon JiWoo is the main dancer, lead vocalist, rapper, and maknae of the CO-ED group KARD under DSP Media. She represents the letter R which means the Color JokeR. She used to be an FNC trainee for 5 years and by the time she left and entered DSP Media, it only took her 2 months before debuting on KARD.\n\nJiwoo debuted as a member of KARD on July 19, 2017, with the mini album \"Hola Hola\".\n\nIn 2020, she participated in Mnet's Hip Hop Reality Show, \"Good Girl\"."
+    },
+    {
+      "id": "member:jonghyun:shinee",
+      "heading": "Jonghyun (SHINee & SOLO)",
+      "name": "Jonghyun",
+      "aliases": [
+        "Jonghyun"
+      ],
+      "type": "member",
+      "groups": [
+        "SHINee",
+        "Solo"
+      ],
+      "summary": "Jonghyun was a South Korean singer-songwriter and composer under SM Entertainment. He was a member of the boy group SHINee and the project ballad group S.M. THE BALLAD.\n\nIn 2005, Jonghyun was scouted by SM Entertainment after he performed in a song festival with his high school band, called ZION. He later dropped out of high school in the tenth grade, transferring to Seoul Music Institute.\n\nJonghyun debuted as part of the five-member boy group SHINee on May 25, 2008, on SBS' Inkigayo.\n\nIn November 2010, Jonghyun, along with TRAXX's Jay, Super Junior's Kyuhyun, and Jino (now a member of Pentagon and goes by the name Jinho) participated in SM the Ballad, a project group formed by SM Entertainment with a focus on ballads and R&B. The group released their debut EP album, Miss You, on November 29, 2010.\n\nHe made his solo debut on January 12, 2015 with his first mini-album Base.\n\nOn December 18, 2017, Jonghyun passed away due to suicide. His final album, Poet | Artist, was released posthumously on January 23, 2018."
+    },
+    {
+      "id": "member:joy:redvelvet",
+      "heading": "Joy (Red Velvet & SOLO)",
+      "name": "Joy",
+      "aliases": [
+        "Joy"
+      ],
+      "type": "member",
+      "groups": [
+        "Red Velvet",
+        "Solo"
+      ],
+      "summary": "Park Sooyoung, known professionally as Joy, is a South Korean singer, actress, and host under SM Entertainment. She debuted as a member of the Kpop girl group Red Velvet on August 1, 2014, with the single \"Happiness.\"\n\nIn 2017, Joy made her acting debut in the drama \"The Liar and His Lover,\" followed by lead roles in \"Tempted\" (2018), \"The One and Only\" (2021), and \"Once Upon a Small Town\" (2022). She has been recognized for her versatility in both music and acting.\n\nJoy debuted as a solo artist on May 31, 2021, with the special album \"Hello,\" becoming the second Red Velvet member to release a solo project. In addition to her music and acting career, she has also worked as a television host, further expanding her presence in the entertainment industry.\n\nIn August 2021, it was revealed that Joy and Crush were dating, following media reports published by Sports Chosun. Their agencies, P NATION and SM ENTERTAINMENT, confirmed the relationship, stating that they had recently started dating and were positively attracted to each other."
+    },
+    {
+      "id": "member:jurinasaya:solo",
+      "heading": "Jurin Asaya (SOLO & XG)",
+      "name": "Jurin Asaya",
+      "aliases": [
+        "Jurin Asaya"
+      ],
+      "type": "member",
+      "groups": [
+        "Solo",
+        "XG"
+      ],
+      "summary": "Asaya Jurin, known under her stage name Jurin, is a Japanese rapper, dancer, singer, model, choreographer, and snowboarder under XGALX. She is best known as the leader, main dancer, and lead rapper of the Japanese global group XG.\n\nJurin was the first XG member to be revealed, being introduced on January 29, 2022. The group officially debuted on Mar 18, 2022, with their debut digital single \"Tippy Toes\". She later made her solo debut on November 18, 2025, with digital single \"PS118\"."
+    },
+    {
+      "id": "group:keyveatz",
+      "heading": "Keyveatz",
+      "name": "Keyveatz",
+      "aliases": [
+        "Keyveatz"
+      ],
+      "type": "group",
+      "groups": [],
+      "summary": "Keyveatz is a five member South Korean girl group formed and co-produced by AOMG and H1GHR MUSIC. The group consists of 5 members: Son Juone, Newy, Kim Yuna, Kang Yeseul, and Um Jione. They released the pre-debut digital single, \"Key Beats\" on April 29, 2026.\n\nThey made their debut on June 30, 2026 with the EP, \"OXY_GEN\". Keyveatz music blends hip-hop, k-pop, R&B, and trap. The five member girl group channels their underground breakdancing culture, heavy rap bars, and pop choruses."
+    },
+    {
+      "id": "member:juone:keyveatz",
+      "heading": "Juone",
+      "name": "Juone",
+      "aliases": [
+        "Juone"
+      ],
+      "type": "member",
+      "groups": [
+        "Keyveatz"
+      ],
+      "summary": "Son Juone is a South Korean singer under AOMG. She is the leader and oldest member of the agency's first girl group, Keyveatz.\n\nIn 2024, she was a contestant on Mnet's survival show I-LAND2: N/a, where she was sadly eliminated in episode 10. At that time, she was a trainee under WAKEONE."
+    },
+    {
+      "id": "member:yeseul:keyveatz",
+      "heading": "Yeseul",
+      "name": "Yeseul",
+      "aliases": [
+        "Yeseul"
+      ],
+      "type": "member",
+      "groups": [
+        "Keyveatz"
+      ],
+      "summary": "Kang Yeseul is a South Korean singer under AOMG. She is a member of the agency's first girl group, Keyveatz."
+    },
+    {
+      "id": "member:newy:keyveatz",
+      "heading": "Newy",
+      "name": "Newy",
+      "aliases": [
+        "Newy"
+      ],
+      "type": "member",
+      "groups": [
+        "Keyveatz"
+      ],
+      "summary": "Newy is a Japanese singer under AOMG. She is a member of the agency's first girl group, Keyveatz.\n\nIn 2024, Newy was a contestant on Mnet's survival show I-LAND2: N/a, where she was sadly eliminated in episode 7. At that time, she was a trainee under WAKEONE."
+    },
+    {
+      "id": "member:yuna:keyveatz",
+      "heading": "Yuna",
+      "name": "Yuna",
+      "aliases": [
+        "Yuna"
+      ],
+      "type": "member",
+      "groups": [
+        "Keyveatz"
+      ],
+      "summary": "Kim Yuna is a South Korean singer under AOMG. She is a member of the agency's first girl group, Keyveatz. She is a former pre-debut member of the girl group Ifeye."
+    },
+    {
+      "id": "member:jione:keyveatz",
+      "heading": "Jione",
+      "name": "Jione",
+      "aliases": [
+        "Jione"
+      ],
+      "type": "member",
+      "groups": [
+        "Keyveatz"
+      ],
+      "summary": "Um Jione is a South Korean singer under AOMG. She is a member of the agency's first girl group, Keyveatz.\n\nIn 2024, Um Jione was a contestant on Mnet's survival show I-LAND2: N/a, where she was sadly eliminated in episode 7. At that time, she was a trainee under WAKEONE."
+    },
+    {
+      "id": "member:lynn:triples",
+      "heading": "Lynn (tripleS)",
+      "name": "Lynn",
+      "aliases": [
+        "Lynn"
+      ],
+      "type": "member",
+      "groups": [
+        "tripleS"
+      ],
+      "summary": "Lynn is a Japanese dancer and singer under MODHAUS. She is a member of the girl group tripleS and its sub-units NXT, Visionary Vision, Alphie, and moon.\n\nLynn was introduced as the seventeenth member of the girl group tripleS on December 21, 2023. She first released the single \"Just Do It\" as part of the sub-unit NXT, before officially debuting with tripleS on May 8, 2024, with the album \"ASSEMBLE24\"."
+    },
+    {
+      "id": "group:meovv",
+      "heading": "MEOVV",
+      "name": "MEOVV",
+      "aliases": [
+        "MEOVV"
+      ],
+      "type": "group",
+      "groups": [],
+      "summary": "MEOVV is a five-member girl group under The Black Label. Their name stands for “My Eyes Open VVide,\" reflecting the group's bold and confident image. They officially debuted on September 6, 2024 with the digital single \"Meow\".\n\nPrior to debut, the group attracted significant attention online after rumored trainee photos began circulating in early 2024, particularly due to the involvement of well-known figures such as choreographer Bailey Sok, actress and model Ella Gross, and Annie Moon, granddaughter of Shinsegae chairwoman Lee Myung-hee. Following Annie's reported departure from the pre-debut lineup, The Black Label officially introduced the five-member group in August 2024, revealing members Ella, Gawon, Sooin, Anna, and Narin. Around the same time, the agency also announced a global partnership with Capitol Records for the group's international promotions.\n\nAfter debuting with \"Meow,\" the group quickly followed up with releases including \"Toxic\" and \"Body,\" continuing to establish their sleek and performance-driven identity. In 2025, MEOVV revealed their fandom name PAWMPAWM and released their first EP My Eyes Open VVide, led by the title track \"Drop Top\" and preceded by the pre-release single \"Hands Up.\" The group achieved their first music show win on M Countdown with \"Hands Up\" on May 8, 2025.\n\nLater that year, MEOVV expanded their activities with their first Japanese single \"Me Me Me\" and the digital single \"Burning Up,\" followed by a remix version titled \"Burning Up (Rush Remix).\" In 2026, the group released their second EP Bite Now on June 1, continuing their rapid rise within the global K-pop scene."
+    },
+    {
+      "id": "member:sooin:meovv",
+      "heading": "Sooin",
+      "name": "Sooin",
+      "aliases": [
+        "Sooin"
+      ],
+      "type": "member",
+      "groups": [
+        "MEOVV"
+      ],
+      "summary": "Sooin is a South Korean dancer and singer under The Black Label. She is the main dancer and sub vocalist of the South Korean girl group MEOVV.\n\nOn August 25, 2024, Sooin was revealed as the third member of MEOVV. The group officially debuted on September 6, 2024, with their debut digital single \"MEOW\"."
+    },
+    {
+      "id": "member:gawon:meovv",
+      "heading": "Gawon",
+      "name": "Gawon",
+      "aliases": [
+        "Gawon"
+      ],
+      "type": "member",
+      "groups": [
+        "MEOVV"
+      ],
+      "summary": "Gawon is a South Korean-American singer, rapper, dancer, and model under The Black Label. She is the main vocalist and sub rapper of the South Korean girl group MEOVV.\n\nOn August 23, 2024, Gawon was revealed as the second member of MEOVV. The group officially debuted on September 6, 2024, with their debut digital single \"MEOW\"."
+    },
+    {
+      "id": "member:anna:meovv",
+      "heading": "Anna",
+      "name": "Anna",
+      "aliases": [
+        "Anna"
+      ],
+      "type": "member",
+      "groups": [
+        "MEOVV"
+      ],
+      "summary": "Anna is a Japanese singer, dancer, model, and actress under The Black Label. She is the sub vocalist of the girl group MEOVV.\n\nOn August 27, 2024, Anna was revealed as the fourth member of MEOVV. The group officially debuted on September 6, 2024, with their debut digital single \"MEOW\"."
+    },
+    {
+      "id": "member:narin:meovv",
+      "heading": "Narin",
+      "name": "Narin",
+      "aliases": [
+        "Narin"
+      ],
+      "type": "member",
+      "groups": [
+        "MEOVV"
+      ],
+      "summary": "Narin is a South Korean singer, rapper, and dancer under The Black Label. She is a member of the girl group MEOVV.\n\nOn August 29, 2024, Narin was revealed as the fifth and last member of MEOVV. The group officially debuted on September 6, 2024, with their debut digital single \"MEOW\"."
+    },
+    {
+      "id": "member:ella:meovv",
+      "heading": "Ella",
+      "name": "Ella",
+      "aliases": [
+        "Ella"
+      ],
+      "type": "member",
+      "groups": [
+        "MEOVV"
+      ],
+      "summary": "Ella is a German/American-South Korean singer, dancer, model, and actress under The Black Label. She is a member of the South Korean girl group MEOVV.\n\nElla began her career as a model at age two, modelling for fashion brands such as H&M, Levi's, and GAP. She debuted on the runway at age nine at the Tokyo Girls Collection A/W 2018 fashion show held at Saitama Super Arena, Tokyo, Japan, in front of an audience of 30,000 viewers. Ella thereafter walked the runways of Tokyo Girls Collection S/S 2019 and 2019 New York Fashion Week.\n\nOn August 21, 2024, Ella was revealed as the first member of MEOVV. The group officially debuted on September 6, 2024, with their debut digital single \"MEOW\"."
+    },
+    {
+      "id": "member:mina:twice",
+      "heading": "Mina (TWICE & MISAMO)",
+      "name": "Mina",
+      "aliases": [
+        "Mina"
+      ],
+      "type": "member",
+      "groups": [
+        "TWICE",
+        "MISAMO"
+      ],
+      "summary": "Mina Sharon Myoi is a Japanese dancer and singer-songwriter under JYP Entertainment. She is best known as one of the main dancers of the sensational girl group TWICE. She is also a member of TWICE's Japanese subunit MISAMO.\n\nBorn on March 24, 1997, in San Antonio, Texas, she moved to Kobe, Japan when she was a toddler. In 2013, Mina was scouted by a JYP Entertainment staff while shopping with her mother. She passed the JYP Japan Audition and moved to South Korea where she began her journey as an official idol trainee. After two years, she participated in the survival show SIXTEEN where she ranked fourth place, securing her spot in the group.\n\nShe debuted in TWICE's sub-group, MISAMO, on July 26, 2023 with their first mini album, \"Masterpiece.\""
+    },
+    {
+      "id": "member:mingi:ateez",
+      "heading": "Mingi (ATEEZ)",
+      "name": "Mingi",
+      "aliases": [
+        "Mingi"
+      ],
+      "type": "member",
+      "groups": [
+        "ATEEZ"
+      ],
+      "summary": "Mingi is a South Korean rapper, dancer, singer, songwriter, producer, and composer under KQ Entertainment. He is a member of the boy group ATEEZ, in which he debuted on October 24, 2018 with the release of their first mini album \"TREASURE EP.1: All to Zero\".\n\nBefore debuting, Mingi appeared and competed on the survival show \"MIXNINE\" where he was eliminated after ranking 113rd."
+    },
+    {
+      "id": "group:misamo",
+      "heading": "MISAMO",
+      "name": "MISAMO",
+      "aliases": [
+        "MISAMO"
+      ],
+      "type": "group",
+      "groups": [],
+      "summary": "MISAMO is the first official subunit of TWICE, consisting of the group's three Japanese members: Mina, Sana, and Momo. The unit debuted in Japan in 2023, giving the trio a dedicated space apart from TWICE's full nine-member structure.\n\nThe unit's identity is more elegant and mature than much of TWICE's early bright-pop image, leaning into polished Japanese pop, refined styling, and performance built around the members' individual strengths. Mina brings a graceful vocal and dance presence, Sana gives the unit a bright but sophisticated center, and Momo anchors the performance side.\n\nMISAMO matters because it formalized a fan-favorite trio that had long been central to TWICE's Japanese connection. The unit works as both a TWICE subunit and a J-pop-facing act with its own elegant tone, rather than a minor side project."
+    },
+    {
+      "id": "member:miyeon:gidle",
+      "heading": "Miyeon ((G)I-DLE, I-DLE & SOLO)",
+      "name": "Miyeon",
+      "aliases": [
+        "Miyeon"
+      ],
+      "type": "member",
+      "groups": [
+        "G)I-DLE",
+        "I-DLE",
+        "Solo"
+      ],
+      "summary": "Cho Miyeon is a South Korean singer-songwriter, and actress under Cube Entertainment. She is best known as the visual and main vocalist of the girl group i-dle, formerly known as (G)I-DLE.\n\nIn 2010, Miyeon became a YG Entertainment trainee. She was supposed to debut as a member of BLACKPINK's final lineup, however, suddenly left the company in 2015. She said that she left the company because her debut was always postponed, and she gave up waiting.\n\nOn April 8, 2018, Miyeon was revealed as the second member of i-dle. The group officially debuted on May 2 with their mini-album \"I am\" and the title song \"Latata\".\n\nOn October 26, 2018, it was confirmed that Miyeon would perform at the League of Legends World Finals Opening Ceremony 2018, along with Soyeon, Madison Beer, and Jaira Burns. The four singers provided vocals for the virtual K-pop girl group K/DA, with Miyeon voicing Ahri, one of the most well-known champions in the League of Legends.\n\nIn September 2020, it was revealed that Miyeon would make her acting debut as the female lead in web-drama \"Replay: The Moment\" as Yoo Hayoung, a popular YouTuber and band vocalist. The drama recorded more than 6 million cumulative views.\n\nOn April 27, 2022, Miyeon made her solo debut with her mini-album \"MY\", with \"Drive\" serving as the album's title track."
+    },
+    {
+      "id": "member:momo:twice",
+      "heading": "Momo (TWICE & MISAMO)",
+      "name": "Momo",
+      "aliases": [
+        "Momo"
+      ],
+      "type": "member",
+      "groups": [
+        "TWICE",
+        "MISAMO"
+      ],
+      "summary": "Hirai Momo is a Japanese dancer, rapper, and singer-songwriter under JYP Entertainment. She is best known as one of the main dancers and rappers of the sensational girl group TWICE. She is also a member of TWICE's Japanese subunit MISAMO.\n\nMomo started dancing at a very young age. Her talent and passion led her to train at 'Step Out Studio' in Japan. There, she was scouted by a JYP Entertainment agent and was invited to audition for the 2011 JYP Japan Audition. Momo passed and ended up moving to South Korea as an official JYP Entertainment trainee. Years later, in 2015, Momo appeared as a contestant in the survival show SIXTEEN. Despite getting eliminated, Momo was brought back by JYP and ended up debuting as a member of TWICE."
+    },
+    {
+      "id": "group:purplekiss",
+      "heading": "Purple Kiss",
+      "name": "Purple Kiss",
+      "aliases": [
+        "Purple Kiss"
+      ],
+      "type": "group",
+      "groups": [],
+      "summary": "In March 2018, RBW began a YouTube channel called 365 Practice to highlight their female trainees before it morphed into promoting their upcoming girl group, using the channel's name.\n\nOn July 20, 2020, the group released their first debut trailer with the lineup and their official group name, PURPLE K!SS. From July 21 to August 2, the seven members of the group were revealed, starting with Ireh, followed by Swan, Yuki, Goeun, Chaein, Jieun, and Dosie.\n\nPURPLE KISS was a 6-member South Korean girl group under RBW Entertainment. The group consists of Na Goeun, Dosie, Ireh, Yuki, Chaein, and Swan. Park Jieun left the group on November 18, 2022.\n\nThey released their 1st pre-debut single “My Heart Skip a Beat” on November 26, 2020, and a second one on February 3, 2021 “Can We Talk Again”. They debuted on March 15, 2021 with the title track “Ponzona”. They officially concluded their group activities in November 2025."
+    },
+    {
+      "id": "member:jieun:purplekiss",
+      "heading": "Jieun",
+      "name": "Jieun",
+      "aliases": [
+        "Jieun"
+      ],
+      "type": "member",
+      "groups": [
+        "Purple Kiss"
+      ],
+      "summary": "Park Ji Eun, more popularly known mononymously as Jieun, is a South Korean singer and actress under dabu E&M. She was the vocalist and visual of RBW's girl group PURPLE KISS. She rose to fame after joining Mnet’s hit survival show, Produce 48 where she finished 80th.\n\nShe debuted with PURPLE KISS on March 15, 2021, with the mini album “INTO VIOLET”, with the title track “Ponzona”.\n\nOn November 18, 2022, RBW announced that Park Ji Eun decided to end her activities with PURPLE KISS due to physical and mental health issues."
+    },
+    {
+      "id": "member:goeun:purplekiss",
+      "heading": "Goeun",
+      "name": "Goeun",
+      "aliases": [
+        "Goeun"
+      ],
+      "type": "member",
+      "groups": [
+        "Purple Kiss"
+      ],
+      "summary": "Goeun is a South Korean singer and dancer under with RBW. She is a member of the girl group PURPLE KISS, with whom she debuted on March 15, 2021, with the mini album “INTO VIOLET”, and its title track “Ponzona”.\n\nPrior to her debut in Purple Kiss, Goeun rose to fame after joining Mnet’s hit survival show, Produce 48, where she finished in 29th place."
+    },
+    {
+      "id": "member:dosie:purplekiss",
+      "heading": "Dosie",
+      "name": "Dosie",
+      "aliases": [
+        "Dosie"
+      ],
+      "type": "member",
+      "groups": [
+        "Purple Kiss"
+      ],
+      "summary": "Dosie is a South Korean dancer and singer under RBW. She is a member of the girl group PURPLE KISS, with whom she debuted on March 15, 2021, with the mini album “INTO VIOLET”, and its title track “Ponzona”.\n\nPrior to her debut with PURPLE KISS, Dosie participated in the idol survival show MIXNINE, where she finished in 78th place."
+    },
+    {
+      "id": "member:ireh:purplekiss",
+      "heading": "Ireh",
+      "name": "Ireh",
+      "aliases": [
+        "Ireh"
+      ],
+      "type": "member",
+      "groups": [
+        "Purple Kiss"
+      ],
+      "summary": "Ireh is a South Korean dancer and singer under RBW. She is a member of the girl group PURPLE KISS, with whom she debuted on March 15, 2021, with the mini album “INTO VIOLET”, and its title track “Ponzona”."
+    },
+    {
+      "id": "member:yuki:purplekiss",
+      "heading": "Yuki",
+      "name": "Yuki",
+      "aliases": [
+        "Yuki"
+      ],
+      "type": "member",
+      "groups": [
+        "Purple Kiss"
+      ],
+      "summary": "Yuki is a Japanese rapper, dancer, singer, and actress under PI Corporation. She is a member of the girl group PURPLE KISS, with whom she debuted on March 15, 2021, with the mini album “INTO VIOLET”, and its title track “Ponzona”.\n\nOn April 24, 2023, she participated in Mnet' survival show Queendom Puzzle, where she finished in 3rd place, earning her a spot in the project girl group EL7Z UP. She made her debut with the group on September 14, 2023, with the release of their first and only mini album “7+UP”, and its title track “CHEEKY”."
+    },
+    {
+      "id": "member:chaein:purplekiss",
+      "heading": "Chaein",
+      "name": "Chaein",
+      "aliases": [
+        "Chaein"
+      ],
+      "type": "member",
+      "groups": [
+        "Purple Kiss"
+      ],
+      "summary": "Chaein is an independent South Korean singer, dancer and rapper. She is signed with Pi CORPORATION for activities in China since March 2026. She is a member of the girl group PURPLE KISS, with whom she debuted on March 15, 2021, with the mini album “INTO VIOLET”, and its title track “Ponzona”.\n\nPrior to her debut with the group, Chaein participated in the first and third seasons of the reality TV show \"K-Pop Star\"."
+    },
+    {
+      "id": "member:swan:purplekiss",
+      "heading": "Swan",
+      "name": "Swan",
+      "aliases": [
+        "Swan"
+      ],
+      "type": "member",
+      "groups": [
+        "Purple Kiss"
+      ],
+      "summary": "Swan is a South Korean singer. She is a member of the girl group PURPLE KISS, with whom she debuted on March 15, 2021, with the mini album “INTO VIOLET”, and its title track “Ponzona”.\n\nSwan also appeared on various television programs. In 2022, she joined Mnet’s music survival show “Artistock Game”, and, in 2023, Kakao’s one-of-a-kind virtual survival program “GIRL'S RE:VERSE”.\n\nOn July 2, 2023, Swan made her solo debut with the digital single “Twenty\"."
+    },
+    {
+      "id": "member:rami:babymonster",
+      "heading": "Rami (BABYMONSTER)",
+      "name": "Rami",
+      "aliases": [
+        "Rami"
+      ],
+      "type": "member",
+      "groups": [
+        "BABYMONSTER"
+      ],
+      "summary": "Shin Haram, better known under her stage name Rami, is a South Korean singer, rapper and dancer under YG Entertainment. She is best known for being a member of the girl group BABYMONSTER with whom she debuted on November 27, 2023 with the group's digital single \"Batter Up\".\n\nOn May 9, 2025, YG announced that Rami would temporarily suspend activities due to health-related reasons, later confirmed to be pneumothorax (collapsed lung). She remained on hiatus during the group’s subsequent promotions and activities."
+    },
+    {
+      "id": "group:redvelvet",
+      "heading": "Red Velvet",
+      "name": "Red Velvet",
+      "aliases": [
+        "Red Velvet"
+      ],
+      "type": "group",
+      "groups": [],
+      "summary": "Red Velvet is a five-member girl group formed by SM Entertainment, debuting in August 2014. The group -- Irene, Seulgi, Wendy, Joy, and Yeri (who joined in 2015). The musical identiy of Red Velvet is built around a dual-concept identity: the bright, playful \"Red\" side and the darker, experimental \"Velvet\" side. This duality gave them enormous creative range and became their defining artistic trademark.\n\nThe \"Red\" side gave the group some of K-pop's most vivid pop singles, including \"Dumb Dumb,\" \"Russian Roulette,\" \"Red Flavor,\" and \"Power Up.\" The \"Velvet\" side leaned toward smoother R&B, darker synth textures, and slower-burning drama on songs such as \"Automatic,\" \"Bad Boy,\" and \"Psycho.\" Instead of treating those modes as separate eras, Red Velvet made the contrast part of the brand: sweet could turn strange, elegant could become unsettling, and experimental choices could still land as pop.\n\nThat range made Red Velvet especially important as an album group. Their title tracks often drew the most attention, but fans and critics also paid close attention to B-sides, vocal arrangements, and the way the members' tones fit together. Wendy's vocal clarity, Seulgi's performance edge, Joy's color, Irene's cool center, and Yeri's later addition gave the group a layered sound that could handle both bright hooks and more atmospheric material.\n\nRed Velvet's influence comes from their refusal to settle into one easy lane. They could be playful without feeling lightweight, polished without becoming predictable, and weird. They possess a catalog that makes adventurous pop feel normal.\n\nRed Velvet's influence however is not only artistic. Red Velvet is also widely seen as one of the most successful k-pop girl groups in history. Red Velvet has sold over 5.3 million albums in Korea, has numerous daesangs and music show wins (80+), a huge Spotify catalog with over 3.8 billion streams, and many more achievements regarding their commercial success. Red Velvet is a prime example of a group being able to experiment with their artistic and musical identity while being able to maintain their fanbase and commercial success. They boast multiple domestic mainstream hits (Red Flavor, Dumb Dumb, Psycho, and more) and has an international fanbase that will consume their music daily."
+    },
+    {
+      "id": "member:yeri:redvelvet",
+      "heading": "Yeri",
+      "name": "Yeri",
+      "aliases": [
+        "Yeri"
+      ],
+      "type": "member",
+      "groups": [
+        "Red Velvet"
+      ],
+      "summary": "Kim Yerim, known professionally as Yeri, is a South Korean singer and actress under Blitzway Studios. She joined Red Velvet as the youngest member (maknae) on March 10, 2015, after being introduced through the group's promotions for \"Ice Cream Cake.\"\n\nBeyond music, Yeri has pursued a career in acting and television hosting. She made her acting debut in 2021 through the drama anthology \"Drama Stage 2021\" and later starred in the web series \"Blue Birthday.\" She has also appeared on variety shows such as Secret Unnie (2018) and Law of the Jungle in Thailand (2019).\n\nIn addition to acting, Yeri has hosted multiple programs, including Show! Music Core (2015), The Viewable SM (2016), and her own reality show \"Yeri’s Room\" (2020), which aired on Dum Dum Studio’s YouTube channel.\n\nOn April 4th, 2025, SM Entertainment announced that Yeri, along with Wendy, will not be renewing their contracts but they will continue as members of Red Velvet."
+    },
+    {
+      "id": "member:ryujin:itzy",
+      "heading": "Ryujin (ITZY)",
+      "name": "Ryujin",
+      "aliases": [
+        "Ryujin"
+      ],
+      "type": "member",
+      "groups": [
+        "ITZY"
+      ],
+      "summary": "Shin Ryujin is a South Korean rapper, dancer, singer-songwriter, and composer under JYP Entertainment. She is best known as the main rapper, the center, and one of the lead dancers of the girl group ITZY.\n\nIn October 2017, Ryujin auditioned for survival reality show MIXNINE. Having passed the audition, she made it to the number 1 ranking of the girls' team until the final episode, but was eliminated when the boys' team won against the girls', and hence ultimately did not get to debut.\n\nOn January 20, she was revealed, along with her fellow members, as a member of ITZY. The group officially debuted on February 12 with the digital single \"IT'z Different\".\n\nOn December 22, 2023, Ryujin made her solo debut with Run Away."
+    },
+    {
+      "id": "member:sana:twice",
+      "heading": "Sana (TWICE & MISAMO)",
+      "name": "Sana",
+      "aliases": [
+        "Sana"
+      ],
+      "type": "member",
+      "groups": [
+        "TWICE",
+        "MISAMO"
+      ],
+      "summary": "Sana Minatozaki is a Japanese singer-songwriter and dancer under JYP Entertainment. She is best known as a sub-vocalist of the sensational girl group TWICE. She is also a member of TWICE's Japanese subunit MISAMO.\n\nSana attended EXPG (Exile Professional Gym) Osaka branch, a dance and vocal studio where many Japanese idols trained, including some members of E-girls, Generations, and The Rampage, from 2009 to early 2012. She first got interested in K-pop because of the Girls' Generation's and KARA's rising popularity in Japan. In her last year of middle school, she was scouted by JYP Entertainment on the street while shopping with her friends and auditioned on April 13, 2012. In 2014, she appeared in the music video for Got7's \"A\" and Junho's \"Feel\".\n\nIn 2015, Sana participated in the music survival show Sixteen, a reality television series designed to select the final members of TWICE. Out of the sixteen contestants, Sana was selected as one of the nine members. She debuted in TWICE in October 2015 with the title song \"Like Ooh-Ahh\" from their first album \"The Story Begins\".\n\nIn February 2021, Sana became the first Twice member to release a single after she made a cover of \"Sotsugyou\", a 2020 single by Japanese band Kobukuro."
+    },
+    {
+      "id": "member:seulgi:redvelvet",
+      "heading": "Seulgi (Red Velvet, GOT the Beat & SOLO)",
+      "name": "Seulgi",
+      "aliases": [
+        "Seulgi"
+      ],
+      "type": "member",
+      "groups": [
+        "Red Velvet",
+        "GOT the Beat",
+        "Solo",
+        "IRENE & SEULGI"
+      ],
+      "summary": "Kang Seulgi, known professionally as Seulgi, is a South Korean singer, dancer, and songwriter under SM Entertainment. She is best known as the main dancer and lead vocalist of the Kpop girl group Red Velvet and a member of its sub-unit Red Velvet – Irene & Seulgi.\n\nSeulgi joined SM Entertainment as a trainee in 2007 and was introduced to the public in 2013 through the pre-debut project SM Rookies. She officially debuted with Red Velvet on August 1, 2014. In July 2020, she and Irene formed the group's first sub-unit, releasing the mini album \"Monster.\"\n\nIn January 2022, Seulgi joined GOT the Beat, a unit under Girls On Top, a rotating supergroup of female SM Entertainment artists. Later that year, on October 4, 2022, she made her solo debut with the mini album \"28 Reasons,\" becoming the third Red Velvet member to release a solo project."
+    },
+    {
+      "id": "member:somin:kard",
+      "heading": "Somin (KARD & SOLO)",
+      "name": "Somin",
+      "aliases": [
+        "Somin"
+      ],
+      "type": "member",
+      "groups": [
+        "KARD",
+        "Solo"
+      ],
+      "summary": "Jeon Somin, also known mononymously as Somin is the main vocalist and visual of the co-ed group KARD under DSP Media.\n\nSomin first debuted in 2012 as a member of PURETTY, a South Korean group based in Japan. However, prior to the group’s planned Korean debut, they disbanded in 2014. In the same year, Somin, alongside fellow PURETTY members Yoon Chae-kyung and Cho Shi-yoon participated on MBC’s KARA Project (also known as Baby KARA), a show aimed to find new members for the girl group KARA following the exit of members Nicole & Jiyoung. Somin reached the final stage and finished the show in second place, losing out to Hur Young-ji.\n\nIn 2014, she also appeared on Epik High's Born Hater music video.\n\nOn August 24, 2015 Somin made her debut once again as member and leader of the girl group APRIL. Shortly after her debut, in September she left the group to focus on her studies and explore music.\n\nIn 2016, DSP Media revealed their newest group, a co-ed act that would eventually become KARD. KARD released three pre-debut singles that were well-received and charted in multiple countries. They officially debuted in July 2017 with their mini album Hola Hola.\n\nSomin was featured on a special version of Super Junior’s 2018 song \"Lo Siento\" alongside KARD member Jiwoo. She also collaborated with Pentagon’s Hui on the track “Swim Good” which they performed on Mnet’s music battle show, Breakers.\n\nIn 2019, Somin, alongside CLC’s Seungyeon, celebrity stylist Han Hye-yeon and social media influencers participated in the show Next Beauty Creators which aired on OnStyle. The cast members each uploaded a new video every week to their respective YouTube channels, as they battled to earn the most views and subscribers. Somin launched her channel where she released makeup tutorials and similar content, and now posts vlogs, covers and behind-the-scenes content.\n\nOn April 2, 2026 she released her debut solo EP UNVEIL with the title track “Backseat”."
+    },
+    {
+      "id": "group:stayc",
+      "heading": "STAYC",
+      "name": "STAYC",
+      "aliases": [
+        "STAYC"
+      ],
+      "type": "group",
+      "groups": [],
+      "summary": "STAYC is a six-member girl group formed by High Up Entertainment, debuting in November 2020. The group — Sumin, Sieun, Isa, Seeun, Yoon, and J — holds the distinction of being produced by the legendary hitmaking duo Black Eyed Pilseung, known for crafting smashes for TWICE, Apink, and others. This production pedigree gave STAYC an immediately polished, radio-friendly sound from their very first release.\n\nSTAYC's \"teen fresh\" concept and catchy discography — including \"SO BAD,\" \"ASAP,\" \"RUN2U,\" and \"Teddy Bear\" — have made them standouts in the fourth generation. \"ASAP\" in particular became a sleeper hit that dominated charts and went viral on social media. The group represents a refreshing middle ground in K-pop: neither overly cute nor aggressively girl-crush, but naturally charming and musically consistent. Their fandom, SWITH, has steadily grown as the group proves that quality pop songwriting and likeable personalities can build a dedicated audience without relying on spectacle or controversy."
+    },
+    {
+      "id": "member:sumin:stayc",
+      "heading": "Sumin",
+      "name": "Sumin",
+      "aliases": [
+        "Sumin"
+      ],
+      "type": "member",
+      "groups": [
+        "STAYC"
+      ],
+      "summary": "Sumin is a South Korean singer-songwriter, rapper, and dancer under High Up Entertainment. She is best known as the eldest member of the girl group STAYC.\n\nOn September 9, 2020, Sumin was the second member of STAYC to be announced. She debuted with the group on November 12, 2020 when they released their first single album \"Star To A Young Culture\"."
+    },
+    {
+      "id": "member:sieun:stayc",
+      "heading": "Sieun",
+      "name": "Sieun",
+      "aliases": [
+        "Sieun"
+      ],
+      "type": "member",
+      "groups": [
+        "STAYC"
+      ],
+      "summary": "Sieun is a South Korean singer-songwriter, dancer, and actress currently under High Up Entertainment. She is best known as the main vocalist of the girl group STAYC\n\nSieun is a former member of the trainee team i-Teen. Her father, Park Nam Jung, is a famous singer from the 80's. Sieun originally made her debut as a child actress in 2014 through the children's television series Pluto Secret Society.\n\nOn September 8, 2020 she was first member of STAYC to be revealed. She debuted on November 12, 2020 with the group's first single album \"Star To A Young Culture\"."
+    },
+    {
+      "id": "member:isa:stayc",
+      "heading": "Isa",
+      "name": "Isa",
+      "aliases": [
+        "Isa"
+      ],
+      "type": "member",
+      "groups": [
+        "STAYC"
+      ],
+      "summary": "Lee Chaeyoung, known under her stage name Isa, is a South Korean singer-songwriter and dancer under High Up Entertainment. She is best known as one of the lead vocalists of the girl group STAYC.\n\nShe debuted as a member of STAYC on November 12, 2020 with their first single album \"Star To A Young Culture\"."
+    },
+    {
+      "id": "member:seeun:stayc",
+      "heading": "Seeun",
+      "name": "Seeun",
+      "aliases": [
+        "Seeun"
+      ],
+      "type": "member",
+      "groups": [
+        "STAYC"
+      ],
+      "summary": "Seeun is a South Korean singer-songwriter, dancer, and former child actress under High Up Entertainment. She is best known as a member of the girl group STAYC\n\nSeeun is a former member of the pre-debut group Play M Girls. Prior to her idol training, she was a child actress under Kiana Entertainment with credits on dramas such as Circle and The Guardians.\n\nSeeun was revealed as the third member of STAYC on September 9, 2020. She made her debut on November 12, 2020 with the release of the group's first single album \"Star To A Young Culture\"."
+    },
+    {
+      "id": "member:yoon:stayc",
+      "heading": "Yoon",
+      "name": "Yoon",
+      "aliases": [
+        "Yoon"
+      ],
+      "type": "member",
+      "groups": [
+        "STAYC"
+      ],
+      "summary": "Shim Jayoon, known under her stage name Yoon, is a South Korean singer-songwriter under High Up Entertainment. She is best known as one of the lead vocalists of the girl group STAYC.\n\nShe debuted as a member of STAYC on November 12, 2020 with their first single album \"Star To A Young Culture\"."
+    },
+    {
+      "id": "member:j:stayc",
+      "heading": "J",
+      "name": "J",
+      "aliases": [
+        "J"
+      ],
+      "type": "member",
+      "groups": [
+        "STAYC"
+      ],
+      "summary": "Jang Ye-eun, known under her stage name J, is a South Korean singer-songwriter and rapper under High Up Entertainment. She is best known as the vocalist, rapper and maknae of the girl group STAYC.\n\nBetween 2017 and 2019 she was a trainee at JYP Entertainment. She then joined High Up Entertainment in 2019.\n\nOn October 14, 2020, J was revealed as the fifth member of STAYC. She officially debuted as a member of STAYC on November 12, 2020 with their first single album \"Star To A Young Culture\" with the title-track \"So Bad\"."
+    },
+    {
+      "id": "member:taeyeon:snsd",
+      "heading": "Taeyeon (SNSD, GOT the Beat, SOLO & TTS)",
+      "name": "Taeyeon",
+      "aliases": [
+        "Taeyeon"
+      ],
+      "type": "member",
+      "groups": [
+        "SNSD",
+        "GOT the Beat",
+        "Solo",
+        "TTS"
+      ],
+      "summary": "Kim Taeyeon is a South Korean singer-songwriter, composer, and voice actress under SM Entertainment. She is best known as the oldest, the leader, and the main vocalist of the girl group Girls' Generation which debuted in 2007.\n\nTaeyeon had been a trainee at SM Entertainment's Starlight Academy during her middle school years before debuting as a member of the agency's girl group Girls' Generation in 2007. Since then, she has risen to prominence as SNSD has become one of the most acclaimed acts in South Korea. She has also participated in other SM's projects, including Girls' Generation-TTS alongside with members Tiffany and Seohyun, SM the Ballad, Girls' Generation-Oh! GG, and Got the Beat.\n\nThroughout her tenure with Girl's Generation, Taeyeon played a pivotal role in their immense success, establishing the group as one of the most celebrated acts in K-pop's 2nd-generation and amassing a devoted global fanbase. She is renowned for her exceptional vocal abilities, commanding stage presence, and versatility as an artist.\n\nIn addition to her work with Girls' Generation, Taeyeon has participated in various projects within the SM Entertainment ecosystem. Notably, she contributed to the sub-unit Girls' Generation-TTS, captivating audiences with her powerful vocals and dynamic performances. She has also lent her talent to collaborations such as SM the Ballad and Girls' Generation-Oh! GG, showcasing her diverse musical range and artistic versatility.\n\nIn late 2014, Taeyeon embarked on her solo endeavors after eight-years with Girls' Generation. Her solo debut arrived in October 2015 with the highly anticipated mini-album, \"I.\"\n\nIn 2022, Taeyeon achieved a significant milestone with her hit song \"INVU,\" securing her first-ever perfect all-kill. on multiple music charts underscoring her growth and continued dominance even as a solo artist."
+    },
+    {
+      "id": "member:taeyong:nctu",
+      "heading": "Taeyong (NCT U, NCT127, SOLO & SuperM)",
+      "name": "Taeyong",
+      "aliases": [
+        "Taeyong"
+      ],
+      "type": "member",
+      "groups": [
+        "NCT U",
+        "NCT127",
+        "Solo",
+        "SuperM"
+      ],
+      "summary": "Taeyong is a South Korean rapper under SM Entertainment. He is the leader of NCT and a member of its sub-units NCT U and NCT 127, as well as the supergroup SuperM. Formerly part of the trainee team SMROOKIES, he debuted on April 8, 2016 with NCT U's single \"The 7th Sense\", followed by NCT 127's debut in July 2016.\n\nIn July 2019, he released his first solo track, “Long Flight”, which he co-wrote and co-composed. That same year, he joined SuperM, debuting with their self-titled mini-album in October. On June 5th of 2019, Taeyong made his official solo debut, with the mini album \"SHALALA\".\n\nBeing the first NCT member to enlist, Taeyong enlisted in the Navy as an active-duty solder on April 15, 2024. He was later discharged on December 14, 2025."
+    },
+    {
+      "id": "group:wekimeki",
+      "heading": "Weki Meki",
+      "name": "Weki Meki",
+      "aliases": [
+        "Weki Meki"
+      ],
+      "type": "group",
+      "groups": [],
+      "summary": "Weki Meki was an eight-member girl group formed by Fantagio, consisting of Ji Suyeon, Elly, Yoojung, Doyeon, Sei, Lua, Rina, and Lucy. They debuted in 2017 with the mini album \"WEME\" with its tittle track “I Don’t Like Your Girlfriend.”\n\nThe group became associated with a \"teen crush\" image: energetic, bright, and sporty, but tougher than a purely cute concept. Yoojung and Doyeon's visibility after their time in I.O.I gave Weki Meki early public attention, while the full group built its identity through tight choreography and a colorful, high-energy presentation.\n\nThe fandom is known as Ki-Ling. Weki Meki disbanded in 2024 after seven years, closing with the single \"CoinciDestiny.\" The group is remembered as a Fantagio girl group with a clear performance style and a strong post-I.O.I connection."
+    },
+    {
+      "id": "member:suyeon:wekimeki",
+      "heading": "Suyeon",
+      "name": "Suyeon",
+      "aliases": [
+        "Suyeon"
+      ],
+      "type": "member",
+      "groups": [
+        "Weki Meki"
+      ],
+      "summary": "Ji Suyeon is a South Korean singer, producer, musical actress, TV personality, and radio host under tapes. She is best known as the leader and main vocalist of Weki Meki.\n\nBefore debuting with the group in 2017, she trained under CJ E&M and WM Entertainment and appeared on the Chinese survival show 'Ladybees'. Later in her career she made her musical theatre debut with the musical 'Bungee Jumping of Their Own' in 2022.\n\nAs a producer and lyricist, she has contributed to Weki Meki's music and produced NiziU's \"Press Play\". In 2025, she released her debut single under Bomnal Entertainment, but later left the agency. In 2026, she joined tapes to continue her career in music and theater."
+    },
+    {
+      "id": "member:elly:wekimeki",
+      "heading": "Elly",
+      "name": "Elly",
+      "aliases": [
+        "Elly"
+      ],
+      "type": "member",
+      "groups": [
+        "Weki Meki"
+      ],
+      "summary": "Elly is a South Korean singer. She is a former member of the girl group Weki Meki. She made her debut as the lead vocalist of the girl group Weki Meki on August 8, 2017, with their first mini album \"WEME\".\n\nElly also participated in several survival shows. She first joined Produce 101 in 2016, where she ranked 47th. In 2023, she joined Kakao Entertainment's virtual reality show GIRL’S RE:VERSE. She made it to the top 20 but was eliminated at #19.\n\nLater that year, she joined Mnet’s QUEENDOM PUZZLE. She reached the final round, but missed the cut, finishing at 11th place."
+    },
+    {
+      "id": "member:yoojung:wekimeki",
+      "heading": "Yoojung",
+      "name": "Yoojung",
+      "aliases": [
+        "Yoojung"
+      ],
+      "type": "member",
+      "groups": [
+        "Weki Meki"
+      ],
+      "summary": "Choi Yoo-jung is the main rapper, main dancer, lead vocalist, and face of the disbanded girl group, Weki Meki under Fantagio Entertainment. She was first known for appearing and ranking third on the hit Mnet survival show Produce 101 which qualified her to become a member of the project group I.O.I. She debuted as a member of I.O.I on May 4, 2016 with their debut mini album Chrysalis. On January 29, 2017, the group disbanded following the release of their disbandment single \"Downpour\". Though in 2026 to celebrate the ten year anniversary of the groups debut, she alongside eight other members of I.O.I released the mini album “I.O.I: Loop on May 19, 2026.\n\nShe debuted as a member of Weki Meki on August 8, 2017 with their first mini album Weme. The group later disbanded in 2024 with the single “CoinciDestiny\n\nIn 2019, she became a contestant on the vocal reality survival show “V-1”. She was eliminated in the first round after losing to her fellow I.O.I member Yeonjung.\n\nOn September 14th, 2022, she made her debut solo with the single album 'Sunflower'."
+    },
+    {
+      "id": "member:doyeon:wekimeki",
+      "heading": "Doyeon",
+      "name": "Doyeon",
+      "aliases": [
+        "Doyeon"
+      ],
+      "type": "member",
+      "groups": [
+        "Weki Meki"
+      ],
+      "summary": "Kim Doyeon is a South Korean singer, dancer, actress, and model under Fantagio. She was a member of the disbanded girl group Weki Meki and the project girl group I.O.I.\n\nIn 2016, Kim Doyeon participated in Mnet's survival television show, Produce 101, representing her agency, Fantagio. She ranked 8th overall, qualifying to be a member of the final group I.O.I. She debuted as a member of the group on May 4, 2016, with the release of the mini album “Chrysalis”, and was active with them throughout the entire length of their activities. I.O.I released their disbandment song, \"DOWNPOUR\", on January 18, 2017, and held a concert from January 20 to 22, before eventually officially disbanding on January 29, 2017. To mark their ten year anniversary, she and eight of the I.O.I members released the mini album “I.O.I Loop” on May 19, 2026.\n\nAfter I.O.I’s disbandment, Doyeon, alongside her labelmate and fellow I.O.I member Choi Yoojung, debuted as a member of Fantagio's girl group Weki Meki on August 8, 2017, with the mini album \"WEME\". The group eventually disbanded in August 2024 with the single “CoinciDestiny” after seven years together as a group.\n\nDoyeon made her acting debut in February 2018 after getting cast in a drama titled \"Short\", in which she played a supporting role. In August 2023, it was announced that she was to make her big screen debut in the movie \"18 youth\", which was released in 2024. Later, in January 2025, Doyeon made her musical debut with the play “Anna X”, where she played the role of Anna."
+    },
+    {
+      "id": "member:sei:wekimeki",
+      "heading": "Sei",
+      "name": "Sei",
+      "aliases": [
+        "Sei"
+      ],
+      "type": "member",
+      "groups": [
+        "Weki Meki"
+      ],
+      "summary": "Sei is a South Korean singer and actress. She is a former member of the girl group Weki Meki. She debuted as a member of Weki Meki on August 8, 2017 with their first mini album 'Weme'.\n\nShe first appeared in Astro's music video for the song \"Confession\". Later in 2016, Sei competed on Mnet's survival show Produce 101, representing the company LOUDers Entertainment. She was eliminated in episode 5 after ranking 85th place. She signed with Fantagio Music after leaving LOUDers."
+    },
+    {
+      "id": "member:lua:wekimeki",
+      "heading": "Lua",
+      "name": "Lua",
+      "aliases": [
+        "Lua"
+      ],
+      "type": "member",
+      "groups": [
+        "Weki Meki"
+      ],
+      "summary": "Lua is a South Korean singer. She is a former member of the girl group Weki Meki.\n\nShe debuted as a member of Weki Meki on August 8, 2017 with their first mini album \"WEME\".\n\nIn 2022, Lua made her debut as an actress in the play \"Almost, Maine\""
+    },
+    {
+      "id": "member:rina:wekimeki",
+      "heading": "Rina",
+      "name": "Rina",
+      "aliases": [
+        "Rina"
+      ],
+      "type": "member",
+      "groups": [
+        "Weki Meki"
+      ],
+      "summary": "Rina is a South Korean singer. She is a former member of the girl group Weki Meki.\n\nShe debuted as a member of Weki Meki on August 8, 2017 with their first mini album \"WEME\"."
+    },
+    {
+      "id": "member:lucy:wekimeki",
+      "heading": "Lucy",
+      "name": "Lucy",
+      "aliases": [
+        "Lucy"
+      ],
+      "type": "member",
+      "groups": [
+        "Weki Meki"
+      ],
+      "summary": "Lucy is a South Korean rapper, singer and actress. She is a former member of the girl group Weki Meki.\n\nOn June 4, 2017, Lucy was introduced as the sixth member of Fantagio Music's new girl group Weki Meki. The group made their debut on August 8, 2017 with their first mini album \"WEME\"."
+    },
+    {
+      "id": "member:wendy:redvelvet",
+      "heading": "Wendy (Red Velvet, GOT the Beat & SOLO)",
+      "name": "Wendy",
+      "aliases": [
+        "Wendy"
+      ],
+      "type": "member",
+      "groups": [
+        "Red Velvet",
+        "GOT the Beat",
+        "Solo"
+      ],
+      "summary": "Son Seung-wan, known professionally as Wendy, is a South Korean singer under ASND. She is best known as a member of the Kpop girl group Red Velvet and has established herself as a solo artist, radio host, and musical actress.\n\nWendy debuted with Red Velvet on August 1, 2014. She later launched her solo career with the mini album \"Like Water\" on April 5, 2021, becoming the first Red Velvet member to release a solo album. In January 2022, she joined GOT the Beat, a unit under the Girls On Top project, alongside other SM Entertainment artists.\n\nBeyond music, Wendy has been active in television and radio. She has appeared on variety shows like We Got Married (2015–2016) and Trick & True (2016–2017) and was a cast member on Saturday Night Live Korea (2021). She also hosted Mysterious Record Shop (2021) and the radio program Wendy’s Youngstreet (2021–2023). In 2023, she made her theatrical debut in the musical Rebecca.\n\nOn April 4th, 2025, SM Entertainment announced that Wendy, along with Yeri, won't be renewing their contracts but they will continue as members of Red Velvet."
+    },
+    {
+      "id": "member:xiaojun:wayv",
+      "heading": "Xiaojun (WayV)",
+      "name": "Xiaojun",
+      "aliases": [
+        "Xiaojun"
+      ],
+      "type": "member",
+      "groups": [
+        "WayV"
+      ],
+      "summary": "Xiao dejun, known under his stage name Xiaojun, is a Chinese singer and is a main vocalist of NCT and its China-based subunit, WayV. Previously, he was a SM Entertainment trainee and was introduced as a member of SMROOKIES on July 17, 2018, until his debut with WayV on January 17, 2019.\n\nXiaojun made his solo debut with the mini album Hey, Somebody, released on October 26, 2026."
+    },
+    {
+      "id": "member:yeji:itzy",
+      "heading": "Yeji (ITZY & SOLO)",
+      "name": "Yeji",
+      "aliases": [
+        "Yeji"
+      ],
+      "type": "member",
+      "groups": [
+        "ITZY",
+        "Solo"
+      ],
+      "summary": "Hwang Yeji is a South Korean dancer, singer-songwriter, rapper, and composer under JYP Entertainment. She is best known as the oldest, the leader, one of the main dancers, and the lead vocalist of the girl group ITZY.\n\nIn 2016, Yeji passed a JYP audition and ended up becoming an official trainee. And as a trainee, she appeared in different shows such as 'The Fan' and 'Stray Kids the Series'. Because of this, she was able to gain attention from the public.\n\nOn January 20, 2019 she was revealed to be one of the members of ITZY. The group officially debuted on February 12, 2019, with the digital single \"IT'z Different\".\n\nYeji released her first solo song 'Crown on My Head' on 20th December 2023 in the album 'BORN TO BE'.\n\nShe later made her official debut as a soloist on March 10, 2025 with the mini album 'AIR'. And later on she made her mini album “Air” in english."
+    },
+    {
+      "id": "member:yiren:everglow",
+      "heading": "Yiren (EVERGLOW & SOLO)",
+      "name": "Yiren",
+      "aliases": [
+        "Yiren"
+      ],
+      "type": "member",
+      "groups": [
+        "EVERGLOW",
+        "Solo"
+      ],
+      "summary": "Yiren is a Chinese dancer and singer under Yuehua Entertainment. She was a member of the girl group EVERGLOW.\n\nYiren gained recognition after participating in MNET' survival show Produce 48, where she was distinguished as the #1 Visual Center by public vote. She was eliminated from the show after ranking 28th place.\n\nShe made her debut with EVERGLOW on March 18, 2019 with the release of their first digital single \"Arrival of Everglow\", and its title song \"Bon Bon Chocolat\".\n\nOn August 31, 2022, she embarked on her solo career with the release of her debut single, “Call Call”.\n\nOn August 2, 2025, it was revealed that Yiren decided not to continue with the group, as she’s still under contract with Yuehua."
+    },
+    {
+      "id": "member:yoona:snsd",
+      "heading": "Yoona (SNSD & SOLO)",
+      "name": "Yoona",
+      "aliases": [
+        "Yoona"
+      ],
+      "type": "member",
+      "groups": [
+        "SNSD",
+        "Solo"
+      ],
+      "summary": "Im Yoon ah is a South Korean singer-songwriter, rapper, and actress under SM Entertainment. She is best known as one of the lead rappers and lead dancers, the visual, and the center of the girl group Girls' Generation. She is also a member of it's sub-unit Girls' Generation - Oh!GG.\n\nShe debuted as a member of Girls's Generation in August 2007, which went on to become one of the best-selling artists in South Korea and one of South Korea's most popular girl groups worldwide.\n\nYoona debuted in Girls' Generation's sub-unit \"Oh!GG\" on September 5, 2018.\n\nShe is currently busy as an actress with dramas and movie projects."
+    },
+    {
+      "id": "member:youngseo:alldayproject",
+      "heading": "Youngseo (ALLDAY PROJECT)",
+      "name": "Youngseo",
+      "aliases": [
+        "Youngseo"
+      ],
+      "type": "member",
+      "groups": [
+        "ALLDAY PROJECT"
+      ],
+      "summary": "Youngseo is a South Korean Singer under The Black Label. She is the main vocalist and maknae of co-ed group ALLDAY PROJECT, with whom she debuted with on June 23, 2025, with the digital single \"FAMOUS\".\n\nIn 2023, Youngseo gained recognition for her participation in the survival show R U Next?, where she ranked second and was chosen to debut in the group ILLIT. However, Youngseo left the group after coming to a mutual agreement to terminate her contract with Belift Lab on January 4, 2024."
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+import io
+import unittest
+from unittest.mock import patch
+
+import pandas as pd
+
+from binderlog_utils import (
+    assinatura_dataframe,
+    dataframe_para_csv_seguro,
+    inteiro_csv_seguro,
+    proteger_formula_csv,
+    quantidade_possuidas,
+    url_imagem_segura,
+    validar_tamanho_csv,
+)
+
+
+class BinderLogUtilsTests(unittest.TestCase):
+    def test_assinatura_dataframe_muda_com_dados_ou_linhas(self):
+        dataframe = pd.DataFrame({"id": [1], "possuo": [2]})
+        assinatura = assinatura_dataframe(dataframe)
+        self.assertEqual(assinatura_dataframe(dataframe.copy()), assinatura)
+        self.assertNotEqual(
+            assinatura_dataframe(dataframe.assign(possuo=[3])), assinatura
+        )
+        self.assertNotEqual(
+            assinatura_dataframe(pd.concat([dataframe, dataframe], ignore_index=True)),
+            assinatura,
+        )
+
+    def test_inteiro_csv_seguro(self):
+        self.assertEqual(inteiro_csv_seguro("10"), 10)
+        self.assertEqual(inteiro_csv_seguro("10.0"), 10)
+        self.assertIsNone(inteiro_csv_seguro("10.5"))
+        self.assertIsNone(inteiro_csv_seguro("-1"))
+        self.assertIsNone(inteiro_csv_seguro("inf"))
+        self.assertIsNone(inteiro_csv_seguro("texto"))
+
+    def test_soma_quantidades_manualmente_e_automaticamente_com_limite(self):
+        self.assertEqual(quantidade_possuidas(20, 4, 3), 7)
+        self.assertEqual(quantidade_possuidas(5, 4, 3), 5)
+        self.assertEqual(quantidade_possuidas(5, -2, 1), 1)
+
+    def test_limite_csv(self):
+        arquivo = io.BytesIO(b"1" * 6)
+        with self.assertRaises(ValueError):
+            validar_tamanho_csv(arquivo, limite=5)
+        self.assertEqual(arquivo.tell(), 0)
+
+    def test_protege_formula_csv(self):
+        self.assertEqual(proteger_formula_csv("=SUM(A1:A2)"), "'=SUM(A1:A2)")
+        self.assertEqual(proteger_formula_csv("  @cmd"), "'  @cmd")
+        self.assertEqual(proteger_formula_csv("Annie"), "Annie")
+        self.assertEqual(proteger_formula_csv(12), 12)
+
+    def test_dataframe_csv_seguro(self):
+        csv = dataframe_para_csv_seguro(pd.DataFrame({"nome": ["=1+1", "Annie"]}))
+        self.assertIn("'=1+1", csv)
+        self.assertIn("Annie", csv)
+
+    @patch("binderlog_utils.socket.getaddrinfo")
+    def test_url_rejeita_ip_privado(self, getaddrinfo):
+        getaddrinfo.return_value = [
+            (2, 1, 6, "", ("127.0.0.1", 0)),
+        ]
+        self.assertIsNone(url_imagem_segura("https://127.0.0.1/photo.jpg"))
+
+    @patch("binderlog_utils.socket.getaddrinfo")
+    def test_url_rejeita_hostname_local(self, getaddrinfo):
+        getaddrinfo.return_value = [
+            (2, 1, 6, "", ("93.184.216.34", 0)),
+        ]
+        self.assertIsNone(url_imagem_segura("https://localhost/photo.jpg"))
+
+    @patch("binderlog_utils.socket.getaddrinfo")
+    def test_url_aceita_ip_publico(self, getaddrinfo):
+        getaddrinfo.return_value = [
+            (2, 1, 6, "", ("93.184.216.34", 0)),
+        ]
+        self.assertEqual(
+            url_imagem_segura("https://example.com/photo.jpg"),
+            "https://example.com/photo.jpg",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

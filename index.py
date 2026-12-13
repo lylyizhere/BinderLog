@@ -6,12 +6,22 @@ from contextlib import closing
 from html import escape as esc
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import quote, urljoin, urlparse
+from urllib.parse import quote, urljoin
 
 import pandas as pd
 import psycopg2
 import requests
 import streamlit as st
+
+from binderlog_utils import (
+    assinatura_dataframe,
+    dataframe_para_csv_seguro,
+    inteiro_csv_seguro,
+    quantidade_possuidas,
+    url_imagem_segura,
+    validar_tamanho_csv,
+)
+from local_summaries import buscar_resumo_local
 
 from kprofiles import (
     KProfilesRateLimited,
@@ -29,7 +39,8 @@ BOTS = ["Garam", "Hanbin", "Felix", "Jisoo", "Haewon", "Aeri"]
 PRIORIDADES = ["Alta", "Média", "Baixa"]
 CATEGORIAS = ["Grupo", "Solo", "Outro"]
 GRUPO_COMPLETO = "Grupo completo"  # idol "-" no CSV: coleciona o grupo todo
-VERSAO_DESCRICAO = 8
+VERSAO_DESCRICAO = 9
+FONTE_RESUMO_LOCAL = "binderlog://resumos-idols.json"
 IDIOMAS = ("Português (Brasil)", "English", "Español")
 TRADUCOES_NAVEGACAO = {
     "label_idioma": {
@@ -48,9 +59,9 @@ TRADUCOES_NAVEGACAO = {
         "Español": "Progreso de la colección",
     },
     "adicionar_idol_bot": {
-        "Português (Brasil)": "＋  Adicionar idol / bot",
-        "English": "＋  Add idol / bot",
-        "Español": "＋  Añadir ídolo / bot",
+        "Português (Brasil)": "＋  Adicionar à coleção",
+        "English": "＋  Add to collection",
+        "Español": "＋  Añadir a la colección",
     },
     "foto_perfil": {
         "Português (Brasil)": "Foto do perfil",
@@ -103,9 +114,9 @@ TRADUCOES_NAVEGACAO = {
         "Español": "Importar CSV",
     },
     "painel_vazio": {
-        "Português (Brasil)": "Nada por aqui ainda. Use **Importar CSV** ou o botão **Adicionar idol / bot**.",
-        "English": "Nothing here yet. Use **Import CSV** or the **Add idol / bot** button.",
-        "Español": "Todavía no hay nada aquí. Usa **Importar CSV** o el botón **Añadir ídolo / bot**.",
+        "Português (Brasil)": "Nada por aqui ainda. Use **Importar CSV** ou o botão **Adicionar à coleção**.",
+        "English": "Nothing here yet. Use **Import CSV** or the **Add to collection** button.",
+        "Español": "Todavía no hay nada aquí. Usa **Importar CSV** o el botón **Añadir a la colección**.",
     },
     "progresso_geral": {
         "Português (Brasil)": "PROGRESSO GERAL",
@@ -127,10 +138,170 @@ TRADUCOES_NAVEGACAO = {
         "English": "cards",
         "Español": "cartas",
     },
+    "contagem_automatica_card": {
+        "Português (Brasil)": "+{quantidade} automática(s)",
+        "English": "+{quantidade} automatic",
+        "Español": "+{quantidade} automática(s)",
+    },
+    "ajuste_manual_card": {
+        "Português (Brasil)": "Ajusta apenas a quantidade manual; eras e eventos são ajustados nos detalhes.",
+        "English": "Adjusts only the manual count; eras and events are changed in card details.",
+        "Español": "Ajusta solo la cantidad manual; las eras y eventos se cambian en los detalles.",
+    },
+    "conquista_conta_progresso": {
+        "Português (Brasil)": "Cada era ou evento conquistado soma 1 automaticamente ao progresso, sem alterar a quantidade manual.",
+        "English": "Each completed era or event adds 1 to progress automatically without changing the manual count.",
+        "Español": "Cada era o evento completado suma 1 automáticamente al progreso, sin cambiar la cantidad manual.",
+    },
     "bots": {
         "Português (Brasil)": "BOTS",
         "English": "BOTS",
         "Español": "BOTS",
+    },
+    "gerenciar_colecoes": {
+        "Português (Brasil)": "⚙️ Gerenciar coleções",
+        "English": "⚙️ Manage collections",
+        "Español": "⚙️ Gestionar colecciones",
+    },
+    "nenhuma_colecao": {
+        "Português (Brasil)": "Nenhuma coleção ativa.",
+        "English": "No active collections.",
+        "Español": "No hay colecciones activas.",
+    },
+    "cards_contagem": {
+        "Português (Brasil)": "{quantidade} cards",
+        "English": "{quantidade} cards",
+        "Español": "{quantidade} tarjetas",
+    },
+    "excluir_colecao": {
+        "Português (Brasil)": "Excluir coleção",
+        "English": "Delete collection",
+        "Español": "Eliminar colección",
+    },
+    "excluir_grupo": {
+        "Português (Brasil)": "Excluir grupo inteiro",
+        "English": "Delete entire group",
+        "Español": "Eliminar grupo completo",
+    },
+    "selecionar_bot": {
+        "Português (Brasil)": "Escolha o bot",
+        "English": "Choose bot",
+        "Español": "Elige el bot",
+    },
+    "selecionar_grupo": {
+        "Português (Brasil)": "Escolha o grupo",
+        "English": "Choose group",
+        "Español": "Elige el grupo",
+    },
+    "nenhum_grupo_para_excluir": {
+        "Português (Brasil)": "Este bot não tem grupos cadastrados para excluir.",
+        "English": "This bot has no groups to delete.",
+        "Español": "Este bot no tiene grupos para eliminar.",
+    },
+    "confirmar_exclusao_grupo": {
+        "Português (Brasil)": "Excluir {quantidade} cards do grupo {grupo} no bot {bot}, incluindo eras e eventos? Essa ação não pode ser desfeita.",
+        "English": "Delete {quantidade} cards for {grupo} in bot {bot}, including eras and events? This cannot be undone.",
+        "Español": "¿Eliminar {quantidade} tarjetas del grupo {grupo} en el bot {bot}, incluidas eras y eventos? Esta acción no se puede deshacer.",
+    },
+    "confirmar_exclusao": {
+        "Português (Brasil)": "Excluir todos os cards do bot {bot}? Essa ação não pode ser desfeita.",
+        "English": "Delete all cards for bot {bot}? This cannot be undone.",
+        "Español": "¿Eliminar todas las tarjetas del bot {bot}? Esta acción no se puede deshacer.",
+    },
+    "confirmar": {
+        "Português (Brasil)": "Confirmar exclusão",
+        "English": "Confirm deletion",
+        "Español": "Confirmar eliminación",
+    },
+    "cancelar": {
+        "Português (Brasil)": "Cancelar",
+        "English": "Cancel",
+        "Español": "Cancelar",
+    },
+    "status": {
+        "Português (Brasil)": "Status",
+        "English": "Status",
+        "Español": "Estado",
+    },
+    "status_todos": {
+        "Português (Brasil)": "Todos",
+        "English": "All",
+        "Español": "Todos",
+    },
+    "status_incompletos": {
+        "Português (Brasil)": "Incompletos",
+        "English": "Incomplete",
+        "Español": "Incompletos",
+    },
+    "status_concluidos": {
+        "Português (Brasil)": "Concluídos",
+        "English": "Completed",
+        "Español": "Completados",
+    },
+    "status_sem_foto": {
+        "Português (Brasil)": "Sem foto",
+        "English": "Without photo",
+        "Español": "Sin foto",
+    },
+    "nenhum_resultado": {
+        "Português (Brasil)": "Nenhuma coleção corresponde aos filtros.",
+        "English": "No collections match the current filters.",
+        "Español": "Ninguna colección coincide con los filtros.",
+    },
+    "limpar_filtros": {
+        "Português (Brasil)": "Limpar filtros",
+        "English": "Clear filters",
+        "Español": "Limpiar filtros",
+    },
+    "historico_conquistas": {
+        "Português (Brasil)": "Histórico de conquistas",
+        "English": "Achievement history",
+        "Español": "Historial de logros",
+    },
+    "nenhuma_conquista": {
+        "Português (Brasil)": "Nenhuma conquista registrada ainda.",
+        "English": "No achievements recorded yet.",
+        "Español": "Todavía no hay logros registrados.",
+    },
+    "repetidas": {
+        "Português (Brasil)": "Repetidas",
+        "English": "Duplicates",
+        "Español": "Repetidas",
+    },
+    "baixar_faltantes": {
+        "Português (Brasil)": "⬇️ Cartas faltantes",
+        "English": "⬇️ Missing cards",
+        "Español": "⬇️ Tarjetas pendientes",
+    },
+    "baixar_eras": {
+        "Português (Brasil)": "⬇️ Eras pendentes",
+        "English": "⬇️ Pending eras",
+        "Español": "⬇️ Eras pendientes",
+    },
+    "baixar_eventos": {
+        "Português (Brasil)": "⬇️ Eventos pendentes",
+        "English": "⬇️ Pending events",
+        "Español": "⬇️ Eventos pendientes",
+    },
+    "concluir_colecao": {
+        "Português (Brasil)": "Marcar coleção como completa",
+        "English": "Mark collection as complete",
+        "Español": "Marcar colección como completada",
+    },
+    "confirmar_conclusao_titulo": {
+        "Português (Brasil)": "Confirmar conclusão",
+        "English": "Confirm completion",
+        "Español": "Confirmar finalización",
+    },
+    "confirmar_conclusao": {
+        "Português (Brasil)": "Confirmar cartas coletadas",
+        "English": "Confirm collected cards",
+        "Español": "Confirmar tarjetas reunidas",
+    },
+    "cancelar_conclusao": {
+        "Português (Brasil)": "Cancelar",
+        "English": "Cancel",
+        "Español": "Cancelar",
     },
     "todos": {
         "Português (Brasil)": "Todos",
@@ -228,6 +399,7 @@ TRADUCOES_NAVEGACAO = {
             "sobre": "Sobre",
             "fonte_original_ingles": "texto original em inglês",
             "traducao_automatica": "tradução automática",
+            "fonte_resumo_local": "resumo do arquivo local",
             "falha_traduzir_resumo": "Não foi possível traduzir o resumo para o idioma selecionado: {erro}",
             "resumo_indisponivel": "O perfil ainda não tem um resumo disponível.",
             "membros": "Membros",
@@ -289,6 +461,7 @@ TRADUCOES_NAVEGACAO = {
             "sobre": "About",
             "fonte_original_ingles": "original English text",
             "traducao_automatica": "automatically translated",
+            "fonte_resumo_local": "summary from the local file",
             "falha_traduzir_resumo": "Could not translate the summary into the selected language: {erro}",
             "resumo_indisponivel": "No profile summary is available yet.",
             "membros": "Members",
@@ -350,6 +523,7 @@ TRADUCOES_NAVEGACAO = {
             "sobre": "Acerca de",
             "fonte_original_ingles": "texto original en inglés",
             "traducao_automatica": "traducción automática",
+            "fonte_resumo_local": "resumen del archivo local",
             "falha_traduzir_resumo": "No se pudo traducir el resumen al idioma seleccionado: {erro}",
             "resumo_indisponivel": "El perfil aún no tiene un resumen disponible.",
             "membros": "Integrantes",
@@ -407,7 +581,7 @@ TRADUCOES_NAVEGACAO = {
             "ajuda_intro": "O **BinderLog** ajuda você a acompanhar sua coleção de cards de K-pop: quais idols e grupos você coleciona, quantos cards já tem e quanto falta. Você também pode organizar eras, eventos e fotos.",
             "ajuda_comecar": "Como começar",
             "ajuda_passo_1": "Entre com sua conta Google.",
-            "ajuda_passo_2": "Cadastre seus idols manualmente pelo botão **Adicionar idol / bot**.",
+            "ajuda_passo_2": "Cadastre seus idols manualmente pelo botão **Adicionar à coleção**.",
             "ajuda_passo_3": "Atualize a quantidade de cards e organize sua coleção nas abas do app.",
             "ajuda_csv_sem_obrigacao": "Você não precisa criar nem ter um arquivo CSV para usar o BinderLog. O cadastro manual funciona normalmente.",
             "ajuda_csv_titulo": "O que é um arquivo CSV?",
@@ -425,7 +599,7 @@ TRADUCOES_NAVEGACAO = {
             "ajuda_intro": "**BinderLog** helps you keep track of your K-pop photocards: the idols and groups you collect, how many cards you have, and how many you still need. You can also organize eras, events, and photos.",
             "ajuda_comecar": "Getting started",
             "ajuda_passo_1": "Sign in with your Google account.",
-            "ajuda_passo_2": "Add idols manually using the **Add idol / bot** button.",
+            "ajuda_passo_2": "Add idols manually using the **Add to collection** button.",
             "ajuda_passo_3": "Update your card counts and organize your collection in the app's tabs.",
             "ajuda_csv_sem_obrigacao": "You don't need to create or have a CSV file to use BinderLog. You can manage your collection manually.",
             "ajuda_csv_titulo": "What is a CSV file?",
@@ -443,7 +617,7 @@ TRADUCOES_NAVEGACAO = {
             "ajuda_intro": "**BinderLog** te ayuda a llevar el control de tus tarjetas de K-pop: los ídolos y grupos que coleccionas, cuántas tarjetas tienes y cuántas te faltan. También puedes organizar eras, eventos y fotos.",
             "ajuda_comecar": "Cómo empezar",
             "ajuda_passo_1": "Inicia sesión con tu cuenta de Google.",
-            "ajuda_passo_2": "Añade tus ídolos manualmente con el botón **Añadir ídolo / bot**.",
+            "ajuda_passo_2": "Añade tus ídolos manualmente con el botón **Añadir a la colección**.",
             "ajuda_passo_3": "Actualiza la cantidad de tarjetas y organiza tu colección en las pestañas de la aplicación.",
             "ajuda_csv_sem_obrigacao": "No necesitas crear ni tener un archivo CSV para usar BinderLog. Puedes gestionar tu colección manualmente.",
             "ajuda_csv_titulo": "¿Qué es un archivo CSV?",
@@ -456,7 +630,7 @@ TRADUCOES_NAVEGACAO = {
     },
     "cadastro": {
         "Português (Brasil)": {
-            "titulo": "Adicionar idol / bot",
+            "titulo": "Adicionar à coleção",
             "idol_solista": "Idol / Solista",
             "grupo_ou_solo": "Grupo (ou SOLO)",
             "bot": "Bot",
@@ -472,7 +646,7 @@ TRADUCOES_NAVEGACAO = {
             "prioridades": {"Alta": "Alta", "Média": "Média", "Baixa": "Baixa"},
         },
         "English": {
-            "titulo": "Add idol / bot",
+            "titulo": "Add to collection",
             "idol_solista": "Idol / soloist",
             "grupo_ou_solo": "Group (or SOLO)",
             "bot": "Bot",
@@ -488,7 +662,7 @@ TRADUCOES_NAVEGACAO = {
             "prioridades": {"Alta": "High", "Média": "Medium", "Baixa": "Low"},
         },
         "Español": {
-            "titulo": "Añadir ídolo / bot",
+            "titulo": "Añadir a la colección",
             "idol_solista": "Ídolo / solista",
             "grupo_ou_solo": "Grupo (o SOLO)",
             "bot": "Bot",
@@ -508,6 +682,7 @@ TRADUCOES_NAVEGACAO = {
         "Português (Brasil)": {
             "vazio": "Nada por aqui ainda.",
             "instrucoes": "Edite direto na tabela e clique em **Salvar alterações**. O total geral soma cada linha; cartas compartilhadas entre membros do mesmo grupo podem ser contadas mais de uma vez.",
+            "lista_cards": "Sua coleção",
             "bot": "Bot",
             "grupo": "Grupo",
             "prioridade": "Prioridade",
@@ -521,15 +696,25 @@ TRADUCOES_NAVEGACAO = {
             "progresso": "Progresso",
             "url_foto": "URL da foto",
             "excluir": "Excluir",
+            "possuo_manual": "Tenho (manual)",
+            "possuo_auto": "Eras/eventos conquistados",
+            "possuo_total": "Tenho (total)",
+            "progresso_automatico": "Eras/eventos conquistados também contam para o progresso, até o limite do total.",
+            "confirmar_exclusao_titulo": "Confirmar exclusão",
+            "confirmar_exclusao_cards": "Excluir {quantidade} card(s)? Essa ação não pode ser desfeita.",
+            "confirmar_exclusao": "Excluir selecionados",
+            "cancelar_exclusao": "Cancelar",
             "salvar": "💾 Salvar alterações",
             "valores_negativos": "{idol} ({bot}): os valores não podem ser negativos.",
-            "possuo_maior_total": "{idol} ({bot}): 'Tenho' não pode ser maior que 'Total'.",
+            "possuo_maior_total": "{idol} ({bot}): o valor manual + eras/eventos conquistados não pode superar o total.",
             "duplicado": "{idol} ({grupo}) já existe no bot {bot}.",
             "baixar_csv": "⬇️ Baixar CSV",
             "colunas_exportadas": {
                 "bot": "Bot", "grupo": "Grupo", "idol": "Idol",
                 "categoria": "Categoria", "prioridade": "Prioridade",
-                "total": "Total", "possuo": "Tenho", "image_url": "URL da foto",
+                "total": "Total", "possuo": "Tenho (manual)",
+                "possuo_auto": "Eras/eventos conquistados", "possuo_total": "Tenho (total)",
+                "image_url": "URL da foto",
                 "descricao_pt": "Descrição (português)", "descricao_url": "URL da descrição",
                 "descricao_versao": "Versão da descrição",
             },
@@ -537,6 +722,7 @@ TRADUCOES_NAVEGACAO = {
         "English": {
             "vazio": "Nothing here yet.",
             "instrucoes": "Edit the table directly, then click **Save changes**. The overall total adds up every row; cards shared by members of the same group may be counted more than once.",
+            "lista_cards": "Your collection",
             "bot": "Bot",
             "grupo": "Group",
             "prioridade": "Priority",
@@ -550,15 +736,25 @@ TRADUCOES_NAVEGACAO = {
             "progresso": "Progress",
             "url_foto": "Image URL",
             "excluir": "Delete",
+            "possuo_manual": "Owned (manual)",
+            "possuo_auto": "Completed eras/events",
+            "possuo_total": "Owned (total)",
+            "progresso_automatico": "Completed eras/events also count toward progress, up to the total.",
+            "confirmar_exclusao_titulo": "Confirm deletion",
+            "confirmar_exclusao_cards": "Delete {quantidade} card(s)? This cannot be undone.",
+            "confirmar_exclusao": "Delete selected",
+            "cancelar_exclusao": "Cancel",
             "salvar": "💾 Save changes",
             "valores_negativos": "{idol} ({bot}): values cannot be negative.",
-            "possuo_maior_total": "{idol} ({bot}): owned cards cannot exceed the total.",
+            "possuo_maior_total": "{idol} ({bot}): manual cards plus completed eras/events cannot exceed the total.",
             "duplicado": "{idol} ({grupo}) already exists for bot {bot}.",
             "baixar_csv": "⬇️ Download CSV",
             "colunas_exportadas": {
                 "bot": "Bot", "grupo": "Group", "idol": "Idol",
                 "categoria": "Category", "prioridade": "Priority",
-                "total": "Total", "possuo": "Owned", "image_url": "Image URL",
+                "total": "Total", "possuo": "Owned (manual)",
+                "possuo_auto": "Completed eras/events", "possuo_total": "Owned (total)",
+                "image_url": "Image URL",
                 "descricao_pt": "Description (Portuguese)", "descricao_url": "Description URL",
                 "descricao_versao": "Description version",
             },
@@ -566,6 +762,7 @@ TRADUCOES_NAVEGACAO = {
         "Español": {
             "vazio": "Todavía no hay nada aquí.",
             "instrucoes": "Edita la tabla directamente y luego pulsa **Guardar cambios**. El total general suma todas las filas; las tarjetas compartidas entre integrantes de un mismo grupo pueden contarse más de una vez.",
+            "lista_cards": "Tu colección",
             "bot": "Bot",
             "grupo": "Grupo",
             "prioridade": "Prioridad",
@@ -579,15 +776,25 @@ TRADUCOES_NAVEGACAO = {
             "progresso": "Progreso",
             "url_foto": "URL de la imagen",
             "excluir": "Eliminar",
+            "possuo_manual": "Tengo (manual)",
+            "possuo_auto": "Eras/eventos completados",
+            "possuo_total": "Tengo (total)",
+            "progresso_automatico": "Las eras/eventos completados también cuentan para el progreso, hasta el total.",
+            "confirmar_exclusao_titulo": "Confirmar eliminación",
+            "confirmar_exclusao_cards": "¿Eliminar {quantidade} tarjeta(s)? Esta acción no se puede deshacer.",
+            "confirmar_exclusao": "Eliminar seleccionadas",
+            "cancelar_exclusao": "Cancelar",
             "salvar": "💾 Guardar cambios",
             "valores_negativos": "{idol} ({bot}): los valores no pueden ser negativos.",
-            "possuo_maior_total": "{idol} ({bot}): las tarjetas que tienes no pueden superar el total.",
+            "possuo_maior_total": "{idol} ({bot}): las tarjetas manuales más eras/eventos completados no pueden superar el total.",
             "duplicado": "{idol} ({grupo}) ya existe en el bot {bot}.",
             "baixar_csv": "⬇️ Descargar CSV",
             "colunas_exportadas": {
                 "bot": "Bot", "grupo": "Grupo", "idol": "Ídolo",
                 "categoria": "Categoría", "prioridade": "Prioridad",
-                "total": "Total", "possuo": "Tengo", "image_url": "URL de la imagen",
+                "total": "Total", "possuo": "Tengo (manual)",
+                "possuo_auto": "Eras/eventos completados", "possuo_total": "Tengo (total)",
+                "image_url": "URL de la imagen",
                 "descricao_pt": "Descripción (portugués)", "descricao_url": "URL de la descripción",
                 "descricao_versao": "Versión de la descripción",
             },
@@ -748,6 +955,7 @@ TRADUCOES_NAVEGACAO = {
             "arquivo_contexto": "Arquivo existe? {existe} · Pasta atual do terminal: {pasta}",
             "login_necessario": "Entre com uma conta Google para conectar sua coleção.",
             "role_insegura": "A conexão do banco usa uma conta que ignora as regras de privacidade do PostgreSQL. Configure DATABASE_URL com um usuário sem SUPERUSER e sem BYPASSRLS.",
+            "erro_operacao": "Não foi possível salvar a coleção: {erro}",
         },
         "English": {
             "erro_secrets_sintaxe": "Syntax error in secrets file {arquivo}: {erro}",
@@ -755,6 +963,7 @@ TRADUCOES_NAVEGACAO = {
             "arquivo_contexto": "File exists? {existe} · Current working directory: {pasta}",
             "login_necessario": "Sign in with a Google account to connect to your collection.",
             "role_insegura": "The database connection uses an account that can bypass PostgreSQL privacy policies. Set DATABASE_URL to a user without SUPERUSER or BYPASSRLS privileges.",
+            "erro_operacao": "Could not save the collection: {erro}",
         },
         "Español": {
             "erro_secrets_sintaxe": "Error de sintaxis en el archivo de secretos {arquivo}: {erro}",
@@ -762,6 +971,7 @@ TRADUCOES_NAVEGACAO = {
             "arquivo_contexto": "¿Existe el archivo? {existe} · Directorio actual de la terminal: {pasta}",
             "login_necessario": "Inicia sesión con una cuenta de Google para conectar tu colección.",
             "role_insegura": "La conexión a la base de datos usa una cuenta que puede omitir las políticas de privacidad de PostgreSQL. Configura DATABASE_URL con un usuario sin privilegios SUPERUSER ni BYPASSRLS.",
+            "erro_operacao": "No se pudo guardar la colección: {erro}",
         },
     },
 }
@@ -813,29 +1023,43 @@ def conn():
     if not user_sub or not user_email or not owner_email:
         st.error(texto_sistema("login_necessario"))
         st.stop()
-    connection = psycopg2.connect(url)
-    try:
-        with connection.cursor() as cursor:
-            cursor.execute(
-                "SELECT set_config('binderlog.user_sub', %s, false), "
-                "set_config('binderlog.user_email', %s, false), "
-                "set_config('binderlog.owner_email', %s, false)",
-                (user_sub, user_email, owner_email),
+    connection = None
+    for tentativa in range(2):
+        try:
+            connection = psycopg2.connect(
+                url,
+                connect_timeout=10,
+                application_name="BinderLog",
             )
-            cursor.execute(
-                "SELECT COALESCE(bool_or(rolsuper OR rolbypassrls), false) "
-                "FROM pg_roles WHERE rolname = current_user "
-                "OR pg_has_role(current_user, oid, 'MEMBER')"
-            )
-            bypasses_policies = cursor.fetchone()[0]
-        if bypasses_policies:
-            connection.close()
-            st.error(texto_sistema("role_insegura"))
-            st.stop()
-        return connection
-    except Exception:
-        connection.close()
-        raise
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT set_config('binderlog.user_sub', %s, false), "
+                    "set_config('binderlog.user_email', %s, false), "
+                    "set_config('binderlog.owner_email', %s, false)",
+                    (user_sub, user_email, owner_email),
+                )
+                cursor.execute(
+                    "SELECT COALESCE(bool_or(rolsuper OR rolbypassrls), false) "
+                    "FROM pg_roles WHERE rolname = current_user "
+                    "OR pg_has_role(current_user, oid, 'MEMBER')"
+                )
+                bypasses_policies = cursor.fetchone()[0]
+            if bypasses_policies:
+                connection.close()
+                st.error(texto_sistema("role_insegura"))
+                st.stop()
+            return connection
+        except psycopg2.OperationalError:
+            if connection is not None:
+                connection.close()
+                connection = None
+            if tentativa == 0:
+                time.sleep(1)
+    st.error(
+        "Não foi possível conectar ao PostgreSQL. "
+        "Confira DATABASE_URL e se o servidor/banco está disponível."
+    )
+    st.stop()
 
 
 def _sql(sql):
@@ -859,10 +1083,20 @@ def run(sql, params=()):
 
 
 def run_many(sql, linhas):
-    with closing(conn()) as c:
-        with c, c.cursor() as cur:
-            for linha in linhas:
-                cur.execute(_sql(sql), linha)
+    c = conn()
+    try:
+        with c:
+            with c.cursor() as cur:
+                cur.execute("SAVEPOINT binderlog_run_many")
+                for linha in linhas:
+                    cur.execute(_sql(sql), linha)
+                cur.execute("RELEASE SAVEPOINT binderlog_run_many")
+    except Exception:
+        if not c.closed:
+            c.rollback()
+        raise
+    finally:
+        c.close()
 
 
 def texto_navegacao(chave):
@@ -978,6 +1212,12 @@ def mostrar_configuracoes_conta(nome, email, avatar_html):
         st.caption(texto_navegacao("label_idioma"))
         seletor_idioma()
         st.divider()
+        st.session_state.setdefault("tema_claro", False)
+        st.toggle(
+            "Tema claro",
+            value=st.session_state["tema_claro"],
+            key="tema_claro",
+        )
         if st.button(
             texto_navegacao("sair_conta"),
             key="account_dialog_logout",
@@ -990,64 +1230,6 @@ def mostrar_configuracoes_conta(nome, email, avatar_html):
 
 def autenticar_usuario():
     if not st.user.is_logged_in:
-        st.markdown(
-            """
-            <style>
-            .st-key-login_screen {
-                width: min(100% - 2rem, 480px);
-                margin: clamp(2rem, 10vh, 6rem) auto 2rem;
-                padding: 1.75rem;
-                box-sizing: border-box;
-                border: 1px solid var(--line-strong);
-                border-radius: 20px;
-                background: var(--panel);
-                box-shadow: 0 18px 50px rgba(0, 0, 0, .22);
-                text-align: center;
-            }
-            .st-key-login_screen [data-testid="stMarkdownContainer"] {
-                text-align: center;
-            }
-            .st-key-login_screen [data-testid="stSegmentedControl"] {
-                width: 100%;
-                max-width: 100%;
-            }
-            .st-key-login_screen .login-title {
-                margin: 0 0 1rem;
-                color: var(--heading, #102A43);
-                font-size: clamp(2.5rem, 6vw, 4rem);
-                font-weight: 780;
-                letter-spacing: -.045em;
-                line-height: 1.1;
-            }
-            .st-key-login_screen .login-copy {
-                max-width: 38rem;
-                margin: 0 auto 2rem;
-                color: var(--text, #263746);
-                font-size: clamp(1.15rem, 2.5vw, 1.5rem);
-                line-height: 1.6;
-            }
-            .st-key-login_screen .stButton {
-                display: flex;
-                justify-content: center;
-            }
-            .st-key-login_screen .st-key-login_google,
-            .st-key-login_screen .st-key-como_usar_site {
-                margin-inline: auto;
-            }
-            .st-key-login_screen .st-key-login_google button {
-                min-height: 2.8rem;
-                padding: .5rem 1.35rem;
-                font-size: 1rem;
-            }
-            .st-key-login_screen .st-key-como_usar_site button {
-                min-height: 2.3rem;
-                padding: .35rem 1rem;
-                font-size: .92rem;
-            }
-            </style>
-            """,
-            unsafe_allow_html=True,
-        )
         with st.container(key="login_screen"):
             seletor_idioma()
             st.markdown(
@@ -1210,6 +1392,11 @@ def _normalizar_nome_grupo(nome):
 
 @st.cache_resource
 def init_db():
+    run("""CREATE TABLE IF NOT EXISTS binderlog_migrations (
+        versao INTEGER PRIMARY KEY,
+        aplicada_em TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+    run("INSERT INTO binderlog_migrations (versao) "
+        "VALUES (1) ON CONFLICT (versao) DO NOTHING")
     run("""CREATE TABLE IF NOT EXISTS colecao (
         id SERIAL PRIMARY KEY,
         owner_id TEXT,
@@ -1281,6 +1468,23 @@ def init_db():
     run("ALTER TABLE colecao_eventos ADD COLUMN IF NOT EXISTS marcadores INTEGER NOT NULL DEFAULT 1")
     run("ALTER TABLE colecao_eventos ADD COLUMN IF NOT EXISTS conquistada BOOLEAN NOT NULL DEFAULT FALSE")
     run("ALTER TABLE colecao_eventos ADD COLUMN IF NOT EXISTS descricao TEXT")
+    run("UPDATE colecao SET "
+        "total=GREATEST(0, COALESCE(total, 0)), "
+        "possuo=GREATEST(0, COALESCE(possuo, 0))")
+    run("UPDATE colecao SET possuo=LEAST(possuo, total)")
+    run("""
+        DO $$
+        BEGIN
+            IF NOT EXISTS (
+                SELECT 1 FROM pg_constraint
+                WHERE conname = 'colecao_quantidades_validas'
+            ) THEN
+                ALTER TABLE colecao
+                ADD CONSTRAINT colecao_quantidades_validas
+                CHECK (total >= 0 AND possuo >= 0 AND possuo <= total);
+            END IF;
+        END $$;
+    """)
     run("""CREATE TABLE IF NOT EXISTS colecao_historico_conquistas (
         id SERIAL PRIMARY KEY,
         colecao_id INTEGER NOT NULL REFERENCES colecao(id) ON DELETE CASCADE,
@@ -1346,39 +1550,67 @@ def init_db():
         "WHERE conquistada=TRUE"
     )
     if not eras_conquistadas.empty:
-        for era in eras_conquistadas.itertuples():
-            existente = q(
-                "SELECT id FROM colecao_historico_conquistas "
-                "WHERE tipo='era' AND registro_id=? LIMIT 1",
-                (int(era.id),),
+        ids_eras = [int(era_id) for era_id in eras_conquistadas["id"]]
+        historico_existente = q(
+            "SELECT registro_id FROM colecao_historico_conquistas "
+            "WHERE tipo='era' AND registro_id=ANY(?)",
+            (ids_eras,),
+        )
+        ids_no_historico = {
+            int(registro_id) for registro_id in historico_existente["registro_id"]
+        }
+        novos_registros = [
+            (
+                int(era.colecao_id),
+                era.membro_id,
+                "era",
+                int(era.id),
+                era.nome,
+                int(era.diamantes),
             )
-            if existente.empty:
-                run(
-                    "INSERT INTO colecao_historico_conquistas "
-                    "(colecao_id, membro_id, tipo, registro_id, nome, nivel) "
-                    "VALUES (?,?,?,?,?,?)",
-                    (int(era.colecao_id), era.membro_id, "era", int(era.id),
-                     era.nome, int(era.diamantes)),
-                )
+            for era in eras_conquistadas.itertuples()
+            if int(era.id) not in ids_no_historico
+        ]
+        if novos_registros:
+            run_many(
+                "INSERT INTO colecao_historico_conquistas "
+                "(colecao_id, membro_id, tipo, registro_id, nome, nivel) "
+                "VALUES (?,?,?,?,?,?)",
+                novos_registros,
+            )
     eventos_conquistados = q(
         "SELECT id, colecao_id, membro_id, nome, marcadores "
         "FROM colecao_eventos WHERE conquistada=TRUE"
     )
     if not eventos_conquistados.empty:
-        for evento in eventos_conquistados.itertuples():
-            existente = q(
-                "SELECT id FROM colecao_historico_conquistas "
-                "WHERE tipo='evento' AND registro_id=? LIMIT 1",
-                (int(evento.id),),
+        ids_eventos = [int(evento_id) for evento_id in eventos_conquistados["id"]]
+        historico_existente = q(
+            "SELECT registro_id FROM colecao_historico_conquistas "
+            "WHERE tipo='evento' AND registro_id=ANY(?)",
+            (ids_eventos,),
+        )
+        ids_no_historico = {
+            int(registro_id) for registro_id in historico_existente["registro_id"]
+        }
+        novos_registros = [
+            (
+                int(evento.colecao_id),
+                evento.membro_id,
+                "evento",
+                int(evento.id),
+                evento.nome,
+                int(evento.marcadores),
             )
-            if existente.empty:
-                run(
-                    "INSERT INTO colecao_historico_conquistas "
-                    "(colecao_id, membro_id, tipo, registro_id, nome, nivel) "
-                    "VALUES (?,?,?,?,?,?)",
-                    (int(evento.colecao_id), evento.membro_id, "evento", int(evento.id),
-                     evento.nome, int(evento.marcadores)),
-                )
+            for evento in eventos_conquistados.itertuples()
+            if int(evento.id) not in ids_no_historico
+        ]
+        if novos_registros:
+            run_many(
+                "INSERT INTO colecao_historico_conquistas "
+                "(colecao_id, membro_id, tipo, registro_id, nome, nivel) "
+                "VALUES (?,?,?,?,?,?)",
+                novos_registros,
+            )
     try:
         run("UPDATE colecao SET idol=? WHERE idol IN ('Todos os membros', '-')",
             (GRUPO_COMPLETO,))
@@ -1403,6 +1635,9 @@ st.markdown(
     f"<style>{app_css}</style>",
     unsafe_allow_html=True,
 )
+st.session_state.setdefault("tema_claro", False)
+if st.session_state["tema_claro"]:
+    st.container(key="theme_light")
 
 autenticar_usuario()
 init_db()
@@ -1425,17 +1660,7 @@ ALIAS_GRUPO = {
     "triples": "tripleS", "got the beat": "GOT the Beat",
 }
 def _url(x):
-    if not isinstance(x, str):
-        return None
-    url = x.strip()
-    if not url:
-        return None
-    parsed = urlparse(url)
-    if parsed.scheme not in ("http", "https") or not parsed.netloc:
-        return None
-    if parsed.username or parsed.password:
-        return None
-    return url
+    return url_imagem_segura(x)
 
 
 def contexto(idol, grupo):
@@ -1598,14 +1823,21 @@ def buscar_candidatas(tipo, base, grupo):
 
 def atualizar_descricao_card(card_id, idol, grupo):
     tipo, base, grupo_busca = contexto(idol, grupo)
-    perfil = buscar_perfil_kprofiles(
-        tipo,
-        base,
-        grupo_busca,
-        PESSOA_ALIAS_BUSCA.get(base.casefold(), base),
-        _termos_busca_imagem(tipo, base, grupo_busca),
-        VERSAO_CACHE_PERFIL,
-    )
+    perfil_local = buscar_resumo_local(tipo, base, grupo_busca)
+    if perfil_local:
+        perfil = {
+            "descricao": perfil_local["summary"],
+            "url": FONTE_RESUMO_LOCAL,
+        }
+    else:
+        perfil = buscar_perfil_kprofiles(
+            tipo,
+            base,
+            grupo_busca,
+            PESSOA_ALIAS_BUSCA.get(base.casefold(), base),
+            _termos_busca_imagem(tipo, base, grupo_busca),
+            VERSAO_CACHE_PERFIL,
+        )
     guardar_descricao_original("card", card_id, perfil["descricao"], perfil["url"])
     try:
         traducao = traduzir_descricao_ptbr(perfil["descricao"])
@@ -1621,14 +1853,21 @@ def atualizar_descricao_card(card_id, idol, grupo):
 
 def atualizar_descricao_membro(membro_id, nome, grupo):
     tipo, base, grupo_busca = contexto(nome, grupo)
-    perfil = buscar_perfil_kprofiles(
-        tipo,
-        base,
-        grupo_busca,
-        PESSOA_ALIAS_BUSCA.get(base.casefold(), base),
-        _termos_busca_imagem(tipo, base, grupo_busca),
-        VERSAO_CACHE_PERFIL,
-    )
+    perfil_local = buscar_resumo_local(tipo, base, grupo_busca)
+    if perfil_local:
+        perfil = {
+            "descricao": perfil_local["summary"],
+            "url": FONTE_RESUMO_LOCAL,
+        }
+    else:
+        perfil = buscar_perfil_kprofiles(
+            tipo,
+            base,
+            grupo_busca,
+            PESSOA_ALIAS_BUSCA.get(base.casefold(), base),
+            _termos_busca_imagem(tipo, base, grupo_busca),
+            VERSAO_CACHE_PERFIL,
+        )
     guardar_descricao_original("membro", membro_id, perfil["descricao"], perfil["url"])
     try:
         traducao = traduzir_descricao_ptbr(perfil["descricao"])
@@ -1707,7 +1946,18 @@ UPSERT = """INSERT INTO colecao (bot, grupo, idol, categoria, prioridade, total,
     VALUES (?,?,?,?,?,?,?)
     ON CONFLICT (owner_id, bot, grupo, idol) DO UPDATE SET
         categoria=excluded.categoria, prioridade=excluded.prioridade,
-        total=excluded.total, possuo=excluded.possuo"""
+        total=excluded.total,
+        possuo=LEAST(
+            excluded.possuo,
+            GREATEST(
+                0,
+                excluded.total
+                - (SELECT COUNT(*) FROM colecao_eras
+                   WHERE colecao_id=colecao.id AND conquistada=TRUE)
+                - (SELECT COUNT(*) FROM colecao_eventos
+                   WHERE colecao_id=colecao.id AND conquistada=TRUE)
+            )
+        )"""
 
 
 # ---------------------------------------------------------------- Importação Garam
@@ -1718,6 +1968,8 @@ def _norm(s):
 def parse_garam(banco, prio=None):
     """banco: CSV 'Bancodedados' (Grupo, Idol, Quantidade Total, Quantidade adquirida).
     prio: CSV 'Priolist' (Group, Idol, Priority, Category), opcional."""
+    if hasattr(banco, "seek"):
+        validar_tamanho_csv(banco)
     b = pd.read_csv(banco)
     b.columns = [str(c).strip() for c in b.columns]
     obrig = ["Grupo", "Idol", "Quantidade Total", "Quantidade adquirida"]
@@ -1731,25 +1983,26 @@ def parse_garam(banco, prio=None):
 
     # valida os números: linhas com valor vazio, texto ou negativo são ignoradas (e avisadas)
     avisos = []
-    b["n_total"] = pd.to_numeric(b["Quantidade Total"], errors="coerce")
-    b["n_possuo"] = pd.to_numeric(b["Quantidade adquirida"], errors="coerce")
-    invalido = (b["n_total"].isna() | b["n_possuo"].isna()
-                | (b["n_total"] < 0) | (b["n_possuo"] < 0))
+    b["n_total"] = b["Quantidade Total"].map(inteiro_csv_seguro)
+    b["n_possuo"] = b["Quantidade adquirida"].map(inteiro_csv_seguro)
+    invalido = b["n_total"].isna() | b["n_possuo"].isna()
     for r in b[invalido].itertuples():
         avisos.append(
             texto_importacao("linha_invalida", grupo=r.Grupo, idol=r.Idol)
         )
     b = b[~invalido].copy()
-    for r in b[b["n_possuo"] > b["n_total"]].itertuples():
+    acima_total = b["n_possuo"] > b["n_total"]
+    for r in b[acima_total].itertuples():
         avisos.append(
             texto_importacao(
                 "acima_total",
                 grupo=r.Grupo,
                 idol=r.Idol,
-                possuo=int(r.n_possuo),
-                total=int(r.n_total),
+                possuo=r.n_possuo,
+                total=r.n_total,
             )
         )
+    b = b[~acima_total].copy()
     b["k"] = (b["Grupo"] + "|" + b["Idol"]).str.casefold()
 
     out = pd.DataFrame({
@@ -1763,6 +2016,8 @@ def parse_garam(banco, prio=None):
     })
 
     if prio is not None:
+        if hasattr(prio, "seek"):
+            validar_tamanho_csv(prio)
         p = pd.read_csv(prio)
         p.columns = [str(c).strip() for c in p.columns]
         if {"Group", "Idol", "Priority", "Category"} <= set(p.columns):
@@ -1809,11 +2064,13 @@ def pct(parte, total):
 
 def ring(v, sm=False):
     v = max(0, min(100, v))
-    return f'<div class="ring{" sm" if sm else ""}" style="--v:{v:.0f}"><b>{v:.0f}%</b></div>'
+    faixa = int(round(v / 10) * 10)
+    return f'<div class="ring{" sm" if sm else ""} ring-p{faixa}"><b>{v:.0f}%</b></div>'
 
 
 def barra(v):
-    return f'<div class="bar"><span style="width:{max(0, min(100, v)):.0f}%"></span></div>'
+    faixa = int(round(max(0, min(100, v)) / 10) * 10)
+    return f'<div class="bar"><span class="bar-p{faixa}"></span></div>'
 
 
 def card_html(r):
@@ -1828,15 +2085,22 @@ def card_html(r):
     else:
         h = sum(map(ord, r.grupo or "x")) % 360
         ini = "".join(w[0] for w in nome.replace("-", " ").split()[:2]).upper() or "?"
-        ph = (f'<div class="ph empty" style="--c1:hsl({h} 55% 32%);--c2:hsl({(h + 50) % 360} 55% 16%)">'
+        paleta = int(round(h / 30) * 30) % 360
+        ph = (f'<div class="ph empty ph-p{paleta}">'
               f'<span class="ini">{esc(ini)}</span>{badges}</div>')
     return ph + f'<div class="nm">{esc(nome)}</div>'
 
 
 # ---------------------------------------------------------------- Ações
 def ajustar(id_, delta):
-    run("UPDATE colecao SET possuo = GREATEST(0, LEAST(total, possuo + ?)) WHERE id = ?",
-        (int(delta), int(id_)))
+    run(
+        "UPDATE colecao c SET possuo=GREATEST(0, LEAST("
+        "c.total - "
+        "(SELECT COUNT(*) FROM colecao_eras WHERE colecao_id=c.id AND conquistada=TRUE) - "
+        "(SELECT COUNT(*) FROM colecao_eventos WHERE colecao_id=c.id AND conquistada=TRUE), "
+        "c.possuo + ?)) WHERE c.id=?",
+        (int(delta), int(id_)),
+    )
 
 
 def selecionar_bot(nome):
@@ -1846,6 +2110,14 @@ def selecionar_bot(nome):
 
 def mostrar_mais():
     st.session_state["n_cards"] = st.session_state.get("n_cards", 12) + 12
+
+
+def limpar_filtros_painel():
+    st.session_state.pop("p_busca", None)
+    st.session_state.pop("p_ordem", None)
+    st.session_state.pop("p_prio", None)
+    st.session_state.pop("p_status", None)
+    st.session_state["n_cards"] = 12
 
 
 def adicionar_evento(card_id, membro_id=None):
@@ -2002,6 +2274,7 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
     col_eras, col_eventos = st.columns(2, gap="large")
     with col_eras:
         st.subheader(texto_detalhe("eras"))
+        st.caption(texto_painel("conquista_conta_progresso"))
         with st.form(f"form_era_{card_id}_{sufixo}", clear_on_submit=True):
             nome_era = st.text_input(texto_detalhe("nome_era"))
             sigla_era = sigla_evento(nome_era)
@@ -2072,6 +2345,7 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
 
     with col_eventos:
         st.subheader(texto_detalhe("eventos"))
+        st.caption(texto_painel("conquista_conta_progresso"))
         chave_membro = membro_id if membro_id is not None else "card"
         prefixo_evento = f"evento_{card_id}_{chave_membro}"
         chave_nome_evento = f"{prefixo_evento}_nome"
@@ -2129,66 +2403,290 @@ def _renderizar_formularios_card(card_id, membro_id, sufixo, eras, eventos, resu
                                          on_click=excluir_evento, args=(evento.id,))
 
 
+def solicitar_adicionar_colecao():
+    st.session_state["abrir_adicionar_colecao"] = True
+
+
 def dialog_adicionar():
     @st.dialog(texto_cadastro("titulo"))
     def dialog_formulario():
-        idioma = st.session_state.get("idioma_interface", IDIOMAS[0])
-        traducoes = TRADUCOES_NAVEGACAO["cadastro"][idioma]
-        with st.form("novo", clear_on_submit=True):
-            idol = st.text_input(texto_cadastro("idol_solista"))
-            grupo = st.text_input(texto_cadastro("grupo_ou_solo"))
-            bot = st.selectbox(texto_cadastro("bot"), BOTS)
-            c4, c5 = st.columns(2)
-            cat = c4.selectbox(
-                texto_cadastro("categoria"),
-                CATEGORIAS,
-                format_func=traducoes["categorias"].get,
-            )
-            prio = c5.selectbox(
-                texto_cadastro("prioridade"),
-                PRIORIDADES,
-                index=1,
-                format_func=traducoes["prioridades"].get,
-            )
-            c6, c7 = st.columns(2)
-            total = c6.number_input(
-                texto_cadastro("total_cartas"), min_value=0, value=0
-            )
-            possuo = c7.number_input(
-                texto_cadastro("quantidade_possuo"), min_value=0, value=0
-            )
-            if st.form_submit_button(texto_cadastro("adicionar"), type="primary"):
-                if not idol.strip():
-                    st.error(texto_cadastro("informe_nome"))
-                elif possuo > total:
-                    st.error(texto_cadastro("possuo_maior_total"))
-                else:
-                    try:
-                        run("INSERT INTO colecao (bot, grupo, idol, categoria, prioridade, total, possuo) "
-                            "VALUES (?,?,?,?,?,?,?)",
-                            (bot, grupo.strip(), idol.strip(), cat, prio, int(total), int(possuo)))
-                        st.rerun()
-                    except psycopg2.IntegrityError:
-                        st.error(
-                            texto_cadastro(
-                                "ja_existe",
-                                idol=idol,
-                                grupo=grupo,
-                                bot=bot,
-                                aba=texto_navegacao("aba_tabela"),
+        with st.container(key="add_collection_dialog"):
+            idioma = st.session_state.get("idioma_interface", IDIOMAS[0])
+            traducoes = TRADUCOES_NAVEGACAO["cadastro"][idioma]
+            with st.form("novo", clear_on_submit=True):
+                idol = st.text_input(texto_cadastro("idol_solista"))
+                grupo = st.text_input(texto_cadastro("grupo_ou_solo"))
+                bot = st.selectbox(texto_cadastro("bot"), BOTS)
+                c4, c5 = st.columns(2)
+                cat = c4.selectbox(
+                    texto_cadastro("categoria"),
+                    CATEGORIAS,
+                    format_func=traducoes["categorias"].get,
+                )
+                prio = c5.selectbox(
+                    texto_cadastro("prioridade"),
+                    PRIORIDADES,
+                    index=1,
+                    format_func=traducoes["prioridades"].get,
+                )
+                c6, c7 = st.columns(2)
+                total = c6.number_input(
+                    texto_cadastro("total_cartas"), min_value=0, value=0
+                )
+                possuo = c7.number_input(
+                    texto_cadastro("quantidade_possuo"), min_value=0, value=0
+                )
+                if st.form_submit_button(texto_cadastro("adicionar"), type="primary"):
+                    if not idol.strip():
+                        st.error(texto_cadastro("informe_nome"))
+                    elif possuo > total:
+                        st.error(texto_cadastro("possuo_maior_total"))
+                    else:
+                        try:
+                            run("INSERT INTO colecao (bot, grupo, idol, categoria, prioridade, total, possuo) "
+                                "VALUES (?,?,?,?,?,?,?)",
+                                (bot, grupo.strip(), idol.strip(), cat, prio, int(total), int(possuo)))
+                            st.rerun()
+                        except psycopg2.IntegrityError:
+                            st.error(
+                                texto_cadastro(
+                                    "ja_existe",
+                                    idol=idol,
+                                    grupo=grupo,
+                                    bot=bot,
+                                    aba=texto_navegacao("aba_tabela"),
+                                )
                             )
-                        )
+                        except psycopg2.Error as erro:
+                            st.error(
+                                texto_sistema(
+                                    "erro_operacao",
+                                    erro=str(erro).splitlines()[0],
+                                )
+                            )
 
     dialog_formulario()
 
 
+def dialog_gerenciar_colecoes():
+    @st.dialog(texto_painel("gerenciar_colecoes"))
+    def dialog_formulario():
+        with st.container(key="manage_collections_dialog"):
+            bot_confirmar = st.session_state.get("confirmar_exclusao_bot")
+            grupo_confirmar = st.session_state.get("confirmar_exclusao_grupo")
+            if grupo_confirmar:
+                bot_grupo, nome_grupo = grupo_confirmar
+                quantidade = int(
+                    (
+                        (df_all["bot"] == bot_grupo)
+                        & (df_all["grupo"] == nome_grupo)
+                    ).sum()
+                )
+                st.warning(
+                    texto_painel(
+                        "confirmar_exclusao_grupo",
+                        quantidade=quantidade,
+                        grupo=esc(nome_grupo),
+                        bot=esc(bot_grupo),
+                    )
+                )
+                c_confirmar, c_cancelar = st.columns(2)
+                if c_confirmar.button(
+                    texto_painel("confirmar"),
+                    type="primary",
+                    width="stretch",
+                ):
+                    run(
+                        "DELETE FROM colecao WHERE bot=? AND grupo=?",
+                        (bot_grupo, nome_grupo),
+                    )
+                    st.session_state.pop("confirmar_exclusao_grupo", None)
+                    st.rerun(scope="app")
+                if c_cancelar.button(
+                    texto_painel("cancelar"),
+                    width="stretch",
+                ):
+                    st.session_state.pop("confirmar_exclusao_grupo", None)
+                    st.rerun()
+                return
+
+            if bot_confirmar:
+                st.warning(
+                    texto_painel("confirmar_exclusao", bot=esc(bot_confirmar))
+                )
+                c_confirmar, c_cancelar = st.columns(2)
+                if c_confirmar.button(
+                    texto_painel("confirmar"),
+                    type="primary",
+                    width="stretch",
+                ):
+                    run("DELETE FROM colecao WHERE bot=?", (bot_confirmar,))
+                    st.session_state.pop("confirmar_exclusao_bot", None)
+                    st.session_state["bot_sel"] = texto_painel("todos")
+                    st.rerun(scope="app")
+                if c_cancelar.button(
+                    texto_painel("cancelar"),
+                    width="stretch",
+                ):
+                    st.session_state.pop("confirmar_exclusao_bot", None)
+                    st.rerun()
+                return
+
+            bots_ativos = sorted(df_all["bot"].dropna().unique())
+            if not bots_ativos:
+                st.info(texto_painel("nenhuma_colecao"))
+                return
+
+            for bot in bots_ativos:
+                quantidade = int((df_all["bot"] == bot).sum())
+                c_nome, c_excluir = st.columns([3, 1], vertical_alignment="center")
+                c_nome.markdown(
+                    f"**{esc(bot)}**  \n"
+                    f"{texto_painel('idols_contagem', quantidade=quantidade)}"
+                )
+                if c_excluir.button(
+                    texto_painel("excluir_colecao"),
+                    key=f"excluir_colecao_{bot}",
+                    width="stretch",
+                ):
+                    st.session_state["confirmar_exclusao_bot"] = bot
+                    st.rerun()
+
+            st.divider()
+            st.subheader(texto_painel("excluir_grupo"))
+            grupos_normalizados = df_all["grupo"].fillna("").str.strip()
+            registros_grupo = df_all[
+                grupos_normalizados.ne("")
+                & grupos_normalizados.str.casefold().ne("solo")
+            ]
+            bots_com_grupos = sorted(registros_grupo["bot"].dropna().unique())
+            if not bots_com_grupos:
+                st.info(texto_painel("nenhum_grupo_para_excluir"))
+                return
+            bot_grupo = st.selectbox(
+                texto_painel("selecionar_bot"),
+                bots_com_grupos,
+                key="manage_group_bot",
+            )
+            grupos_bot = sorted(
+                registros_grupo.loc[
+                    registros_grupo["bot"] == bot_grupo, "grupo"
+                ].unique(),
+                key=str.casefold,
+            )
+            grupo = st.selectbox(
+                texto_painel("selecionar_grupo"),
+                grupos_bot,
+                key="manage_group_name",
+            )
+            quantidade = int(
+                (
+                    (registros_grupo["bot"] == bot_grupo)
+                    & (registros_grupo["grupo"] == grupo)
+                ).sum()
+            )
+            st.caption(
+                texto_painel("cards_contagem", quantidade=quantidade)
+            )
+            if st.button(
+                texto_painel("excluir_grupo"),
+                key="delete_group_collection",
+                width="stretch",
+            ):
+                st.session_state["confirmar_exclusao_grupo"] = (
+                    bot_grupo,
+                    grupo,
+                )
+                st.rerun()
+
+    dialog_formulario()
+
+
+def dialog_confirmar_exclusao_cards():
+    ids = list(st.session_state.get("confirmar_exclusao_cards", []))
+    if not ids:
+        return
+
+    @st.dialog(texto_tabela("confirmar_exclusao_titulo"))
+    def dialog_confirmacao():
+        st.warning(texto_tabela("confirmar_exclusao_cards", quantidade=len(ids)))
+        c_confirmar, c_cancelar = st.columns(2)
+        if c_confirmar.button(
+            texto_tabela("confirmar_exclusao"),
+            type="primary",
+            width="stretch",
+        ):
+            run_many(
+                "DELETE FROM colecao WHERE id=?",
+                [(int(card_id),) for card_id in ids],
+            )
+            st.session_state.pop("confirmar_exclusao_cards", None)
+            st.rerun(scope="app")
+        if c_cancelar.button(
+            texto_tabela("cancelar_exclusao"),
+            width="stretch",
+        ):
+            st.session_state.pop("confirmar_exclusao_cards", None)
+            st.rerun()
+
+    dialog_confirmacao()
+
+
+def dialog_confirmar_conclusao_colecao():
+    ids = list(st.session_state.get("confirmar_conclusao_ids", []))
+    if not ids:
+        return
+
+    @st.dialog(texto_painel("confirmar_conclusao_titulo"))
+    def dialog_confirmacao():
+        st.warning(texto_painel("confirmar_conclusao"))
+        c_confirmar, c_cancelar = st.columns(2)
+        if c_confirmar.button(
+            texto_painel("confirmar_conclusao"),
+            type="primary",
+            width="stretch",
+        ):
+            run(
+                "UPDATE colecao c SET possuo=GREATEST(0, c.total "
+                "- (SELECT COUNT(*) FROM colecao_eras "
+                "WHERE colecao_id=c.id AND conquistada=TRUE) "
+                "- (SELECT COUNT(*) FROM colecao_eventos "
+                "WHERE colecao_id=c.id AND conquistada=TRUE) "
+                ") "
+                "WHERE c.id=ANY(?)",
+                (ids,),
+            )
+            st.session_state.pop("confirmar_conclusao_ids", None)
+            st.rerun()
+        if c_cancelar.button(
+            texto_painel("cancelar_conclusao"),
+            width="stretch",
+        ):
+            st.session_state.pop("confirmar_conclusao_ids", None)
+            st.rerun()
+
+    dialog_confirmacao()
+
+
 # ---------------------------------------------------------------- Dados
 df_all = q(
-    "SELECT id, bot, grupo, idol, categoria, prioridade, total, possuo, image_url, "
-    "descricao_pt, descricao_url, descricao_versao FROM colecao"
+    "SELECT c.id, c.bot, c.grupo, c.idol, c.categoria, c.prioridade, c.total, c.possuo, "
+    "COALESCE(e.conquistadas, 0) + COALESCE(v.conquistados, 0) AS possuo_auto, "
+    "c.image_url, c.descricao_pt, c.descricao_url, c.descricao_versao "
+    "FROM colecao c "
+    "LEFT JOIN (SELECT colecao_id, COUNT(*) AS conquistadas FROM colecao_eras "
+    "WHERE conquistada=TRUE GROUP BY colecao_id) e ON e.colecao_id=c.id "
+    "LEFT JOIN (SELECT colecao_id, COUNT(*) AS conquistados FROM colecao_eventos "
+    "WHERE conquistada=TRUE GROUP BY colecao_id) v ON v.colecao_id=c.id"
 )
-df_all["progresso"] = (df_all["possuo"] / df_all["total"].where(df_all["total"] > 0) * 100).fillna(0)
-df_all["faltam"] = df_all["total"] - df_all["possuo"]
+df_all["possuo_total"] = [
+    quantidade_possuidas(row.total, row.possuo, row.possuo_auto)
+    for row in df_all.itertuples()
+]
+df_all["progresso"] = (
+    df_all["possuo_total"] / df_all["total"].where(df_all["total"] > 0) * 100
+).fillna(0)
+df_all["faltam"] = df_all["total"] - df_all["possuo_total"]
 df_all["url_foto"] = df_all["image_url"].map(_url)
 ORDENS = ["Idol (A–Z)", "Grupo (A–Z)", "Menor progresso", "Maior progresso",
           "Mais cartas faltando", "Prioridade"]
@@ -2218,17 +2716,33 @@ if card_selecionado:
     st.title(card["grupo"] if card["idol"] == GRUPO_COMPLETO else card["idol"])
     st.caption(f'{card["grupo"]} · {texto_detalhe("bot")} {card["bot"]}')
 
+    tipo_resumo_card, base_resumo_card, grupo_resumo_card = contexto(
+        card["idol"], card["grupo"]
+    )
+    resumo_local_card = buscar_resumo_local(
+        tipo_resumo_card, base_resumo_card, grupo_resumo_card
+    )
     descricao_card = card["descricao_pt"]
     fonte_descricao = card["descricao_url"]
     descricao_card_em_ingles = False
     descricao_card_desatualizada = (
         pd.isna(card["descricao_versao"])
         or int(card["descricao_versao"]) < VERSAO_DESCRICAO
+        or (
+            resumo_local_card is not None
+            and card["descricao_url"] != FONTE_RESUMO_LOCAL
+        )
     )
     if descricao_card_desatualizada:
         descricao_card = None
         fonte_descricao = None
     original_card = descricao_original("card", card_selecionado)
+    if resumo_local_card:
+        original_card = (resumo_local_card["summary"], FONTE_RESUMO_LOCAL)
+        guardar_descricao_original(
+            "card", card_selecionado, resumo_local_card["summary"],
+            FONTE_RESUMO_LOCAL,
+        )
     if (
         (pd.isna(descricao_card) or not str(descricao_card).strip())
         and original_card
@@ -2294,7 +2808,10 @@ if card_selecionado:
                     if descricao_card_em_ingles
                     else texto_detalhe("traducao_automatica")
                 )
-                st.caption(f"Fonte: [KProfiles]({fonte_descricao}) · {texto_fonte}")
+                if fonte_descricao == FONTE_RESUMO_LOCAL:
+                    st.caption(f"Fonte: {texto_detalhe('fonte_resumo_local')} · {texto_fonte}")
+                else:
+                    st.caption(f"Fonte: [KProfiles]({fonte_descricao}) · {texto_fonte}")
         else:
             st.caption(texto_detalhe("resumo_indisponivel"))
 
@@ -2367,104 +2884,153 @@ if card_selecionado:
             else:
                 ordem_membros = list(membros.itertuples())
 
-            for membro in ordem_membros:
-                descricao_membro = membro.descricao_pt
-                fonte_membro = membro.descricao_url
-                descricao_membro_em_ingles = False
-                descricao_membro_desatualizada = (
-                    pd.isna(membro.descricao_versao)
-                    or int(membro.descricao_versao) < VERSAO_DESCRICAO
-                )
-                if descricao_membro_desatualizada:
-                    descricao_membro = None
-                    fonte_membro = None
-                original_membro = descricao_original("membro", membro.id)
-                if (
-                    (pd.isna(descricao_membro) or not str(descricao_membro).strip())
-                    and original_membro
-                ):
-                    descricao_membro, fonte_membro = original_membro
-                    descricao_membro_em_ingles = True
-                st.markdown(f"**{esc(str(membro.nome))}**")
-                resumo_vazio = (
-                    pd.isna(descricao_membro) or not str(descricao_membro).strip()
-                )
-                pode_buscar = descricao_pode_carregar("membro", membro.id)
-                if resumo_vazio and pode_buscar:
-                    if st.button(
-                        texto_detalhe(
-                            "carregar_resumo", membro=str(membro.nome)
-                        ),
-                        key=f"carregar_resumo_membro_{membro.id}",
-                    ):
-                        try:
-                            with st.spinner(
-                                texto_detalhe(
-                                    "carregando_resumo", membro=str(membro.nome)
-                                )
-                            ):
-                                descricao_membro, fonte_membro = atualizar_descricao_membro(
-                                    int(membro.id), membro.nome, card["grupo"]
-                                )
-                            registrar_sucesso_descricao("membro", membro.id)
-                        except MyMemoryRateLimited:
-                            registrar_falha_descricao("membro", membro.id)
-                            st.warning(texto_detalhe("traducao_pausada"))
-                        except KProfilesRateLimited:
-                            registrar_falha_descricao("membro", membro.id)
-                            st.warning(texto_detalhe("kprofiles_pausado"))
-                        except (requests.RequestException, ValueError) as erro:
-                            registrar_falha_descricao("membro", membro.id)
-                            st.caption(
-                                texto_detalhe(
-                                    "resumo_membro_indisponivel",
-                                    membro=str(membro.nome),
-                                    erro=erro,
-                                )
-                            )
-                        original_membro = descricao_original("membro", membro.id)
-                        if (
-                            original_membro
-                            and (
-                                pd.isna(descricao_membro)
-                                or not str(descricao_membro).strip()
-                            )
+            for indice in range(0, len(ordem_membros), 2):
+                colunas_membros = st.columns(2, gap="medium")
+                for deslocamento, membro in enumerate(ordem_membros[indice:indice + 2]):
+                    with colunas_membros[deslocamento]:
+                        with st.container(
+                            border=True,
+                            key=f"membro_card_{membro.id}",
                         ):
-                            descricao_membro, fonte_membro = original_membro
-                            descricao_membro_em_ingles = True
-                elif resumo_vazio:
-                    st.caption(
-                        texto_detalhe(
-                            "resumo_temporariamente_indisponivel",
-                            membro=str(membro.nome),
-                        )
-                    )
-                if pd.notna(descricao_membro) and str(descricao_membro).strip():
-                    try:
-                        descricao_membro, descricao_membro_em_ingles = (
-                            descricao_para_idioma(
-                                str(descricao_membro),
-                                original_membro[0] if original_membro else None,
+                            st.markdown(
+                                f'<div class="member-card__name">{esc(str(membro.nome))}</div>',
+                                unsafe_allow_html=True,
                             )
-                        )
-                    except MyMemoryRateLimited:
-                        st.warning(texto_detalhe("traducao_pausada"))
-                    except (requests.RequestException, ValueError) as erro:
-                        st.warning(
-                            texto_detalhe("falha_traduzir_resumo", erro=erro)
-                        )
-                if pd.notna(descricao_membro) and str(descricao_membro).strip():
-                    st.markdown(str(descricao_membro))
-                    if pd.notna(fonte_membro) and fonte_membro:
-                        texto_fonte = (
-                            texto_detalhe("fonte_original_ingles")
-                            if descricao_membro_em_ingles
-                            else texto_detalhe("traducao_automatica")
-                        )
-                        st.caption(f"Fonte: [KProfiles]({fonte_membro}) · {texto_fonte}")
-                renderizar_eras_eventos(
-                    int(card_selecionado), int(membro.id), membro.nome
-                )
+                            descricao_membro = membro.descricao_pt
+                            fonte_membro = membro.descricao_url
+                            descricao_membro_em_ingles = False
+                            descricao_membro_desatualizada = (
+                                pd.isna(membro.descricao_versao)
+                                or int(membro.descricao_versao) < VERSAO_DESCRICAO
+                            )
+                            if descricao_membro_desatualizada:
+                                descricao_membro = None
+                                fonte_membro = None
+                            original_membro = descricao_original("membro", membro.id)
+                            tipo_resumo_membro, base_resumo_membro, grupo_resumo_membro = (
+                                contexto(membro.nome, card["grupo"])
+                            )
+                            resumo_local_membro = buscar_resumo_local(
+                                tipo_resumo_membro,
+                                base_resumo_membro,
+                                grupo_resumo_membro,
+                            )
+                            if (
+                                resumo_local_membro is not None
+                                and membro.descricao_url != FONTE_RESUMO_LOCAL
+                            ):
+                                descricao_membro = None
+                                fonte_membro = None
+                            if resumo_local_membro:
+                                original_membro = (
+                                    resumo_local_membro["summary"],
+                                    FONTE_RESUMO_LOCAL,
+                                )
+                                guardar_descricao_original(
+                                    "membro",
+                                    membro.id,
+                                    resumo_local_membro["summary"],
+                                    FONTE_RESUMO_LOCAL,
+                                )
+                            if (
+                                (pd.isna(descricao_membro) or not str(descricao_membro).strip())
+                                and original_membro
+                            ):
+                                descricao_membro, fonte_membro = original_membro
+                                descricao_membro_em_ingles = True
+
+                            resumo_vazio = (
+                                pd.isna(descricao_membro) or not str(descricao_membro).strip()
+                            )
+                            pode_buscar = descricao_pode_carregar("membro", membro.id)
+                            if resumo_vazio and pode_buscar:
+                                if st.button(
+                                    texto_detalhe(
+                                        "carregar_resumo", membro=str(membro.nome)
+                                    ),
+                                    key=f"carregar_resumo_membro_{membro.id}",
+                                    width="stretch",
+                                ):
+                                    try:
+                                        with st.spinner(
+                                            texto_detalhe(
+                                                "carregando_resumo", membro=str(membro.nome)
+                                            )
+                                        ):
+                                            descricao_membro, fonte_membro = atualizar_descricao_membro(
+                                                int(membro.id), membro.nome, card["grupo"]
+                                            )
+                                        registrar_sucesso_descricao("membro", membro.id)
+                                    except MyMemoryRateLimited:
+                                        registrar_falha_descricao("membro", membro.id)
+                                        st.warning(texto_detalhe("traducao_pausada"))
+                                    except KProfilesRateLimited:
+                                        registrar_falha_descricao("membro", membro.id)
+                                        st.warning(texto_detalhe("kprofiles_pausado"))
+                                    except (requests.RequestException, ValueError) as erro:
+                                        registrar_falha_descricao("membro", membro.id)
+                                        st.caption(
+                                            texto_detalhe(
+                                                "resumo_membro_indisponivel",
+                                                membro=str(membro.nome),
+                                                erro=erro,
+                                            )
+                                        )
+                                    original_membro = descricao_original("membro", membro.id)
+                                    if (
+                                        original_membro
+                                        and (
+                                            pd.isna(descricao_membro)
+                                            or not str(descricao_membro).strip()
+                                        )
+                                    ):
+                                        descricao_membro, fonte_membro = original_membro
+                                        descricao_membro_em_ingles = True
+                            elif resumo_vazio:
+                                st.caption(
+                                    texto_detalhe(
+                                        "resumo_temporariamente_indisponivel",
+                                        membro=str(membro.nome),
+                                    )
+                                )
+
+                            if pd.notna(descricao_membro) and str(descricao_membro).strip():
+                                try:
+                                    descricao_membro, descricao_membro_em_ingles = (
+                                        descricao_para_idioma(
+                                            str(descricao_membro),
+                                            original_membro[0] if original_membro else None,
+                                        )
+                                    )
+                                except MyMemoryRateLimited:
+                                    st.warning(texto_detalhe("traducao_pausada"))
+                                except (requests.RequestException, ValueError) as erro:
+                                    st.warning(
+                                        texto_detalhe("falha_traduzir_resumo", erro=erro)
+                                    )
+
+                            if pd.notna(descricao_membro) and str(descricao_membro).strip():
+                                with st.expander(texto_detalhe("resumo"), expanded=False):
+                                    st.markdown(str(descricao_membro))
+                                    if pd.notna(fonte_membro) and fonte_membro:
+                                        texto_fonte = (
+                                            texto_detalhe("fonte_original_ingles")
+                                            if descricao_membro_em_ingles
+                                            else texto_detalhe("traducao_automatica")
+                                        )
+                                        if fonte_membro == FONTE_RESUMO_LOCAL:
+                                            st.caption(
+                                                f"Fonte: {texto_detalhe('fonte_resumo_local')} · "
+                                                f"{texto_fonte}"
+                                            )
+                                        else:
+                                            st.caption(
+                                                f"Fonte: [KProfiles]({fonte_membro}) · "
+                                                f"{texto_fonte}"
+                                            )
+                            renderizar_eras_eventos(
+                                int(card_selecionado), int(membro.id), membro.nome
+                            )
         eras_sem_membro = q(
             "SELECT id, nome, sigla, diamantes, conquistada FROM colecao_eras "
             "WHERE colecao_id=? AND membro_id IS NULL ORDER BY id",
@@ -2511,7 +3077,6 @@ if card_selecionado:
     st.stop()
 
 # ---------------------------------------------------------------- Cabeçalho
-@st.fragment
 def renderizar_cabecalho(tot_g, pos_g, nome_conta, email_conta, foto_conta):
     with st.container(key="app_header"):
         c_tit, c_acoes = st.columns(
@@ -2527,8 +3092,7 @@ def renderizar_cabecalho(tot_g, pos_g, nome_conta, email_conta, foto_conta):
             avatar_html = (
                 f'<img src="{esc(foto_conta, quote=True)}" '
                 f'alt="{esc(texto_navegacao("foto_perfil"), quote=True)}" '
-                'style="width:42px;height:42px;border-radius:50%;object-fit:cover;'
-                'display:block;">'
+                'class="avatar-imagem">'
             )
         else:
             iniciais = esc(
@@ -2536,9 +3100,7 @@ def renderizar_cabecalho(tot_g, pos_g, nome_conta, email_conta, foto_conta):
             )
             avatar_html = (
                 f'<div aria-label="{esc(texto_navegacao("foto_perfil_indisponivel"), quote=True)}" '
-                'style="width:42px;height:42px;border-radius:50%;background:#dbeafe;'
-                'color:#1e3a8a;display:flex;align-items:center;justify-content:center;'
-                'font-weight:700;">'
+                'class="avatar-iniciais">'
                 f'{iniciais}</div>'
             )
         with c_acoes:
@@ -2550,12 +3112,12 @@ def renderizar_cabecalho(tot_g, pos_g, nome_conta, email_conta, foto_conta):
                 f'{esc(texto_navegacao("colecao_completa"))}</div>',
                 unsafe_allow_html=True,
             )
-            if c_btn.button(
+            c_btn.button(
                 texto_navegacao("adicionar_idol_bot"),
                 type="primary",
                 width="stretch",
-            ):
-                dialog_adicionar()
+                on_click=solicitar_adicionar_colecao,
+            )
             with c_user:
                 c_foto, c_menu = st.columns(
                     [1.1, 0.9], vertical_alignment="center"
@@ -2574,11 +3136,13 @@ def renderizar_cabecalho(tot_g, pos_g, nome_conta, email_conta, foto_conta):
 
 renderizar_cabecalho(
     int(df_all["total"].sum()),
-    int(df_all["possuo"].sum()),
+    int(df_all["possuo_total"].sum()),
     st.session_state["authenticated_user_name"],
     st.session_state["authenticated_user_email"],
     st.session_state.get("authenticated_user_picture", ""),
 )
+if st.session_state.pop("abrir_adicionar_colecao", False):
+    dialog_adicionar()
 
 tab_painel, tab_tabela, tab_fotos, tab_pendencias, tab_imp = st.tabs(
     [
@@ -2594,6 +3158,8 @@ tab_painel, tab_tabela, tab_fotos, tab_pendencias, tab_imp = st.tabs(
 with tab_painel:
     if df_all.empty:
         st.info(texto_painel("painel_vazio"))
+        if st.button(texto_navegacao("adicionar_idol_bot"), type="primary"):
+            dialog_adicionar()
     else:
         bots_ord = [texto_painel("todos")] + sorted(df_all["bot"].unique())
         if st.session_state.get("bot_sel") not in bots_ord:
@@ -2601,7 +3167,7 @@ with tab_painel:
         sel = st.session_state["bot_sel"]
         bot_todos = texto_painel("todos")
         base_df = df_all if sel == bot_todos else df_all[df_all["bot"] == sel]
-        t, p = int(base_df["total"].sum()), int(base_df["possuo"].sum())
+        t, p = int(base_df["total"].sum()), int(base_df["possuo_total"].sum())
         v = pct(p, t)
         st.markdown(
             f'<div class="hero"><div><div class="lbl">{texto_painel("progresso_geral")}</div>'
@@ -2639,7 +3205,7 @@ with tab_painel:
                         st.markdown(f"**{esc(nome)}**")
                         st.progress(progresso / 100)
                         st.caption(
-                            f"{progresso:.0f}% · {int(destaque.possuo)} / "
+                            f"{progresso:.0f}% · {int(destaque.possuo_total)} / "
                             f"{int(destaque.total)} {texto_painel('cartas')}"
                         )
 
@@ -2649,10 +3215,16 @@ with tab_painel:
                 f'<div class="lbl">{texto_painel("bots")}</div>',
                 unsafe_allow_html=True,
             )
+            if st.button(
+                texto_painel("gerenciar_colecoes"),
+                key="gerenciar_colecoes",
+                width="stretch",
+            ):
+                dialog_gerenciar_colecoes()
             with st.container(key="botes"):
                 for b in bots_ord:
                     sub = df_all if b == bot_todos else df_all[df_all["bot"] == b]
-                    vb = pct(sub["possuo"].sum(), sub["total"].sum())
+                    vb = pct(sub["possuo_total"].sum(), sub["total"].sum())
                     st.button(
                         f"{b}  ·  {texto_painel('idols_contagem', quantidade=len(sub))}",
                         key=f"bot_{b}",
@@ -2690,11 +3262,24 @@ with tab_painel:
                 label_visibility="collapsed",
                 key="p_prio",
             )
-            status_visivel = st.segmented_control(
-                "Status",
-                ["Todos", "Incompletos", "Concluídos", "Sem foto"],
-                default="Todos",
+            opcoes_status = [
+                texto_painel("status_todos"),
+                texto_painel("status_incompletos"),
+                texto_painel("status_concluidos"),
+                texto_painel("status_sem_foto"),
+            ]
+            c_status, c_limpar = st.columns([5, 1], vertical_alignment="bottom")
+            status_visivel = c_status.segmented_control(
+                texto_painel("status"),
+                opcoes_status,
+                default=texto_painel("status_todos"),
                 key="p_status",
+            )
+            c_limpar.button(
+                texto_painel("limpar_filtros"),
+                key="limpar_filtros_painel",
+                width="stretch",
+                on_click=limpar_filtros_painel,
             )
             vis = base_df
             if busca:
@@ -2702,11 +3287,11 @@ with tab_painel:
                           | vis["grupo"].str.contains(busca, case=False, regex=False)]
             if prios:
                 vis = vis[vis["prioridade"].isin(prios)]
-            if status_visivel == "Incompletos":
+            if status_visivel == texto_painel("status_incompletos"):
                 vis = vis[vis["faltam"] > 0]
-            elif status_visivel == "Concluídos":
+            elif status_visivel == texto_painel("status_concluidos"):
                 vis = vis[vis["faltam"] <= 0]
-            elif status_visivel == "Sem foto":
+            elif status_visivel == texto_painel("status_sem_foto"):
                 vis = vis[vis["url_foto"].isna()]
             vis = ordenar(vis, ordem)
             vis = vis.copy()
@@ -2721,13 +3306,17 @@ with tab_painel:
                 unsafe_allow_html=True,
             )
 
+            if vis.empty:
+                st.info(texto_painel("nenhum_resultado"))
+
             cards_visiveis = list(vis.head(n).itertuples())
             for inicio in range(0, len(cards_visiveis), 4):
                 with st.container(key=f"cards_row_{inicio}"):
                     colunas_cards = st.columns(4)
                     for coluna, r in zip(colunas_cards, cards_visiveis[inicio:inicio + 4]):
                         with coluna:
-                            with st.container(key=f"card_{r.id}"):
+                            bot_classe = re.sub(r"[^a-z0-9]+", "-", str(r.bot).casefold()).strip("-")
+                            with st.container(key=f"card_{bot_classe}_{r.id}"):
                                 nome_card = r.grupo if r.idol == GRUPO_COMPLETO else r.idol
                                 st.markdown(
                                     f'<a class="card-link" href="?card={int(r.id)}" target="_self" '
@@ -2737,14 +3326,31 @@ with tab_painel:
                                 c1, c2, c3, c4 = st.columns(
                                     4, gap="small", vertical_alignment="center"
                                 )
-                                c1.button("−", key=f"m_{r.id}", on_click=ajustar, args=(r.id, -1),
-                                          disabled=bool(r.possuo <= 0))
+                                c1.button(
+                                    "−",
+                                    key=f"m_{r.id}",
+                                    on_click=ajustar,
+                                    args=(r.id, -1),
+                                    disabled=bool(r.possuo <= 0),
+                                    help=texto_painel("ajuste_manual_card"),
+                                )
                                 c2.markdown(
-                                    f'<div class="cnt">{r.possuo}/{r.total}</div>',
+                                    f'<div class="cnt">{int(r.possuo_total)}/{int(r.total)}</div>'
+                                    + (
+                                        f'<div class="cnt-auto">{texto_painel("contagem_automatica_card", quantidade=int(r.possuo_auto))}</div>'
+                                        if r.possuo_auto
+                                        else ""
+                                    ),
                                     unsafe_allow_html=True,
                                 )
-                                c3.button("+", key=f"a_{r.id}", on_click=ajustar, args=(r.id, 1),
-                                          disabled=bool(r.possuo >= r.total))
+                                c3.button(
+                                    "+",
+                                    key=f"a_{r.id}",
+                                    on_click=ajustar,
+                                    args=(r.id, 1),
+                                    disabled=bool(r.possuo_total >= r.total),
+                                    help=texto_painel("ajuste_manual_card"),
+                                )
                                 c4.markdown(ring(r.progresso, sm=True), unsafe_allow_html=True)
             if len(vis) > n:
                 st.button(
@@ -2761,23 +3367,56 @@ with tab_tabela:
     if df_all.empty:
         st.info(texto_tabela("vazio"))
     else:
+        st.subheader(texto_tabela("lista_cards"))
         st.caption(texto_tabela("instrucoes"))
-        f1, f2, f3, f4, f5 = st.columns(5)
-        fb = f1.multiselect(texto_tabela("bot"), sorted(df_all["bot"].unique()), key="t_bot")
-        fg = f2.multiselect(texto_tabela("grupo"), sorted(df_all["grupo"].unique(), key=str.casefold), key="t_grupo")
-        fp = f3.multiselect(
-            texto_tabela("prioridade"),
-            PRIORIDADES,
-            format_func=traducoes_cadastro["prioridades"].get,
-            key="t_prio",
-        )
-        fc = f4.multiselect(
-            texto_tabela("categoria"),
-            CATEGORIAS,
-            format_func=traducoes_cadastro["categorias"].get,
-            key="t_cat",
-        )
-        busca_t = f5.text_input(texto_tabela("buscar_idol"), key="t_busca")
+        st.caption(texto_tabela("progresso_automatico"))
+        if st.button(
+            texto_painel("gerenciar_colecoes"),
+            key="table_manage_collections",
+        ):
+            dialog_gerenciar_colecoes()
+        opcoes_bots = sorted(df_all["bot"].unique())
+        opcoes_grupos = sorted(df_all["grupo"].unique(), key=str.casefold)
+        for chave, opcoes in (
+            ("t_bot", opcoes_bots),
+            ("t_grupo", opcoes_grupos),
+        ):
+            selecionados = st.session_state.get(chave, [])
+            validos = [valor for valor in selecionados if valor in opcoes]
+            if validos != selecionados:
+                st.session_state[chave] = validos
+        with st.container(key="table_filters"):
+            f1, f2, f3, f4 = st.columns([1.1, 1.4, 1, 1])
+            fb = f1.multiselect(
+                texto_tabela("bot"), opcoes_bots, key="t_bot"
+            )
+            fg = f2.multiselect(
+                texto_tabela("grupo"),
+                opcoes_grupos,
+                key="t_grupo",
+            )
+            fp = f3.multiselect(
+                texto_tabela("prioridade"),
+                PRIORIDADES,
+                format_func=traducoes_cadastro["prioridades"].get,
+                key="t_prio",
+            )
+            fc = f4.multiselect(
+                texto_tabela("categoria"),
+                CATEGORIAS,
+                format_func=traducoes_cadastro["categorias"].get,
+                key="t_cat",
+            )
+            f_busca, f_ordem = st.columns([1.7, 1])
+            busca_t = f_busca.text_input(
+                texto_tabela("buscar_idol"), key="t_busca"
+            )
+            ordem_tabela = f_ordem.selectbox(
+                texto_tabela("ordenar_por"),
+                ORDENS,
+                format_func=TRADUCOES_NAVEGACAO["ordens"][idioma].get,
+                key="t_ordem",
+            )
         df = df_all
         if fb:
             df = df[df["bot"].isin(fb)]
@@ -2790,87 +3429,153 @@ with tab_tabela:
         if busca_t:
             df = df[df["idol"].str.contains(busca_t, case=False, regex=False)
                     | df["grupo"].str.contains(busca_t, case=False, regex=False)]
-        df = ordenar(
-            df,
-            st.selectbox(
-                texto_tabela("ordenar_por"),
-                ORDENS,
-                format_func=TRADUCOES_NAVEGACAO["ordens"][idioma].get,
-                key="t_ordem",
-            ),
-        ).copy()
+        df = ordenar(df, ordem_tabela).copy()
         df["excluir"] = False
         df["categoria"] = df["categoria"].map(traducoes_cadastro["categorias"].get)
         df["prioridade"] = df["prioridade"].map(traducoes_cadastro["prioridades"].get)
+        automaticas_por_id = df.set_index("id")["possuo_auto"].to_dict()
 
-        edited = st.data_editor(
-            df, hide_index=True, width="stretch",
-            disabled=["id", "progresso", "faltam"],
-            column_order=["bot", "grupo", "idol", "categoria", "prioridade",
-                          "total", "possuo", "faltam", "progresso", "image_url", "excluir"],
-            column_config={
-                "bot": st.column_config.SelectboxColumn(texto_tabela("bot"), options=BOTS),
-                "grupo": texto_tabela("grupo"),
-                "idol": texto_tabela("idol"),
-                "categoria": st.column_config.SelectboxColumn(
-                    texto_tabela("categoria"),
-                    options=list(traducoes_cadastro["categorias"].values()),
-                ),
-                "prioridade": st.column_config.SelectboxColumn(
-                    texto_tabela("prioridade"),
-                    options=list(traducoes_cadastro["prioridades"].values()),
-                ),
-                "total": st.column_config.NumberColumn(texto_tabela("total"), min_value=0, step=1),
-                "possuo": st.column_config.NumberColumn(texto_tabela("possuo"), min_value=0, step=1),
-                "faltam": st.column_config.NumberColumn(texto_tabela("faltam")),
-                "progresso": st.column_config.ProgressColumn(
-                    texto_tabela("progresso"), min_value=0, max_value=100, format="%.0f%%"),
-                "image_url": st.column_config.TextColumn(texto_tabela("url_foto")),
-                "excluir": st.column_config.CheckboxColumn(texto_tabela("excluir")),
-            },
-        )
+        df_editor = df[
+            [
+                "id", "bot", "grupo", "idol", "categoria", "prioridade",
+                "total", "possuo", "faltam", "progresso", "excluir",
+            ]
+        ]
+        with st.container(key="collection_table"):
+            edited = st.data_editor(
+                df_editor,
+                hide_index=True,
+                width="stretch",
+                height=min(620, max(260, 42 * (len(df_editor) + 1))),
+                key=f"collection_table_editor_{assinatura_dataframe(df_editor)}",
+                disabled=["id", "faltam", "progresso"],
+                column_config={
+                    "id": None,
+                    "bot": st.column_config.SelectboxColumn(
+                        texto_tabela("bot"), options=BOTS, width="small"
+                    ),
+                    "grupo": st.column_config.TextColumn(
+                        texto_tabela("grupo"), width="medium"
+                    ),
+                    "idol": st.column_config.TextColumn(
+                        texto_tabela("idol"), width="medium"
+                    ),
+                    "categoria": st.column_config.SelectboxColumn(
+                        texto_tabela("categoria"),
+                        options=list(traducoes_cadastro["categorias"].values()),
+                        width="small",
+                    ),
+                    "prioridade": st.column_config.SelectboxColumn(
+                        texto_tabela("prioridade"),
+                        options=list(traducoes_cadastro["prioridades"].values()),
+                        width="small",
+                    ),
+                    "total": st.column_config.NumberColumn(
+                        texto_tabela("total"), min_value=0, step=1, width="small"
+                    ),
+                    "possuo": st.column_config.NumberColumn(
+                        texto_tabela("possuo_manual"), min_value=0, step=1,
+                        width="small",
+                    ),
+                    "faltam": st.column_config.NumberColumn(
+                        texto_tabela("faltam"), width="small"
+                    ),
+                    "progresso": st.column_config.ProgressColumn(
+                        texto_tabela("progresso"),
+                        min_value=0,
+                        max_value=100,
+                        format="%.0f%%",
+                        width="small",
+                    ),
+                    "excluir": st.column_config.CheckboxColumn(
+                        texto_tabela("excluir"), width="small"
+                    ),
+                },
+            )
         if st.button(texto_tabela("salvar"), type="primary"):
             erros = []
+            ids_exclusao = []
+            atualizacoes = []
             for r in edited.itertuples():
                 if r.excluir:
-                    run("DELETE FROM colecao WHERE id=?", (int(r.id),))
+                    ids_exclusao.append(int(r.id))
                 elif r.total < 0 or r.possuo < 0:
                     erros.append(
                         texto_tabela(
                             "valores_negativos", idol=r.idol, bot=r.bot
                         )
                     )
-                elif r.possuo > r.total:
+                elif r.possuo + automaticas_por_id[int(r.id)] > r.total:
                     erros.append(
                         texto_tabela(
                             "possuo_maior_total", idol=r.idol, bot=r.bot
                         )
                     )
                 else:
-                    try:
-                        run("UPDATE colecao SET bot=?, grupo=?, idol=?, categoria=?, prioridade=?, "
-                            "total=?, possuo=?, image_url=? WHERE id=?",
-                            (r.bot, r.grupo, r.idol,
-                             traducoes_cadastro["categorias"].get(r.categoria, r.categoria),
-                             traducoes_cadastro["prioridades"].get(r.prioridade, r.prioridade),
-                             int(r.total), int(r.possuo), _url(r.image_url), int(r.id)))
-                    except psycopg2.IntegrityError:
-                        erros.append(
-                            texto_tabela(
-                                "duplicado", idol=r.idol, grupo=r.grupo, bot=r.bot
-                            )
+                    atualizacoes.append(
+                        (
+                            r.bot,
+                            r.grupo,
+                            r.idol,
+                            traducoes_cadastro["categorias"].get(
+                                r.categoria, r.categoria
+                            ),
+                            traducoes_cadastro["prioridades"].get(
+                                r.prioridade, r.prioridade
+                            ),
+                            int(r.total),
+                            int(r.possuo),
+                            int(r.id),
                         )
+                    )
+
+            if not erros and atualizacoes:
+                try:
+                    run_many(
+                        "UPDATE colecao SET bot=?, grupo=?, idol=?, categoria=?, "
+                        "prioridade=?, total=?, possuo=? WHERE id=?",
+                        atualizacoes,
+                    )
+                except psycopg2.IntegrityError:
+                    repeticoes = {}
+                    for atualizacao in atualizacoes:
+                        chave = atualizacao[:3]
+                        repeticoes[chave] = repeticoes.get(chave, 0) + 1
+                    for atualizacao in atualizacoes:
+                        bot, grupo, idol = atualizacao[:3]
+                        conflito = repeticoes[(bot, grupo, idol)] > 1
+                        if not conflito:
+                            conflito = not q(
+                                "SELECT id FROM colecao "
+                                "WHERE bot=? AND grupo=? AND idol=? AND id<>? LIMIT 1",
+                                (bot, grupo, idol, atualizacao[-1]),
+                            ).empty
+                        if conflito:
+                            erros.append(
+                                texto_tabela(
+                                    "duplicado", idol=idol, grupo=grupo, bot=bot
+                                )
+                            )
+                    if not erros:
+                        raise
             if erros:
                 for e in erros:
                     st.error(e)
+            elif ids_exclusao:
+                st.session_state["confirmar_exclusao_cards"] = ids_exclusao
+                dialog_confirmar_exclusao_cards()
             else:
                 st.rerun()
-        exportacao = q("SELECT * FROM colecao").rename(
-            columns=traducoes_tabela["colunas_exportadas"]
-        )
+        exportacao = df_all[
+            [
+                "id", "bot", "grupo", "idol", "categoria", "prioridade",
+                "total", "possuo", "possuo_auto", "possuo_total", "image_url",
+                "descricao_pt", "descricao_url", "descricao_versao",
+            ]
+        ].rename(columns=traducoes_tabela["colunas_exportadas"])
         st.download_button(
             texto_tabela("baixar_csv"),
-            exportacao.to_csv(index=False),
+            dataframe_para_csv_seguro(exportacao),
             "binderlog.csv",
             "text/csv",
         )
@@ -3061,20 +3766,32 @@ with tab_pendencias:
     c2.metric(texto_fotos("sem_foto_contagem", quantidade=sem_foto), sem_foto)
     c3.metric(texto_detalhe("eras"), len(eras_pendentes))
     c4.metric(texto_detalhe("eventos"), len(eventos_pendentes))
-    c5.metric("Repetidas", repetidas)
+    c5.metric(texto_painel("repetidas"), repetidas)
+
+    if card_ids and cartas_faltantes:
+        if st.button(
+            texto_painel("concluir_colecao"),
+            key="concluir_colecao_pendente",
+            width="content",
+        ):
+            st.session_state["confirmar_conclusao_ids"] = card_ids
+            dialog_confirmar_conclusao_colecao()
 
     if cartas_faltantes:
         st.subheader(texto_tabela("faltam"))
         faltantes = df_pendencias[df_pendencias["faltam"] > 0].copy()
         faltantes = ordenar(faltantes, "Mais cartas faltando")
+        faltantes["possuo"] = faltantes["possuo_total"]
         st.dataframe(
             faltantes[["bot", "grupo", "idol", "possuo", "total", "faltam", "prioridade"]],
             hide_index=True,
             width="stretch",
         )
         st.download_button(
-            "⬇️ Cartas faltantes",
-            faltantes[["bot", "grupo", "idol", "possuo", "total", "faltam", "prioridade"]].to_csv(index=False),
+            texto_painel("baixar_faltantes"),
+            dataframe_para_csv_seguro(
+                faltantes[["bot", "grupo", "idol", "possuo", "total", "faltam", "prioridade"]]
+            ),
             "cartas_faltantes.csv",
             "text/csv",
             key="download_cartas_faltantes",
@@ -3103,9 +3820,11 @@ with tab_pendencias:
             width="stretch",
         )
         st.download_button(
-            "⬇️ Eras pendentes",
-            eras_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
-                           texto_detalhe("nome_era"), texto_detalhe("diamantes_era")]].to_csv(index=False),
+            texto_painel("baixar_eras"),
+            dataframe_para_csv_seguro(
+                eras_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
+                               texto_detalhe("nome_era"), texto_detalhe("diamantes_era")]]
+            ),
             "eras_pendentes.csv",
             "text/csv",
             key="download_eras_pendentes",
@@ -3126,9 +3845,11 @@ with tab_pendencias:
             width="stretch",
         )
         st.download_button(
-            "⬇️ Eventos pendentes",
-            eventos_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
-                              texto_detalhe("nome_evento"), texto_detalhe("marcadores")]].to_csv(index=False),
+            texto_painel("baixar_eventos"),
+            dataframe_para_csv_seguro(
+                eventos_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
+                                  texto_detalhe("nome_evento"), texto_detalhe("marcadores")]]
+            ),
             "eventos_pendentes.csv",
             "text/csv",
             key="download_eventos_pendentes",
@@ -3137,7 +3858,7 @@ with tab_pendencias:
     if eras_pendentes.empty and eventos_pendentes.empty:
         st.success(texto_detalhe("nada_faltando"))
 
-    st.subheader("Histórico de conquistas")
+    st.subheader(texto_painel("historico_conquistas"))
     card_ids_historico = df_pendencias["id"].tolist()
     if card_ids_historico:
         historico = q(
@@ -3152,7 +3873,7 @@ with tab_pendencias:
         historico = pd.DataFrame()
 
     if historico.empty:
-        st.caption("Nenhuma conquista registrada ainda.")
+        st.caption(texto_painel("nenhuma_conquista"))
     else:
         historico["conquistada_em"] = pd.to_datetime(
             historico["conquistada_em"], utc=True

@@ -14,7 +14,7 @@ import requests
 import streamlit as st
 
 
-VERSAO_CACHE_PERFIL = 3
+VERSAO_CACHE_PERFIL = 4
 
 
 def _retry_after(headers, default):
@@ -307,7 +307,7 @@ def _extrair_integrantes(html):
     parser.feed(html)
     padrao = re.compile(
         r"(?:the group consists of|the group is made up of|members are|members include|"
-        r"consisting of)"
+        r"consisting of|the members are)"
         r"\s+(.+?)(?:\s+from\b|\s+under\b|[.!?]|$)",
         re.IGNORECASE,
     )
@@ -416,6 +416,11 @@ def _extrair_info_perfil(html, nomes, tipo):
             re.IGNORECASE,
         )
     fatos = []
+    nomes_normalizados = {
+        _normalizar_nome(nome)
+        for nome in nomes
+        if str(nome).strip()
+    }
     for sentenca in sentencas:
         if (
             sentenca != introducao
@@ -423,7 +428,12 @@ def _extrair_info_perfil(html, nomes, tipo):
             and padrao_fato.search(sentenca)
             and sentenca not in fatos
         ):
-            fatos.append(sentenca)
+            if tipo == "grupo":
+                fatos.append(sentenca)
+            else:
+                sentenca_normalizada = _normalizar_nome(sentenca)
+                if any(nome in sentenca_normalizada for nome in nomes_normalizados):
+                    fatos.append(sentenca)
     if tipo == "grupo":
         fatos = fatos[:8]
     else:
@@ -447,17 +457,33 @@ def _extrair_info_perfil(html, nomes, tipo):
             )
 
         fatos = sorted(enumerate(fatos), key=lambda item: (prioridade_fato(item[1]), item[0]))
-        fatos = [sentenca for _, sentenca in fatos[:6]]
+        fatos = [sentenca for _, sentenca in fatos[:5]]
 
-    partes = [introducao]
+    fatos_unicos = []
+    vistos = set()
+    for fato in fatos:
+        chave = re.sub(r"[^a-z0-9]", "", fato.casefold())
+        if chave and chave not in vistos:
+            vistos.add(chave)
+            fatos_unicos.append(fato)
+
+    partes_primeiro_paragrafo = [introducao]
     if tipo == "grupo" and estreia and estreia not in introducao:
-        partes.append(estreia)
-    texto_atual = " ".join(partes).casefold()
+        partes_primeiro_paragrafo.append(estreia)
+    texto_atual = " ".join(partes_primeiro_paragrafo).casefold()
+    partes_segundo_paragrafo = []
     if tipo == "grupo" and album and album.casefold() not in texto_atual:
-        partes.append(f"The debut album was *{album}*.")
-    partes.extend(fatos)
-    descricao = " ".join(parte.strip() for parte in partes if parte.strip())
-    descricao = re.sub(r"\s+", " ", descricao).strip()
+        partes_segundo_paragrafo.append(f"The debut album was *{album}*.")
+    partes_segundo_paragrafo.extend(fatos_unicos)
+    paragrafos = [
+        re.sub(r"\s+", " ", " ".join(
+            parte.strip() for parte in partes_primeiro_paragrafo if parte.strip()
+        ).strip()),
+        re.sub(r"\s+", " ", " ".join(
+            parte.strip() for parte in partes_segundo_paragrafo if parte.strip()
+        ).strip()),
+    ]
+    descricao = "\n\n".join(paragrafo for paragrafo in paragrafos if paragrafo)
     return {
         "descricao": descricao,
         "introducao": introducao,

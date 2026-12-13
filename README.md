@@ -5,10 +5,13 @@ Acompanhe o progresso da sua coleção de cards de K-pop nos bots do Discord **G
 ## O que o app faz
 
 - Cadastro de idols por bot, com total de cartas, quantidade que você tem e percentual de progresso.
+- Gerenciamento das coleções por bot, com exclusão da coleção completa em uma ação confirmada.
+- Exclusão de um grupo completo dentro de um bot, incluindo cards, eras e eventos associados, com confirmação.
 - Prioridade (Alta, Média ou Baixa) e categoria (Grupo, Solo ou Outro).
 - Cadastro de eras com nome, sigla e de 1 a 3 diamantes.
 - Cadastro de eventos com sigla automática, marcadores e ícone sugerido pelo nome.
 - Dados de eras e eventos independentes para cada card.
+- Progresso atualizado automaticamente: eras e eventos conquistados contam separadamente da quantidade manual e são somados ao total de cards possuídos, respeitando o limite cadastrado.
 - Destaque das três coleções mais avançadas de cada bot na página inicial.
 - Cards de grupo completo que buscam integrantes no KProfiles e mostram um bloco por pessoa, com eras, eventos e resumo individual.
 - Importação dos CSVs da **Garam** (*Bancodedados* e *Priolist*).
@@ -149,11 +152,11 @@ Para cards de grupo completo, somente são aceitas fotos identificadas com o nom
 
 A busca e a extração de dados do KProfiles ficam em `kprofiles.py`, separadas da interface e das demais integrações. O scraper se identifica no User-Agent e serializa as requisições, aguardando de 1,5 a 2,5 segundos entre elas. Se o site responder HTTP 429, respeita `Retry-After` ou pausa por uma hora. Diante de HTTP 403, pausa por seis horas (ou pelo prazo informado pelo site) e interrompe a busca em lote. O controle de ritmo e as pausas são compartilhados entre sessões no mesmo processo do Streamlit.
 
-Ao abrir os detalhes de um card, o BinderLog apresenta a imagem ao lado do resumo e consulta o perfil correspondente no KProfiles. A busca considera o nome e o grupo do card e verifica se a apresentação do perfil confirma esse contexto. Se não confirmar, o perfil é descartado para evitar mostrar uma descrição possivelmente errada.
+Ao abrir os detalhes de um card, o BinderLog apresenta a imagem ao lado do resumo. Para resumos, consulta primeiro o catálogo local `data/resumos_idols.json`; se não houver uma correspondência confiável, busca o perfil no KProfiles e verifica se a apresentação confirma o nome e o grupo. Se não confirmar, o perfil é descartado para evitar mostrar uma descrição possivelmente errada. O catálogo local contém textos em inglês, que seguem o fluxo de tradução do app.
 
-Resumos antigos são atualizados ao abrir o card. Se a atualização falhar, o texto antigo não é mostrado. Os resumos são organizados em parágrafos: apresentação, integrantes e estreia dos grupos; para idols, apresentação e fatos biográficos ou de carreira relevantes encontrados no perfil.
+Quando existe um resumo local para o card, ele substitui um resumo anteriormente obtido do KProfiles. Resumos antigos são atualizados ao abrir o card. Se a atualização falhar, o texto antigo não é mostrado. Os resumos são organizados em parágrafos: apresentação, integrantes e estreia dos grupos; para idols, apresentação e fatos biográficos ou de carreira relevantes.
 
-Nos cards de grupo completo, os resumos dos integrantes são carregados individualmente pelo botão de cada pessoa, evitando muitas consultas ao abrir um card. O texto público do perfil é enviado ao serviço MyMemory para tradução para português brasileiro e salvo no banco. Os parágrafos são mantidos, e textos longos são enviados em trechos para respeitar o limite por consulta.
+Nos cards de grupo completo, os resumos dos integrantes são apresentados individualmente. Quando um perfil não está no catálogo local, ele é carregado pelo botão de cada pessoa, evitando muitas consultas ao abrir o card. O texto público do perfil é enviado ao serviço MyMemory para tradução para português brasileiro e salvo no banco. Os parágrafos são mantidos, e textos longos são enviados em trechos para respeitar o limite por consulta.
 
 As traduções são espaçadas e trechos já traduzidos são reutilizados. Se o serviço responder com HTTP 429, novas traduções aguardam o prazo informado ou uma hora. Quando a tradução falha após a busca do perfil, o texto original em inglês continua visível na sessão. A busca respeita o limitador e as pausas do KProfiles; em caso de indisponibilidade, o app mostra um aviso e aguarda antes de tentar novamente.
 
@@ -161,12 +164,11 @@ As fotos têm direitos autorais dos respectivos donos. O app só guarda o link p
 
 ## Testes e validação
 
-Este projeto ainda não inclui uma suíte de testes automatizados nem uma rotina de validação contínua no GitHub Actions.
-
-Para verificar a sintaxe dos arquivos Python, com o ambiente virtual ativado, execute:
+Execute a validação dos utilitários e a compilação dos arquivos com:
 
 ```bash
-python -m compileall -q index.py kprofiles.py
+python -m unittest discover -s tests -v
+python -m compileall -q index.py kprofiles.py binderlog_utils.py local_summaries.py
 ```
 
 Esse comando verifica apenas a sintaxe. Ele não testa o login com Google, a conexão e as permissões do PostgreSQL, o isolamento entre contas nem os fluxos de importação, exportação ou busca de fotos. Para validar esses recursos, configure o OAuth e o banco conforme as instruções acima e teste o app em execução.
