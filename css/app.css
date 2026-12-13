@@ -301,14 +301,14 @@ a {color: var(--accent)}
 .lbl {font-size:11px; letter-spacing:.17em; color:var(--muted); font-weight:750; margin-bottom:10px}
 
 .hero {
-    display:grid; grid-template-columns:1fr auto; gap:18px 26px; align-items:center;
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px 26px; align-items:center;
     padding:30px 34px; margin:10px 0 30px; border-radius:26px;
     border:1px solid var(--line-strong);
     background:var(--hero-bg);
     box-shadow:0 20px 60px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.05);
 }
 .hero .big {
-    font-size:clamp(52px,7vw,76px); font-weight:820; line-height:.95;
+    font-size:clamp(48px,7vw,68px); font-weight:820; line-height:.95;
     background:var(--hero-title-gradient);
     -webkit-background-clip:text; background-clip:text; color:transparent;
 }
@@ -421,6 +421,10 @@ button[kind="secondary"] {
 button[kind="secondary"]:hover {border-color:var(--line-strong) !important; background:var(--panel-raised) !important}
 button:disabled {opacity:.42 !important}
 button p {color:inherit !important}
+:where(a, button, input, textarea, select, [role="tab"], [role="button"], [tabindex]):focus-visible {
+    outline:3px solid var(--accent) !important;
+    outline-offset:3px;
+}
 
 [data-testid="stSelectbox"] [role="group"] {
     border:1px solid var(--line-strong) !important;
@@ -773,10 +777,13 @@ button p {color:inherit !important}
         flex:1 1 100% !important; width:100% !important; min-width:100% !important
     }
     .st-key-app_header [data-testid="stHorizontalBlock"]:has(.ttl) {
-        flex-wrap:wrap !important; gap:.5rem !important
+        flex-wrap:nowrap !important; gap:.55rem !important
     }
-    .st-key-app_header [data-testid="stHorizontalBlock"]:has(.ttl) > [data-testid="stColumn"] {
-        flex:1 1 100% !important; width:100% !important; min-width:100% !important
+    .st-key-app_header [data-testid="stHorizontalBlock"]:has(.ttl) > [data-testid="stColumn"]:first-child {
+        flex:0 1 44% !important; width:44% !important; min-width:0 !important
+    }
+    .st-key-app_header [data-testid="stHorizontalBlock"]:has(.ttl) > [data-testid="stColumn"]:last-child {
+        flex:1 1 56% !important; width:56% !important; min-width:0 !important
     }
     .st-key-app_header [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(3)) {
         flex-wrap:nowrap !important; gap:.5rem !important
@@ -789,6 +796,33 @@ button p {color:inherit !important}
     }
     .st-key-app_header [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(3)) > [data-testid="stColumn"]:last-child {
         flex:0 0 84px !important; width:84px !important; min-width:84px !important
+    }
+    .st-key-app_header .ttl {gap:9px}
+    .st-key-app_header .logo {
+        width:40px;
+        height:40px;
+        border-radius:13px;
+        font-size:20px;
+    }
+    .st-key-app_header .ttl b {font-size:18px}
+    .st-key-app_header .ttl .mut {
+        display:block;
+        overflow:hidden;
+        text-overflow:ellipsis;
+        white-space:nowrap;
+        font-size:10px;
+    }
+    .st-key-app_header [data-testid="stBaseButton-primary"] {
+        height:48px;
+        min-height:48px;
+        padding:4px 8px;
+        font-size:12px;
+        line-height:1.15;
+        white-space:normal !important;
+    }
+    .st-key-app_header [data-testid="stBaseButton-primary"] p {
+        white-space:normal !important;
+        overflow-wrap:anywhere;
     }
     [class*="st-key-cards_row_"] [data-testid="stHorizontalBlock"] {
         flex-wrap:wrap !important; gap:.7rem !important
@@ -824,7 +858,8 @@ button p {color:inherit !important}
         padding:2px;
         overflow-x:auto;
     }
-    .hero {grid-template-columns:minmax(0,1fr) auto; gap:10px; padding:18px; margin-bottom:22px}
+    .hero {grid-template-columns:minmax(0,1fr); gap:12px; padding:18px; margin-bottom:22px}
+    .hero .ring {display:none}
     .pill {display:none}
     .ph {height:clamp(145px,42vw,185px)}
     .detail-photo {height:clamp(240px,90vw,340px); margin:0 auto}
@@ -840,6 +875,62 @@ button p {color:inherit !important}
     .hero {padding:20px; border-radius:20px}
     .ring:not(.sm) {--s:72px}
     [data-testid="stTabs"] [role="tab"] {padding:0 10px; font-size:12px}
+}
+@media (max-width: 480px) {
+    [class*="st-key-cards_row_"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+        flex:1 1 100% !important;
+        width:100% !important;
+        min-width:100% !important;
+    }
+    [data-testid="stTabs"] [role="tablist"] {
+        gap:4px;
+        padding:4px;
+    }
+    [data-testid="stTabs"] [role="tab"] {
+        height:44px;
+        padding:0 6px;
+        font-size:11px;
+    }
+    [class*="st-key-card_"] [data-testid="stHorizontalBlock"] {
+        grid-template-columns:44px minmax(58px,1fr) 44px 44px;
+        gap:8px;
+        padding:2px 12px 0;
+    }
+    [class*="st-key-card_"] button {
+        width:44px;
+        height:44px;
+        min-height:44px;
+    }
+    [class*="st-key-card_"] .ring.sm {
+        --s:44px;
+    }
+}
+@media (max-width: 375px) {
+    .st-key-app_header [data-testid="stHorizontalBlock"]:has(.ttl) {
+        flex-wrap:wrap !important;
+    }
+    .st-key-app_header [data-testid="stHorizontalBlock"]:has(.ttl) > [data-testid="stColumn"] {
+        flex:1 1 100% !important;
+        width:100% !important;
+        min-width:100% !important;
+    }
+    .st-key-app_header [data-testid="stHorizontalBlock"]:has(.ttl) > [data-testid="stColumn"]:first-child {
+        min-height:48px;
+    }
+    .st-key-app_header [data-testid="stBaseButton-primary"],
+    .st-key-app_header [data-testid="stBaseButton-primary"] p {
+        white-space:nowrap !important;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior:auto !important;
+        animation-duration:.01ms !important;
+        animation-iteration-count:1 !important;
+        transition-duration:.01ms !important;
+    }
 }
 
 /* BinderLog palette: Midnight Holo (dark) */
