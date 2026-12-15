@@ -23,6 +23,7 @@ from binderlog_utils import (
     parse_garam,
     quantidade_faltante,
     quantidade_possuidas,
+    progresso_colecao,
     url_imagem_segura,
 )
 from local_summaries import buscar_resumo_local
@@ -128,9 +129,9 @@ TRADUCOES_NAVEGACAO = {
         "Español": "PROGRESO GENERAL",
     },
     "cartas_coletadas": {
-        "Português (Brasil)": "{possuidas} de {total} cartas coletadas",
-        "English": "{possuidas} of {total} cards collected",
-        "Español": "{possuidas} de {total} cartas reunidas",
+        "Português (Brasil)": "{possuidas} de {total} itens da coleção",
+        "English": "{possuidas} of {total} collection items",
+        "Español": "{possuidas} de {total} elementos de la colección",
     },
     "colecoes_avancadas": {
         "Português (Brasil)": "Coleções mais avançadas por bot",
@@ -141,6 +142,11 @@ TRADUCOES_NAVEGACAO = {
         "Português (Brasil)": "cartas",
         "English": "cards",
         "Español": "cartas",
+    },
+    "itens": {
+        "Português (Brasil)": "itens",
+        "English": "items",
+        "Español": "elementos",
     },
     "contagem_automatica_card": {
         "Português (Brasil)": "+{quantidade} automática(s)",
@@ -153,9 +159,9 @@ TRADUCOES_NAVEGACAO = {
         "Español": "Ajusta solo la cantidad manual; las eras y eventos se cambian en los detalles.",
     },
     "conquista_conta_progresso": {
-        "Português (Brasil)": "Cada era ou evento conquistado soma 1 automaticamente ao progresso, sem alterar a quantidade manual.",
-        "English": "Each completed era or event adds 1 to progress automatically without changing the manual count.",
-        "Español": "Cada era o evento completado suma 1 automáticamente al progreso, sin cambiar la cantidad manual.",
+        "Português (Brasil)": "Cada era ou evento conquistado soma 1 ao progresso. Registros ainda não conquistados permanecem pendentes e impedem a coleção de chegar a 100%.",
+        "English": "Each completed era or event adds 1 to progress. Uncompleted records remain pending and keep the collection below 100%.",
+        "Español": "Cada era o evento completado suma 1 al progreso. Los registros sin completar siguen pendientes e impiden que la colección llegue al 100%.",
     },
     "bots": {
         "Português (Brasil)": "BOTS",
@@ -726,7 +732,7 @@ TRADUCOES_NAVEGACAO = {
             "idol": "Idol",
             "total": "Total",
             "possuo": "Tenho",
-            "faltam": "Faltam",
+            "faltam": "Faltam cartas",
             "progresso": "Progresso",
             "url_foto": "URL da foto",
             "excluir": "Excluir",
@@ -734,7 +740,9 @@ TRADUCOES_NAVEGACAO = {
             "automatico": "Auto (eras/eventos)",
             "possuo_auto": "Eras/eventos conquistados",
             "possuo_total": "Tenho (total)",
-            "progresso_automatico": "Eras/eventos conquistados também contam para o progresso, até o limite do total.",
+            "total_progresso": "Total geral",
+            "faltam_total": "Pendências gerais",
+            "progresso_automatico": "Eras e eventos conquistados somam ao progresso; registros pendentes também entram no total geral.",
             "confirmar_exclusao_titulo": "Confirmar exclusão",
             "confirmar_exclusao_cards": "Excluir {quantidade} card(s)? Essa ação não pode ser desfeita.",
             "confirmar_exclusao": "Excluir selecionados",
@@ -768,7 +776,7 @@ TRADUCOES_NAVEGACAO = {
             "idol": "Idol",
             "total": "Total",
             "possuo": "Owned",
-            "faltam": "Remaining",
+            "faltam": "Cards remaining",
             "progresso": "Progress",
             "url_foto": "Image URL",
             "excluir": "Delete",
@@ -776,7 +784,9 @@ TRADUCOES_NAVEGACAO = {
             "automatico": "Auto (eras/events)",
             "possuo_auto": "Completed eras/events",
             "possuo_total": "Owned (total)",
-            "progresso_automatico": "Completed eras/events also count toward progress, up to the total.",
+            "total_progresso": "Overall total",
+            "faltam_total": "Overall remaining",
+            "progresso_automatico": "Completed eras/events add to progress; pending records are also included in the overall total.",
             "confirmar_exclusao_titulo": "Confirm deletion",
             "confirmar_exclusao_cards": "Delete {quantidade} card(s)? This cannot be undone.",
             "confirmar_exclusao": "Delete selected",
@@ -810,7 +820,7 @@ TRADUCOES_NAVEGACAO = {
             "idol": "Ídolo",
             "total": "Total",
             "possuo": "Tengo",
-            "faltam": "Pendientes",
+            "faltam": "Tarjetas pendientes",
             "progresso": "Progreso",
             "url_foto": "URL de la imagen",
             "excluir": "Eliminar",
@@ -818,7 +828,9 @@ TRADUCOES_NAVEGACAO = {
             "automatico": "Auto (eras/eventos)",
             "possuo_auto": "Eras/eventos completados",
             "possuo_total": "Tengo (total)",
-            "progresso_automatico": "Las eras/eventos completados también cuentan para el progreso, hasta el total.",
+            "total_progresso": "Total general",
+            "faltam_total": "Pendientes generales",
+            "progresso_automatico": "Las eras/eventos completados suman al progreso; los registros pendientes también se incluyen en el total general.",
             "confirmar_exclusao_titulo": "Confirmar eliminación",
             "confirmar_exclusao_cards": "¿Eliminar {quantidade} tarjeta(s)? Esta acción no se puede deshacer.",
             "confirmar_exclusao": "Eliminar seleccionadas",
@@ -2209,7 +2221,10 @@ def ordenar(df, ordem):
     elif ordem == "Maior progresso":
         df = df.sort_values(["progresso", "_nome"], ascending=[False, True])
     elif ordem == "Mais cartas faltando":
-        df = df.sort_values(["faltam", "_nome"], ascending=[False, True])
+        coluna_faltantes = (
+            "faltam_total" if "faltam_total" in df.columns else "faltam"
+        )
+        df = df.sort_values([coluna_faltantes, "_nome"], ascending=[False, True])
     else:
         ordem_p = {p: i for i, p in enumerate(PRIORIDADES)}
         df["_p"] = df["prioridade"].map(ordem_p)
@@ -2834,24 +2849,34 @@ if st.session_state.pop("tabela_alteracoes_salvas", False):
 df_all = q(
     "SELECT c.id, c.bot, c.grupo, c.idol, c.categoria, c.prioridade, c.total, c.possuo, "
     "COALESCE(e.conquistadas, 0) + COALESCE(v.conquistados, 0) AS possuo_auto, "
+    "COALESCE(e.pendentes, 0) + COALESCE(v.pendentes, 0) AS pendencias_registros, "
     "c.image_url, c.descricao_pt, c.descricao_url, c.descricao_versao "
     "FROM colecao c "
-    "LEFT JOIN (SELECT colecao_id, COUNT(*) AS conquistadas FROM colecao_eras "
-    "WHERE conquistada=TRUE GROUP BY colecao_id) e ON e.colecao_id=c.id "
-    "LEFT JOIN (SELECT colecao_id, COUNT(*) AS conquistados FROM colecao_eventos "
-    "WHERE conquistada=TRUE GROUP BY colecao_id) v ON v.colecao_id=c.id"
+    "LEFT JOIN (SELECT colecao_id, "
+    "COUNT(*) FILTER (WHERE conquistada=TRUE OR diamantes>=3) AS conquistadas, "
+    "COUNT(*) FILTER (WHERE conquistada IS DISTINCT FROM TRUE AND diamantes<3) AS pendentes "
+    "FROM colecao_eras GROUP BY colecao_id) e ON e.colecao_id=c.id "
+    "LEFT JOIN (SELECT colecao_id, "
+    "COUNT(*) FILTER (WHERE conquistada=TRUE) AS conquistados, "
+    "COUNT(*) FILTER (WHERE conquistada IS DISTINCT FROM TRUE) AS pendentes "
+    "FROM colecao_eventos GROUP BY colecao_id) v ON v.colecao_id=c.id"
 )
+df_all["total_progresso"] = df_all["total"] + df_all["pendencias_registros"]
 df_all["possuo_total"] = [
     quantidade_possuidas(row.total, row.possuo, row.possuo_auto)
     for row in df_all.itertuples()
 ]
-df_all["progresso"] = (
-    df_all["possuo_total"] / df_all["total"].where(df_all["total"] > 0) * 100
-).fillna(0)
+df_all["progresso"] = [
+    progresso_colecao(row.total, row.possuo_total, row.pendencias_registros)
+    for row in df_all.itertuples()
+]
 df_all["faltam"] = [
     quantidade_faltante(row.total, row.possuo, row.possuo_auto)
     for row in df_all.itertuples()
 ]
+df_all["faltam_total"] = (
+    df_all["total_progresso"] - df_all["possuo_total"]
+).clip(lower=0)
 df_all["url_foto"] = df_all["image_url"].map(_url)
 ORDENS = ["Idol (A–Z)", "Grupo (A–Z)", "Menor progresso", "Maior progresso",
           "Mais cartas faltando", "Prioridade"]
@@ -3300,7 +3325,7 @@ def renderizar_cabecalho(tot_g, pos_g, nome_conta, email_conta, foto_conta):
 
 
 renderizar_cabecalho(
-    int(df_all["total"].sum()),
+    int(df_all["total_progresso"].sum()),
     int(df_all["possuo_total"].sum()),
     st.session_state["authenticated_user_name"],
     st.session_state["authenticated_user_email"],
@@ -3334,7 +3359,10 @@ if aba_deve_renderizar(tab_painel):
             sel = st.session_state["bot_sel"]
             bot_todos = texto_painel("todos")
             base_df = df_all if sel == bot_todos else df_all[df_all["bot"] == sel]
-            t, p = int(base_df["total"].sum()), int(base_df["possuo_total"].sum())
+            t, p = (
+                int(base_df["total_progresso"].sum()),
+                int(base_df["possuo_total"].sum()),
+            )
             v = pct(p, t)
             st.markdown(
                 f'<div class="hero"><div><div class="lbl">{texto_painel("progresso_geral")}</div>'
@@ -3351,7 +3379,7 @@ if aba_deve_renderizar(tab_painel):
                 destaques = (
                     df_all[df_all["bot"] == bot]
                     .sort_values(
-                        ["progresso", "faltam", "idol"],
+                        ["progresso", "faltam_total", "idol"],
                         ascending=[False, True, True],
                         kind="stable",
                     )
@@ -3373,7 +3401,7 @@ if aba_deve_renderizar(tab_painel):
                             st.progress(progresso / 100)
                             st.caption(
                                 f"{progresso:.0f}% · {int(destaque.possuo_total)} / "
-                                f"{int(destaque.total)} {texto_painel('cartas')}"
+                                f"{int(destaque.total_progresso)} {texto_painel('itens')}"
                             )
 
             esq, dir_ = st.columns([1, 3], gap="large")
@@ -3391,7 +3419,10 @@ if aba_deve_renderizar(tab_painel):
                 with st.container(key="botes"):
                     for b in bots_ord:
                         sub = df_all if b == bot_todos else df_all[df_all["bot"] == b]
-                        vb = pct(sub["possuo_total"].sum(), sub["total"].sum())
+                        vb = pct(
+                            sub["possuo_total"].sum(),
+                            sub["total_progresso"].sum(),
+                        )
                         st.button(
                             f"{b}  ·  {texto_painel('idols_contagem', quantidade=len(sub))}",
                             key=f"bot_{b}",
@@ -3455,9 +3486,9 @@ if aba_deve_renderizar(tab_painel):
                 if prios:
                     vis = vis[vis["prioridade"].isin(prios)]
                 if status_visivel == texto_painel("status_incompletos"):
-                    vis = vis[vis["faltam"] > 0]
+                    vis = vis[vis["faltam_total"] > 0]
                 elif status_visivel == texto_painel("status_concluidos"):
-                    vis = vis[vis["faltam"] <= 0]
+                    vis = vis[vis["faltam_total"] <= 0]
                 elif status_visivel == texto_painel("status_sem_foto"):
                     vis = vis[vis["url_foto"].isna()]
                 vis = ordenar(vis, ordem)
@@ -3502,7 +3533,7 @@ if aba_deve_renderizar(tab_painel):
                                         help=texto_painel("ajuste_manual_card"),
                                     )
                                     c2.markdown(
-                                        f'<div class="cnt">{int(r.possuo_total)}/{int(r.total)}</div>'
+                                        f'<div class="cnt">{int(r.possuo_total)}/{int(r.total_progresso)}</div>'
                                         + (
                                             f'<div class="cnt-auto">{texto_painel("contagem_automatica_card", quantidade=int(r.possuo_auto))}</div>'
                                             if r.possuo_auto
@@ -3605,7 +3636,8 @@ if aba_deve_renderizar(tab_tabela):
             df_editor = df[
                 [
                     "id", "bot", "grupo", "idol", "categoria", "prioridade",
-                    "total", "possuo", "possuo_auto", "faltam", "progresso", "excluir",
+                    "total", "total_progresso", "possuo", "possuo_auto",
+                    "faltam", "faltam_total", "progresso", "excluir",
                 ]
             ]
             with st.container(key="collection_table"):
@@ -3615,7 +3647,10 @@ if aba_deve_renderizar(tab_tabela):
                     width="stretch",
                     height=min(620, max(260, 42 * (len(df_editor) + 1))),
                     key=f"collection_table_editor_{assinatura_dataframe(df_editor)}",
-                    disabled=["id", "possuo_auto", "faltam", "progresso"],
+                    disabled=[
+                        "id", "total_progresso", "possuo_auto", "faltam",
+                        "faltam_total", "progresso",
+                    ],
                     column_config={
                         "id": None,
                         "bot": st.column_config.SelectboxColumn(
@@ -3640,6 +3675,9 @@ if aba_deve_renderizar(tab_tabela):
                         "total": st.column_config.NumberColumn(
                             texto_tabela("total"), min_value=0, step=1, width="small"
                         ),
+                        "total_progresso": st.column_config.NumberColumn(
+                            texto_tabela("total_progresso"), width="small"
+                        ),
                         "possuo": st.column_config.NumberColumn(
                             texto_tabela("possuo_manual"), min_value=0, step=1,
                             width="small",
@@ -3649,6 +3687,9 @@ if aba_deve_renderizar(tab_tabela):
                         ),
                         "faltam": st.column_config.NumberColumn(
                             texto_tabela("faltam"), width="small"
+                        ),
+                        "faltam_total": st.column_config.NumberColumn(
+                            texto_tabela("faltam_total"), width="small"
                         ),
                         "progresso": st.column_config.ProgressColumn(
                             texto_tabela("progresso"),
@@ -3923,6 +3964,7 @@ if aba_deve_renderizar(tab_pendencias):
                 "e.diamantes AS quantidade "
                 "FROM colecao_eras e JOIN colecao c ON c.id=e.colecao_id "
                 "WHERE e.colecao_id = ANY(?) AND e.conquistada=FALSE "
+                "AND e.diamantes<3 "
                 "UNION ALL "
                 "SELECT 'evento' AS tipo, e.id, c.bot, c.grupo, c.idol, e.nome, "
                 "e.marcadores AS quantidade "
