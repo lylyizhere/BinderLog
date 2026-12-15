@@ -1,3 +1,6 @@
+import copy
+import inspect
+import io
 import os
 import re
 import time
@@ -924,6 +927,8 @@ TRADUCOES_NAVEGACAO = {
             "bot": "Bot",
             "bancodedados": "Bancodedados (.csv)",
             "priolist": "Priolist (.csv) — opcional",
+            "arquivo_preservado": "Arquivo mantido nesta sessão: {nome}",
+            "limpar_arquivos": "Limpar arquivos carregados",
             "previa": "Prévia da importação",
             "linhas_prontas": "{quantidade} linhas lidas",
             "avisos_csv": "⚠️ {quantidade} aviso(s) na leitura do CSV",
@@ -947,6 +952,8 @@ TRADUCOES_NAVEGACAO = {
             "bot": "Bot",
             "bancodedados": "Bancodedados (.csv)",
             "priolist": "Priolist (.csv) — optional",
+            "arquivo_preservado": "File kept for this session: {nome}",
+            "limpar_arquivos": "Clear uploaded files",
             "previa": "Import preview",
             "linhas_prontas": "{quantidade} rows read",
             "avisos_csv": "⚠️ {quantidade} CSV warning(s)",
@@ -970,6 +977,8 @@ TRADUCOES_NAVEGACAO = {
             "bot": "Bot",
             "bancodedados": "Bancodedados (.csv)",
             "priolist": "Priolist (.csv) — opcional",
+            "arquivo_preservado": "Archivo conservado en esta sesión: {nome}",
+            "limpar_arquivos": "Borrar archivos cargados",
             "previa": "Vista previa de la importación",
             "linhas_prontas": "{quantidade} filas leídas",
             "avisos_csv": "⚠️ {quantidade} aviso(s) en el CSV",
@@ -1264,6 +1273,58 @@ def texto_fotos(chave, **valores):
 def texto_importacao(chave, **valores):
     idioma = st.session_state.get("idioma_interface", IDIOMAS[0])
     return TRADUCOES_NAVEGACAO["importacao"][idioma][chave].format(**valores)
+
+
+def preservar_estado_abas():
+    estado = st.session_state.setdefault("_estado_widgets_abas", {})
+    prefixos = (
+        "p_",
+        "t_",
+        "f_",
+        "pendencias_",
+        "bot_imp",
+        "collection_table_editor_",
+    )
+    for chave in st.session_state:
+        if chave.startswith(prefixos) and chave not in {"f_banco", "f_prio"}:
+            estado[chave] = copy.deepcopy(st.session_state[chave])
+    st.session_state["_estado_widgets_abas"] = estado
+
+
+def restaurar_estado_aba(prefixos):
+    estado = st.session_state.get("_estado_widgets_abas", {})
+    for chave, valor in estado.items():
+        if chave.startswith(prefixos) and chave not in st.session_state:
+            st.session_state[chave] = valor
+
+
+def criar_abas(rotulos):
+    callback = inspect.signature(st.tabs).parameters.get("on_change")
+    if callback and "WidgetCallback" in str(callback.annotation):
+        return st.tabs(rotulos, on_change=preservar_estado_abas)
+    return st.tabs(rotulos)
+
+
+def aba_deve_renderizar(aba):
+    return getattr(aba, "open", None) is not False
+
+
+def recuperar_csv_enviado(arquivo, chave):
+    if arquivo is not None:
+        st.session_state[chave] = (arquivo.name, arquivo.getvalue())
+        return arquivo, False
+    arquivo_preservado = st.session_state.get(chave)
+    if arquivo_preservado is None:
+        return None, False
+    return io.BytesIO(arquivo_preservado[1]), True
+
+
+def limpar_csv_preservado():
+    st.session_state.pop("_csv_banco_preservado", None)
+    st.session_state.pop("_csv_prio_preservado", None)
+    st.session_state["_csv_upload_generation"] = (
+        st.session_state.get("_csv_upload_generation", 0) + 1
+    )
 
 
 def texto_sistema(chave, **valores):
@@ -3248,7 +3309,7 @@ renderizar_cabecalho(
 if st.session_state.pop("abrir_adicionar_colecao", False):
     dialog_adicionar()
 
-tab_painel, tab_tabela, tab_fotos, tab_pendencias, tab_imp = st.tabs(
+tab_painel, tab_tabela, tab_fotos, tab_pendencias, tab_imp = criar_abas(
     [
         texto_navegacao("aba_painel"),
         texto_navegacao("aba_tabela"),
@@ -3259,857 +3320,900 @@ tab_painel, tab_tabela, tab_fotos, tab_pendencias, tab_imp = st.tabs(
 )
 
 # ---------------------------------------------------------------- Painel
-with tab_painel:
-    if df_all.empty:
-        st.info(texto_painel("painel_vazio"))
-        if st.button(texto_navegacao("adicionar_idol_bot"), type="primary"):
-            dialog_adicionar()
-    else:
-        bots_ord = [texto_painel("todos")] + sorted(df_all["bot"].unique())
-        if st.session_state.get("bot_sel") not in bots_ord:
-            st.session_state["bot_sel"] = texto_painel("todos")
-        sel = st.session_state["bot_sel"]
-        bot_todos = texto_painel("todos")
-        base_df = df_all if sel == bot_todos else df_all[df_all["bot"] == sel]
-        t, p = int(base_df["total"].sum()), int(base_df["possuo_total"].sum())
-        v = pct(p, t)
-        st.markdown(
-            f'<div class="hero"><div><div class="lbl">{texto_painel("progresso_geral")}</div>'
-            f'<div class="big">{v:.0f}%</div>'
-            f'<div class="sub">{texto_painel("cartas_coletadas", possuidas=p, total=t)}'
-            f'</div></div>{ring(v)}{barra(v)}</div>',
-            unsafe_allow_html=True,
-        )
+if aba_deve_renderizar(tab_painel):
+    restaurar_estado_aba("p_")
+    with tab_painel:
+        if df_all.empty:
+            st.info(texto_painel("painel_vazio"))
+            if st.button(texto_navegacao("adicionar_idol_bot"), type="primary"):
+                dialog_adicionar()
+        else:
+            bots_ord = [texto_painel("todos")] + sorted(df_all["bot"].unique())
+            if st.session_state.get("bot_sel") not in bots_ord:
+                st.session_state["bot_sel"] = texto_painel("todos")
+            sel = st.session_state["bot_sel"]
+            bot_todos = texto_painel("todos")
+            base_df = df_all if sel == bot_todos else df_all[df_all["bot"] == sel]
+            t, p = int(base_df["total"].sum()), int(base_df["possuo_total"].sum())
+            v = pct(p, t)
+            st.markdown(
+                f'<div class="hero"><div><div class="lbl">{texto_painel("progresso_geral")}</div>'
+                f'<div class="big">{v:.0f}%</div>'
+                f'<div class="sub">{texto_painel("cartas_coletadas", possuidas=p, total=t)}'
+                f'</div></div>{ring(v)}{barra(v)}</div>',
+                unsafe_allow_html=True,
+            )
 
-        st.subheader(texto_painel("colecoes_avancadas"))
-        bots_com_colecao = sorted(df_all["bot"].dropna().unique())
-        for bot in bots_com_colecao:
-            st.markdown(f"### {esc(bot)}")
-            destaques = (
-                df_all[df_all["bot"] == bot]
-                .sort_values(
-                    ["progresso", "faltam", "idol"],
-                    ascending=[False, True, True],
-                    kind="stable",
+            st.subheader(texto_painel("colecoes_avancadas"))
+            bots_com_colecao = sorted(df_all["bot"].dropna().unique())
+            for bot in bots_com_colecao:
+                st.markdown(f"### {esc(bot)}")
+                destaques = (
+                    df_all[df_all["bot"] == bot]
+                    .sort_values(
+                        ["progresso", "faltam", "idol"],
+                        ascending=[False, True, True],
+                        kind="stable",
+                    )
+                    .head(3)
                 )
-                .head(3)
-            )
-            colunas_colecoes = st.columns(3, gap="medium")
-            for coluna, destaque in zip(colunas_colecoes, destaques.itertuples()):
-                with coluna:
-                    with st.container(border=True):
-                        nome = (
-                            destaque.grupo
-                            if destaque.idol == GRUPO_COMPLETO
-                            else destaque.idol
-                        )
-                        if destaque.idol != GRUPO_COMPLETO and destaque.grupo:
-                            nome = f"{nome} · {destaque.grupo}"
-                        progresso = max(0.0, min(100.0, float(destaque.progresso)))
-                        st.markdown(f"**{esc(nome)}**")
-                        st.progress(progresso / 100)
-                        st.caption(
-                            f"{progresso:.0f}% · {int(destaque.possuo_total)} / "
-                            f"{int(destaque.total)} {texto_painel('cartas')}"
-                        )
+                colunas_colecoes = st.columns(3, gap="medium")
+                for coluna, destaque in zip(colunas_colecoes, destaques.itertuples()):
+                    with coluna:
+                        with st.container(border=True):
+                            nome = (
+                                destaque.grupo
+                                if destaque.idol == GRUPO_COMPLETO
+                                else destaque.idol
+                            )
+                            if destaque.idol != GRUPO_COMPLETO and destaque.grupo:
+                                nome = f"{nome} · {destaque.grupo}"
+                            progresso = max(0.0, min(100.0, float(destaque.progresso)))
+                            st.markdown(f"**{esc(nome)}**")
+                            st.progress(progresso / 100)
+                            st.caption(
+                                f"{progresso:.0f}% · {int(destaque.possuo_total)} / "
+                                f"{int(destaque.total)} {texto_painel('cartas')}"
+                            )
 
-        esq, dir_ = st.columns([1, 3], gap="large")
-        with esq:
-            st.markdown(
-                f'<div class="lbl">{texto_painel("bots")}</div>',
-                unsafe_allow_html=True,
-            )
-            if st.button(
-                texto_painel("gerenciar_colecoes"),
-                key="gerenciar_colecoes",
-                width="stretch",
-            ):
-                dialog_gerenciar_colecoes()
-            with st.container(key="botes"):
-                for b in bots_ord:
-                    sub = df_all if b == bot_todos else df_all[df_all["bot"] == b]
-                    vb = pct(sub["possuo_total"].sum(), sub["total"].sum())
-                    st.button(
-                        f"{b}  ·  {texto_painel('idols_contagem', quantidade=len(sub))}",
-                        key=f"bot_{b}",
-                        width="stretch",
-                        type="primary" if b == sel else "secondary",
-                        on_click=selecionar_bot,
-                        args=(b,),
-                    )
-                    st.markdown(
-                        f'<div>{barra(vb)}<div class="brow"><span>'
-                        f'{texto_painel("progresso")}</span><b>{vb:.0f}%</b></div></div>',
-                        unsafe_allow_html=True,
-                    )
-        with dir_:
-            f1, f2, f3 = st.columns([3, 2, 2])
-            busca = f1.text_input(
-                texto_painel("buscar"),
-                placeholder=texto_painel("buscar_idol_grupo"),
-                label_visibility="collapsed",
-                key="p_busca",
-            )
-            idioma = st.session_state.get("idioma_interface", IDIOMAS[0])
-            ordem = f2.selectbox(
-                texto_painel("ordenar"),
-                ORDENS,
-                format_func=TRADUCOES_NAVEGACAO["ordens"][idioma].get,
-                label_visibility="collapsed",
-                key="p_ordem",
-            )
-            prios = f3.multiselect(
-                texto_painel("prioridade"),
-                PRIORIDADES,
-                format_func=TRADUCOES_NAVEGACAO["prioridades"][idioma].get,
-                placeholder=texto_painel("prioridade"),
-                label_visibility="collapsed",
-                key="p_prio",
-            )
-            opcoes_status = [
-                texto_painel("status_todos"),
-                texto_painel("status_incompletos"),
-                texto_painel("status_concluidos"),
-                texto_painel("status_sem_foto"),
-            ]
-            c_status, c_limpar = st.columns([5, 1], vertical_alignment="bottom")
-            status_visivel = c_status.segmented_control(
-                texto_painel("status"),
-                opcoes_status,
-                default=texto_painel("status_todos"),
-                key="p_status",
-            )
-            c_limpar.button(
-                texto_painel("limpar_filtros"),
-                key="limpar_filtros_painel",
-                width="stretch",
-                on_click=limpar_filtros_painel,
-            )
-            vis = base_df
-            if busca:
-                vis = vis[vis["idol"].str.contains(busca, case=False, regex=False)
-                          | vis["grupo"].str.contains(busca, case=False, regex=False)]
-            if prios:
-                vis = vis[vis["prioridade"].isin(prios)]
-            if status_visivel == texto_painel("status_incompletos"):
-                vis = vis[vis["faltam"] > 0]
-            elif status_visivel == texto_painel("status_concluidos"):
-                vis = vis[vis["faltam"] <= 0]
-            elif status_visivel == texto_painel("status_sem_foto"):
-                vis = vis[vis["url_foto"].isna()]
-            vis = ordenar(vis, ordem)
-            vis = vis.copy()
-            n = st.session_state.setdefault("n_cards", 12)
-            titulo_colecoes = (
-                texto_painel("todas_colecoes") if sel == bot_todos else esc(sel)
-            )
-            st.markdown(
-                f'<div class="hd"><h3>{titulo_colecoes}</h3>'
-                f'<span>{texto_painel("idols_contagem", quantidade=len(vis))}'
-                '</span></div>',
-                unsafe_allow_html=True,
-            )
-
-            if vis.empty:
-                st.info(texto_painel("nenhum_resultado"))
-
-            cards_visiveis = list(vis.head(n).itertuples())
-            for inicio in range(0, len(cards_visiveis), 4):
-                with st.container(key=f"cards_row_{inicio}"):
-                    colunas_cards = st.columns(4)
-                    for coluna, r in zip(colunas_cards, cards_visiveis[inicio:inicio + 4]):
-                        with coluna:
-                            bot_classe = re.sub(r"[^a-z0-9]+", "-", str(r.bot).casefold()).strip("-")
-                            with st.container(key=f"card_{bot_classe}_{r.id}"):
-                                nome_card = r.grupo if r.idol == GRUPO_COMPLETO else r.idol
-                                st.markdown(
-                                    f'<a class="card-link" href="?card={int(r.id)}" target="_self" '
-                                    f'aria-label="{esc(texto_painel("abrir_detalhes", nome=nome_card), quote=True)}">'
-                                    f'{card_html(r)}</a>',
-                                    unsafe_allow_html=True)
-                                c1, c2, c3, c4 = st.columns(
-                                    4, gap="small", vertical_alignment="center"
-                                )
-                                c1.button(
-                                    "−",
-                                    key=f"m_{r.id}",
-                                    on_click=ajustar,
-                                    args=(r.id, -1),
-                                    disabled=bool(r.possuo <= 0),
-                                    help=texto_painel("ajuste_manual_card"),
-                                )
-                                c2.markdown(
-                                    f'<div class="cnt">{int(r.possuo_total)}/{int(r.total)}</div>'
-                                    + (
-                                        f'<div class="cnt-auto">{texto_painel("contagem_automatica_card", quantidade=int(r.possuo_auto))}</div>'
-                                        if r.possuo_auto
-                                        else ""
-                                    ),
-                                    unsafe_allow_html=True,
-                                )
-                                c3.button(
-                                    "+",
-                                    key=f"a_{r.id}",
-                                    on_click=ajustar,
-                                    args=(r.id, 1),
-                                    disabled=bool(r.possuo_total >= r.total),
-                                    help=texto_painel("ajuste_manual_card"),
-                                )
-                                c4.markdown(ring(r.progresso, sm=True), unsafe_allow_html=True)
-            if len(vis) > n:
-                st.button(
-                    texto_painel("mostrar_mais", quantidade=len(vis) - n),
-                    on_click=mostrar_mais,
+            esq, dir_ = st.columns([1, 3], gap="large")
+            with esq:
+                st.markdown(
+                    f'<div class="lbl">{texto_painel("bots")}</div>',
+                    unsafe_allow_html=True,
+                )
+                if st.button(
+                    texto_painel("gerenciar_colecoes"),
+                    key="gerenciar_colecoes",
                     width="stretch",
+                ):
+                    dialog_gerenciar_colecoes()
+                with st.container(key="botes"):
+                    for b in bots_ord:
+                        sub = df_all if b == bot_todos else df_all[df_all["bot"] == b]
+                        vb = pct(sub["possuo_total"].sum(), sub["total"].sum())
+                        st.button(
+                            f"{b}  ·  {texto_painel('idols_contagem', quantidade=len(sub))}",
+                            key=f"bot_{b}",
+                            width="stretch",
+                            type="primary" if b == sel else "secondary",
+                            on_click=selecionar_bot,
+                            args=(b,),
+                        )
+                        st.markdown(
+                            f'<div>{barra(vb)}<div class="brow"><span>'
+                            f'{texto_painel("progresso")}</span><b>{vb:.0f}%</b></div></div>',
+                            unsafe_allow_html=True,
+                        )
+            with dir_:
+                f1, f2, f3 = st.columns([3, 2, 2])
+                busca = f1.text_input(
+                    texto_painel("buscar"),
+                    placeholder=texto_painel("buscar_idol_grupo"),
+                    label_visibility="collapsed",
+                    key="p_busca",
                 )
+                idioma = st.session_state.get("idioma_interface", IDIOMAS[0])
+                ordem = f2.selectbox(
+                    texto_painel("ordenar"),
+                    ORDENS,
+                    format_func=TRADUCOES_NAVEGACAO["ordens"][idioma].get,
+                    label_visibility="collapsed",
+                    key="p_ordem",
+                )
+                prios = f3.multiselect(
+                    texto_painel("prioridade"),
+                    PRIORIDADES,
+                    format_func=TRADUCOES_NAVEGACAO["prioridades"][idioma].get,
+                    placeholder=texto_painel("prioridade"),
+                    label_visibility="collapsed",
+                    key="p_prio",
+                )
+                opcoes_status = [
+                    texto_painel("status_todos"),
+                    texto_painel("status_incompletos"),
+                    texto_painel("status_concluidos"),
+                    texto_painel("status_sem_foto"),
+                ]
+                c_status, c_limpar = st.columns([5, 1], vertical_alignment="bottom")
+                status_visivel = c_status.segmented_control(
+                    texto_painel("status"),
+                    opcoes_status,
+                    default=texto_painel("status_todos"),
+                    key="p_status",
+                )
+                c_limpar.button(
+                    texto_painel("limpar_filtros"),
+                    key="limpar_filtros_painel",
+                    width="stretch",
+                    on_click=limpar_filtros_painel,
+                )
+                vis = base_df
+                if busca:
+                    vis = vis[vis["idol"].str.contains(busca, case=False, regex=False)
+                              | vis["grupo"].str.contains(busca, case=False, regex=False)]
+                if prios:
+                    vis = vis[vis["prioridade"].isin(prios)]
+                if status_visivel == texto_painel("status_incompletos"):
+                    vis = vis[vis["faltam"] > 0]
+                elif status_visivel == texto_painel("status_concluidos"):
+                    vis = vis[vis["faltam"] <= 0]
+                elif status_visivel == texto_painel("status_sem_foto"):
+                    vis = vis[vis["url_foto"].isna()]
+                vis = ordenar(vis, ordem)
+                vis = vis.copy()
+                n = st.session_state.setdefault("n_cards", 12)
+                titulo_colecoes = (
+                    texto_painel("todas_colecoes") if sel == bot_todos else esc(sel)
+                )
+                st.markdown(
+                    f'<div class="hd"><h3>{titulo_colecoes}</h3>'
+                    f'<span>{texto_painel("idols_contagem", quantidade=len(vis))}'
+                    '</span></div>',
+                    unsafe_allow_html=True,
+                )
+
+                if vis.empty:
+                    st.info(texto_painel("nenhum_resultado"))
+
+                cards_visiveis = list(vis.head(n).itertuples())
+                for inicio in range(0, len(cards_visiveis), 4):
+                    with st.container(key=f"cards_row_{inicio}"):
+                        colunas_cards = st.columns(4)
+                        for coluna, r in zip(colunas_cards, cards_visiveis[inicio:inicio + 4]):
+                            with coluna:
+                                bot_classe = re.sub(r"[^a-z0-9]+", "-", str(r.bot).casefold()).strip("-")
+                                with st.container(key=f"card_{bot_classe}_{r.id}"):
+                                    nome_card = r.grupo if r.idol == GRUPO_COMPLETO else r.idol
+                                    st.markdown(
+                                        f'<a class="card-link" href="?card={int(r.id)}" target="_self" '
+                                        f'aria-label="{esc(texto_painel("abrir_detalhes", nome=nome_card), quote=True)}">'
+                                        f'{card_html(r)}</a>',
+                                        unsafe_allow_html=True)
+                                    c1, c2, c3, c4 = st.columns(
+                                        4, gap="small", vertical_alignment="center"
+                                    )
+                                    c1.button(
+                                        "−",
+                                        key=f"m_{r.id}",
+                                        on_click=ajustar,
+                                        args=(r.id, -1),
+                                        disabled=bool(r.possuo <= 0),
+                                        help=texto_painel("ajuste_manual_card"),
+                                    )
+                                    c2.markdown(
+                                        f'<div class="cnt">{int(r.possuo_total)}/{int(r.total)}</div>'
+                                        + (
+                                            f'<div class="cnt-auto">{texto_painel("contagem_automatica_card", quantidade=int(r.possuo_auto))}</div>'
+                                            if r.possuo_auto
+                                            else ""
+                                        ),
+                                        unsafe_allow_html=True,
+                                    )
+                                    c3.button(
+                                        "+",
+                                        key=f"a_{r.id}",
+                                        on_click=ajustar,
+                                        args=(r.id, 1),
+                                        disabled=bool(r.possuo_total >= r.total),
+                                        help=texto_painel("ajuste_manual_card"),
+                                    )
+                                    c4.markdown(ring(r.progresso, sm=True), unsafe_allow_html=True)
+                if len(vis) > n:
+                    st.button(
+                        texto_painel("mostrar_mais", quantidade=len(vis) - n),
+                        on_click=mostrar_mais,
+                        width="stretch",
+                    )
 
 # ---------------------------------------------------------------- Tabela (edição em massa)
-with tab_tabela:
-    idioma = st.session_state.get("idioma_interface", IDIOMAS[0])
-    traducoes_tabela = TRADUCOES_NAVEGACAO["tabela"][idioma]
-    traducoes_cadastro = TRADUCOES_NAVEGACAO["cadastro"][idioma]
-    if df_all.empty:
-        st.info(texto_tabela("vazio"))
-    else:
-        st.subheader(texto_tabela("lista_cards"))
-        st.caption(texto_tabela("instrucoes"))
-        st.caption(texto_tabela("progresso_automatico"))
-        if st.button(
-            texto_painel("gerenciar_colecoes"),
-            key="table_manage_collections",
-        ):
-            dialog_gerenciar_colecoes()
-        opcoes_bots = sorted(df_all["bot"].unique())
-        opcoes_grupos = sorted(df_all["grupo"].unique(), key=str.casefold)
-        for chave, opcoes in (
-            ("t_bot", opcoes_bots),
-            ("t_grupo", opcoes_grupos),
-        ):
-            selecionados = st.session_state.get(chave, [])
-            validos = [valor for valor in selecionados if valor in opcoes]
-            if validos != selecionados:
-                st.session_state[chave] = validos
-        with st.container(key="table_filters"):
-            f1, f2, f3, f4 = st.columns([1.1, 1.4, 1, 1])
-            fb = f1.multiselect(
-                texto_tabela("bot"), opcoes_bots, key="t_bot"
-            )
-            fg = f2.multiselect(
-                texto_tabela("grupo"),
-                opcoes_grupos,
-                key="t_grupo",
-            )
-            fp = f3.multiselect(
-                texto_tabela("prioridade"),
-                PRIORIDADES,
-                format_func=traducoes_cadastro["prioridades"].get,
-                key="t_prio",
-            )
-            fc = f4.multiselect(
-                texto_tabela("categoria"),
-                CATEGORIAS,
-                format_func=traducoes_cadastro["categorias"].get,
-                key="t_cat",
-            )
-            f_busca, f_ordem = st.columns([1.7, 1])
-            busca_t = f_busca.text_input(
-                texto_tabela("buscar_idol"), key="t_busca"
-            )
-            ordem_tabela = f_ordem.selectbox(
-                texto_tabela("ordenar_por"),
-                ORDENS,
-                format_func=TRADUCOES_NAVEGACAO["ordens"][idioma].get,
-                key="t_ordem",
-            )
-        df = df_all
-        if fb:
-            df = df[df["bot"].isin(fb)]
-        if fg:
-            df = df[df["grupo"].isin(fg)]
-        if fp:
-            df = df[df["prioridade"].isin(fp)]
-        if fc:
-            df = df[df["categoria"].isin(fc)]
-        if busca_t:
-            df = df[df["idol"].str.contains(busca_t, case=False, regex=False)
-                    | df["grupo"].str.contains(busca_t, case=False, regex=False)]
-        df = ordenar(df, ordem_tabela).copy()
-        df["excluir"] = False
-        df["categoria"] = df["categoria"].map(traducoes_cadastro["categorias"].get)
-        df["prioridade"] = df["prioridade"].map(traducoes_cadastro["prioridades"].get)
-        df_editor = df[
-            [
-                "id", "bot", "grupo", "idol", "categoria", "prioridade",
-                "total", "possuo", "possuo_auto", "faltam", "progresso", "excluir",
-            ]
-        ]
-        with st.container(key="collection_table"):
-            edited = st.data_editor(
-                df_editor,
-                hide_index=True,
-                width="stretch",
-                height=min(620, max(260, 42 * (len(df_editor) + 1))),
-                key=f"collection_table_editor_{assinatura_dataframe(df_editor)}",
-                disabled=["id", "possuo_auto", "faltam", "progresso"],
-                column_config={
-                    "id": None,
-                    "bot": st.column_config.SelectboxColumn(
-                        texto_tabela("bot"), options=BOTS, width="small"
-                    ),
-                    "grupo": st.column_config.TextColumn(
-                        texto_tabela("grupo"), width="medium"
-                    ),
-                    "idol": st.column_config.TextColumn(
-                        texto_tabela("idol"), width="medium"
-                    ),
-                    "categoria": st.column_config.SelectboxColumn(
-                        texto_tabela("categoria"),
-                        options=list(traducoes_cadastro["categorias"].values()),
-                        width="small",
-                    ),
-                    "prioridade": st.column_config.SelectboxColumn(
-                        texto_tabela("prioridade"),
-                        options=list(traducoes_cadastro["prioridades"].values()),
-                        width="small",
-                    ),
-                    "total": st.column_config.NumberColumn(
-                        texto_tabela("total"), min_value=0, step=1, width="small"
-                    ),
-                    "possuo": st.column_config.NumberColumn(
-                        texto_tabela("possuo_manual"), min_value=0, step=1,
-                        width="small",
-                    ),
-                    "possuo_auto": st.column_config.NumberColumn(
-                        texto_tabela("automatico"), width="small"
-                    ),
-                    "faltam": st.column_config.NumberColumn(
-                        texto_tabela("faltam"), width="small"
-                    ),
-                    "progresso": st.column_config.ProgressColumn(
-                        texto_tabela("progresso"),
-                        min_value=0,
-                        max_value=100,
-                        format="%.0f%%",
-                        width="small",
-                    ),
-                    "excluir": st.column_config.CheckboxColumn(
-                        texto_tabela("excluir"), width="small"
-                    ),
-                },
-            )
-        if st.button(texto_tabela("salvar"), type="primary"):
-            erros = []
-            ids_exclusao = []
-            atualizacoes = []
-            for r in edited.itertuples():
-                if r.excluir:
-                    ids_exclusao.append(int(r.id))
-                elif r.total < 0 or r.possuo < 0:
-                    erros.append(
-                        texto_tabela(
-                            "valores_negativos", idol=r.idol, bot=r.bot
-                        )
-                    )
-                elif r.possuo > r.total:
-                    erros.append(
-                        texto_tabela(
-                            "possuo_maior_total", idol=r.idol, bot=r.bot
-                        )
-                    )
-                else:
-                    atualizacoes.append(
-                        (
-                            r.bot,
-                            r.grupo,
-                            r.idol,
-                            traducoes_cadastro["categorias"].get(
-                                r.categoria, r.categoria
-                            ),
-                            traducoes_cadastro["prioridades"].get(
-                                r.prioridade, r.prioridade
-                            ),
-                            int(r.total),
-                            int(r.possuo),
-                            int(r.id),
-                        )
-                    )
-
-            if not erros and atualizacoes:
-                try:
-                    run_many(
-                        "UPDATE colecao SET bot=?, grupo=?, idol=?, categoria=?, "
-                        "prioridade=?, total=?, possuo=? WHERE id=?",
-                        atualizacoes,
-                    )
-                except psycopg2.IntegrityError:
-                    repeticoes = {}
-                    for atualizacao in atualizacoes:
-                        chave = atualizacao[:3]
-                        repeticoes[chave] = repeticoes.get(chave, 0) + 1
-                    for atualizacao in atualizacoes:
-                        bot, grupo, idol = atualizacao[:3]
-                        conflito = repeticoes[(bot, grupo, idol)] > 1
-                        if not conflito:
-                            conflito = not q(
-                                "SELECT id FROM colecao "
-                                "WHERE bot=? AND grupo=? AND idol=? AND id<>? LIMIT 1",
-                                (bot, grupo, idol, atualizacao[-1]),
-                            ).empty
-                        if conflito:
-                            erros.append(
-                                texto_tabela(
-                                    "duplicado", idol=idol, grupo=grupo, bot=bot
-                                )
-                            )
-                    if not erros:
-                        raise
-            if erros:
-                for e in erros:
-                    st.error(e)
-            elif ids_exclusao:
-                st.session_state["confirmar_exclusao_cards"] = ids_exclusao
-                dialog_confirmar_exclusao_cards()
-            else:
-                st.session_state["tabela_alteracoes_salvas"] = True
-                st.rerun(scope="app")
-        exportacao = df_all[
-            [
-                "id", "bot", "grupo", "idol", "categoria", "prioridade",
-                "total", "possuo", "possuo_auto", "possuo_total", "image_url",
-                "descricao_pt", "descricao_url", "descricao_versao",
-            ]
-        ].rename(columns=traducoes_tabela["colunas_exportadas"])
-        st.download_button(
-            texto_tabela("baixar_csv"),
-            dataframe_para_csv_seguro(exportacao),
-            "binderlog.csv",
-            "text/csv",
-        )
-
-# ---------------------------------------------------------------- Fotos
-with tab_fotos:
-    if df_all.empty:
-        st.info(texto_fotos("vazio"))
-    else:
-        st.caption(texto_fotos("descricao_busca"))
-        if time.time() < st.session_state.get("kpopping_fotos_cooldown_ate", 0):
-            st.info(texto_fotos("kpopping_pausado"))
-
-        with st.container(border=True):
-            st.subheader(texto_fotos("buscar_lote"))
-            fb2 = st.multiselect(
-                texto_fotos("filtrar_bot"),
-                sorted(df_all["bot"].unique()),
-                placeholder=texto_fotos("escolher_bots"),
-                key="f_bots",
-            )
-            dff = df_all[df_all["bot"].isin(fb2)] if fb2 else df_all
-            dff = ordenar(dff, "Idol (A–Z)")
-            contagem = dff["url_foto"].dropna().value_counts()
-            repetidas = set(contagem[contagem > 1].index)
-            falta = dff["url_foto"].isna()
-            rep = dff["url_foto"].isin(repetidas)
-            idioma = st.session_state.get("idioma_interface", IDIOMAS[0])
-            modos_fotos = {
-                "Só as que faltam": "so_faltantes",
-                "Faltam + repetidas": "faltantes_repetidas",
-                "Todas (substituir)": "todas_substituir",
-            }
-            modo = st.radio(
-                texto_fotos("buscar_para"),
-                list(modos_fotos),
-                format_func=lambda value: texto_fotos(modos_fotos[value]),
-                horizontal=True,
-                key="f_modo",
-            )
-            alvo = {
-                "Só as que faltam": dff[falta],
-                "Faltam + repetidas": dff[falta | rep],
-                "Todas (substituir)": dff,
-            }[modo]
-            c_limite, c_busca = st.columns(
-                [1, 2], vertical_alignment="bottom"
-            )
-            limite = c_limite.number_input(
-                texto_fotos("limite"),
-                min_value=1,
-                max_value=100,
-                value=30,
-                key="f_lim",
-            )
-            if c_busca.button(
-                texto_fotos("buscar_contagem", quantidade=len(alvo)),
-                disabled=alvo.empty,
-                width="stretch",
+if aba_deve_renderizar(tab_tabela):
+    restaurar_estado_aba(("t_", "collection_table_editor_"))
+    with tab_tabela:
+        idioma = st.session_state.get("idioma_interface", IDIOMAS[0])
+        traducoes_tabela = TRADUCOES_NAVEGACAO["tabela"][idioma]
+        traducoes_cadastro = TRADUCOES_NAVEGACAO["cadastro"][idioma]
+        if df_all.empty:
+            st.info(texto_tabela("vazio"))
+        else:
+            st.subheader(texto_tabela("lista_cards"))
+            st.caption(texto_tabela("instrucoes"))
+            st.caption(texto_tabela("progresso_automatico"))
+            if st.button(
+                texto_painel("gerenciar_colecoes"),
+                key="table_manage_collections",
             ):
-                barra_p = st.progress(0.0)
-                achou, falhou = 0, []
-                pausa_kprofiles = None
-                alvo = alvo.head(int(limite))
-                for i, r in enumerate(alvo.itertuples(), 1):
-                    try:
-                        atual = _url(r.url_foto) if modo != "Só as que faltam" else None
-                        if trocar_foto(r.id, r.idol, r.grupo, atual):
-                            achou += 1
-                        else:
-                            falhou.append(f"{r.idol} ({r.grupo})")
-                    except KProfilesRateLimited as e:
-                        pausa_kprofiles = str(e)
-                        barra_p.progress(i / len(alvo))
-                        break
-                    except Exception as e:
-                        falhou.append(f"{r.idol} ({r.grupo}): {e}")
-                    barra_p.progress(i / len(alvo))
-                    time.sleep(0.2)
-                st.success(texto_fotos("atualizadas", quantidade=achou))
-                if pausa_kprofiles:
-                    st.warning(
-                        texto_fotos("lote_interrompido", erro=pausa_kprofiles)
-                    )
-                if falhou:
-                    st.warning(
-                        texto_fotos("sem_novas", itens="; ".join(falhou))
-                    )
-                if not pausa_kprofiles and not falhou:
-                    st.rerun()
-            st.caption(
-                f'{texto_fotos("sem_foto_contagem", quantidade=int(falta.sum()))} · '
-                f'{texto_fotos("repetidas_contagem", quantidade=int(rep.sum()))}'
-            )
-
-        with st.container(border=True):
-            st.subheader(texto_fotos("ajuste_individual"))
-            rotulo = {
-                int(r.id): f"{r.idol} — {r.grupo} ({r.bot})"
-                for r in ordenar(df_all, "Idol (A–Z)").itertuples()
-            }
-            sel_id = st.selectbox(
-                texto_fotos("idol"),
-                list(rotulo),
-                format_func=rotulo.get,
-                key="f_idol",
-            )
-            linha = df_all[df_all["id"] == sel_id].iloc[0]
-            atual = _url(linha["url_foto"])
-            g1, g2 = st.columns([1, 2], gap="large", vertical_alignment="center")
-            with g1:
-                if atual:
-                    st.image(atual, width=220)
-                else:
-                    st.info(texto_fotos("card_sem_foto"))
-            with g2:
-                if st.button(
-                    texto_fotos("buscar_outra"),
-                    key="f_troca",
-                    width="stretch",
-                ):
-                    try:
-                        if trocar_foto(sel_id, linha["idol"], linha["grupo"], atual):
-                            st.rerun()
-                        else:
-                            st.warning(texto_fotos("outra_nao_encontrada"))
-                    except KProfilesRateLimited as e:
-                        st.warning(str(e))
-                    except Exception as e:
-                        st.error(str(e))
-                nova = st.text_input(
-                    texto_fotos("url_direta"), key=f"f_url_{sel_id}"
+                dialog_gerenciar_colecoes()
+            opcoes_bots = sorted(df_all["bot"].unique())
+            opcoes_grupos = sorted(df_all["grupo"].unique(), key=str.casefold)
+            for chave, opcoes in (
+                ("t_bot", opcoes_bots),
+                ("t_grupo", opcoes_grupos),
+            ):
+                selecionados = st.session_state.get(chave, [])
+                validos = [valor for valor in selecionados if valor in opcoes]
+                if validos != selecionados:
+                    st.session_state[chave] = validos
+            with st.container(key="table_filters"):
+                f1, f2, f3, f4 = st.columns([1.1, 1.4, 1, 1])
+                fb = f1.multiselect(
+                    texto_tabela("bot"), opcoes_bots, key="t_bot"
                 )
-                if st.button(
-                    texto_fotos("salvar_url"),
-                    key="f_salva",
-                    disabled=not _url(nova),
-                    width="stretch",
-                ):
-                    run(
-                        "UPDATE colecao SET image_url=? WHERE id=?",
-                        (_url(nova), int(sel_id)),
-                    )
-                    st.rerun()
-
-# ---------------------------------------------------------------- Pendências
-with tab_pendencias:
-    st.subheader(texto_navegacao("aba_pendencias"))
-    bots_pendencias = sorted(df_all["bot"].dropna().unique())
-    bot_pendente = st.selectbox(
-        texto_tabela("bot"),
-        [texto_painel("todos")] + bots_pendencias,
-        key="pendencias_bot",
-    )
-    df_pendencias = (
-        df_all
-        if bot_pendente == texto_painel("todos")
-        else df_all[df_all["bot"] == bot_pendente]
-    )
-
-    cartas_faltantes = int(df_pendencias["faltam"].clip(lower=0).sum())
-    sem_foto = int(df_pendencias["url_foto"].isna().sum())
-    contagem_urls = df_pendencias["url_foto"].dropna().value_counts()
-    repetidas = int((contagem_urls[contagem_urls > 1] - 1).sum())
-
-    card_ids = df_pendencias["id"].tolist()
-    if card_ids:
-        registros_pendentes = q(
-            "SELECT 'era' AS tipo, e.id, c.bot, c.grupo, c.idol, e.nome, "
-            "e.diamantes AS quantidade "
-            "FROM colecao_eras e JOIN colecao c ON c.id=e.colecao_id "
-            "WHERE e.colecao_id = ANY(?) AND e.conquistada=FALSE "
-            "UNION ALL "
-            "SELECT 'evento' AS tipo, e.id, c.bot, c.grupo, c.idol, e.nome, "
-            "e.marcadores AS quantidade "
-            "FROM colecao_eventos e JOIN colecao c ON c.id=e.colecao_id "
-            "WHERE e.colecao_id = ANY(?) "
-            "AND e.conquistada=FALSE ORDER BY bot, idol, nome",
-            (card_ids, card_ids),
-        )
-        eras_pendentes = (
-            registros_pendentes[registros_pendentes["tipo"] == "era"]
-            .drop(columns="tipo")
-            .rename(columns={"quantidade": "diamantes"})
-            .reset_index(drop=True)
-        )
-        eventos_pendentes = (
-            registros_pendentes[registros_pendentes["tipo"] == "evento"]
-            .drop(columns="tipo")
-            .rename(columns={"quantidade": "marcadores"})
-            .reset_index(drop=True)
-        )
-    else:
-        eras_pendentes = pd.DataFrame()
-        eventos_pendentes = pd.DataFrame()
-
-    c1, c2, c3, c4, c5 = st.columns(5)
-    c1.metric(texto_tabela("faltam"), cartas_faltantes)
-    c2.metric(texto_fotos("sem_foto_contagem", quantidade=sem_foto), sem_foto)
-    c3.metric(texto_detalhe("eras"), len(eras_pendentes))
-    c4.metric(texto_detalhe("eventos"), len(eventos_pendentes))
-    c5.metric(texto_painel("repetidas"), repetidas)
-
-    if card_ids and cartas_faltantes:
-        if st.button(
-            texto_painel("concluir_colecao"),
-            key="concluir_colecao_pendente",
-            width="content",
-        ):
-            st.session_state["confirmar_conclusao_ids"] = card_ids
-            dialog_confirmar_conclusao_colecao()
-
-    if cartas_faltantes:
-        st.subheader(texto_tabela("faltam"))
-        faltantes = df_pendencias[df_pendencias["faltam"] > 0].copy()
-        faltantes = ordenar(faltantes, "Mais cartas faltando")
-        faltantes["possuo"] = faltantes["possuo_total"]
-        st.dataframe(
-            faltantes[["bot", "grupo", "idol", "possuo", "total", "faltam", "prioridade"]],
-            hide_index=True,
-            width="stretch",
-        )
-        st.download_button(
-            texto_painel("baixar_faltantes"),
-            dataframe_para_csv_seguro(
-                faltantes[["bot", "grupo", "idol", "possuo", "total", "faltam", "prioridade"]]
-            ),
-            "cartas_faltantes.csv",
-            "text/csv",
-            key="download_cartas_faltantes",
-        )
-
-    if sem_foto:
-        st.subheader(texto_fotos("ajuste_individual"))
-        st.dataframe(
-            df_pendencias[df_pendencias["url_foto"].isna()][["bot", "grupo", "idol", "faltam"]],
-            hide_index=True,
-            width="stretch",
-        )
-
-    if not eras_pendentes.empty:
-        st.subheader(texto_detalhe("eras"))
-        eras_exibicao = eras_pendentes.rename(columns={
-            "grupo": texto_tabela("grupo"),
-            "idol": texto_tabela("idol"),
-            "nome": texto_detalhe("nome_era"),
-            "diamantes": texto_detalhe("diamantes_era"),
-        })
-        st.dataframe(
-            eras_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
-                           texto_detalhe("nome_era"), texto_detalhe("diamantes_era")]],
-            hide_index=True,
-            width="stretch",
-        )
-        st.download_button(
-            texto_painel("baixar_eras"),
-            dataframe_para_csv_seguro(
-                eras_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
-                               texto_detalhe("nome_era"), texto_detalhe("diamantes_era")]]
-            ),
-            "eras_pendentes.csv",
-            "text/csv",
-            key="download_eras_pendentes",
-        )
-
-    if not eventos_pendentes.empty:
-        st.subheader(texto_detalhe("eventos"))
-        eventos_exibicao = eventos_pendentes.rename(columns={
-            "grupo": texto_tabela("grupo"),
-            "idol": texto_tabela("idol"),
-            "nome": texto_detalhe("nome_evento"),
-            "marcadores": texto_detalhe("marcadores"),
-        })
-        st.dataframe(
-            eventos_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
-                              texto_detalhe("nome_evento"), texto_detalhe("marcadores")]],
-            hide_index=True,
-            width="stretch",
-        )
-        st.download_button(
-            texto_painel("baixar_eventos"),
-            dataframe_para_csv_seguro(
-                eventos_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
-                                  texto_detalhe("nome_evento"), texto_detalhe("marcadores")]]
-            ),
-            "eventos_pendentes.csv",
-            "text/csv",
-            key="download_eventos_pendentes",
-        )
-
-    if eras_pendentes.empty and eventos_pendentes.empty:
-        st.success(texto_detalhe("nada_faltando"))
-
-    st.subheader(texto_painel("historico_conquistas"))
-    card_ids_historico = df_pendencias["id"].tolist()
-    if card_ids_historico:
-        historico = q(
-            "SELECT h.tipo, h.nome, h.nivel, h.conquistada_em, c.bot, c.grupo, c.idol "
-            "FROM colecao_historico_conquistas h "
-            "JOIN colecao c ON c.id=h.colecao_id "
-            "WHERE h.colecao_id = ANY(?) "
-            "ORDER BY h.conquistada_em DESC",
-            (card_ids_historico,),
-        )
-    else:
-        historico = pd.DataFrame()
-
-    if historico.empty:
-        st.caption(texto_painel("nenhuma_conquista"))
-    else:
-        historico["conquistada_em"] = pd.to_datetime(
-            historico["conquistada_em"], utc=True
-        ).dt.tz_convert(None)
-        historico["mes"] = historico["conquistada_em"].dt.strftime("%Y-%m")
-        por_mes = historico.groupby("mes").size()
-        st.bar_chart(por_mes)
-        st.dataframe(
-            historico[["conquistada_em", "tipo", "nome", "nivel", "bot", "grupo", "idol"]],
-            hide_index=True,
-            width="stretch",
-        )
-
-# ---------------------------------------------------------------- Importar CSV
-with tab_imp:
-    idioma = st.session_state.get("idioma_interface", IDIOMAS[0])
-    traducoes_importacao = TRADUCOES_NAVEGACAO["importacao"][idioma]
-    traducoes_cadastro = TRADUCOES_NAVEGACAO["cadastro"][idioma]
-    st.subheader(texto_importacao("titulo"))
-    st.caption(texto_importacao("descricao"))
-    bot_imp = st.selectbox(texto_importacao("bot"), BOTS, key="bot_imp")
-    f_banco = st.file_uploader(
-        texto_importacao("bancodedados"), type="csv", key="f_banco"
-    )
-    f_prio = st.file_uploader(
-        texto_importacao("priolist"), type="csv", key="f_prio"
-    )
-    if f_banco:
-        try:
-            prev, avisos, duplicados = parse_garam(
-                f_banco,
-                f_prio,
-                texto_importacao=texto_importacao,
-                grupo_completo=GRUPO_COMPLETO,
-            )
-            st.divider()
-            st.subheader(texto_importacao("previa"))
-            st.caption(
-                texto_importacao("linhas_prontas", quantidade=len(prev))
-            )
-            if not duplicados.empty:
-                st.error(texto_importacao("erro_duplicados"))
-                duplicados_exibicao = duplicados.rename(columns={
-                    "grupo": texto_importacao("col_grupo"),
-                    "idol": texto_importacao("col_idol"),
-                })
-                st.dataframe(
-                    duplicados_exibicao,
+                fg = f2.multiselect(
+                    texto_tabela("grupo"),
+                    opcoes_grupos,
+                    key="t_grupo",
+                )
+                fp = f3.multiselect(
+                    texto_tabela("prioridade"),
+                    PRIORIDADES,
+                    format_func=traducoes_cadastro["prioridades"].get,
+                    key="t_prio",
+                )
+                fc = f4.multiselect(
+                    texto_tabela("categoria"),
+                    CATEGORIAS,
+                    format_func=traducoes_cadastro["categorias"].get,
+                    key="t_cat",
+                )
+                f_busca, f_ordem = st.columns([1.7, 1])
+                busca_t = f_busca.text_input(
+                    texto_tabela("buscar_idol"), key="t_busca"
+                )
+                ordem_tabela = f_ordem.selectbox(
+                    texto_tabela("ordenar_por"),
+                    ORDENS,
+                    format_func=TRADUCOES_NAVEGACAO["ordens"][idioma].get,
+                    key="t_ordem",
+                )
+            df = df_all
+            if fb:
+                df = df[df["bot"].isin(fb)]
+            if fg:
+                df = df[df["grupo"].isin(fg)]
+            if fp:
+                df = df[df["prioridade"].isin(fp)]
+            if fc:
+                df = df[df["categoria"].isin(fc)]
+            if busca_t:
+                df = df[df["idol"].str.contains(busca_t, case=False, regex=False)
+                        | df["grupo"].str.contains(busca_t, case=False, regex=False)]
+            df = ordenar(df, ordem_tabela).copy()
+            df["excluir"] = False
+            df["categoria"] = df["categoria"].map(traducoes_cadastro["categorias"].get)
+            df["prioridade"] = df["prioridade"].map(traducoes_cadastro["prioridades"].get)
+            df_editor = df[
+                [
+                    "id", "bot", "grupo", "idol", "categoria", "prioridade",
+                    "total", "possuo", "possuo_auto", "faltam", "progresso", "excluir",
+                ]
+            ]
+            with st.container(key="collection_table"):
+                edited = st.data_editor(
+                    df_editor,
                     hide_index=True,
                     width="stretch",
+                    height=min(620, max(260, 42 * (len(df_editor) + 1))),
+                    key=f"collection_table_editor_{assinatura_dataframe(df_editor)}",
+                    disabled=["id", "possuo_auto", "faltam", "progresso"],
+                    column_config={
+                        "id": None,
+                        "bot": st.column_config.SelectboxColumn(
+                            texto_tabela("bot"), options=BOTS, width="small"
+                        ),
+                        "grupo": st.column_config.TextColumn(
+                            texto_tabela("grupo"), width="medium"
+                        ),
+                        "idol": st.column_config.TextColumn(
+                            texto_tabela("idol"), width="medium"
+                        ),
+                        "categoria": st.column_config.SelectboxColumn(
+                            texto_tabela("categoria"),
+                            options=list(traducoes_cadastro["categorias"].values()),
+                            width="small",
+                        ),
+                        "prioridade": st.column_config.SelectboxColumn(
+                            texto_tabela("prioridade"),
+                            options=list(traducoes_cadastro["prioridades"].values()),
+                            width="small",
+                        ),
+                        "total": st.column_config.NumberColumn(
+                            texto_tabela("total"), min_value=0, step=1, width="small"
+                        ),
+                        "possuo": st.column_config.NumberColumn(
+                            texto_tabela("possuo_manual"), min_value=0, step=1,
+                            width="small",
+                        ),
+                        "possuo_auto": st.column_config.NumberColumn(
+                            texto_tabela("automatico"), width="small"
+                        ),
+                        "faltam": st.column_config.NumberColumn(
+                            texto_tabela("faltam"), width="small"
+                        ),
+                        "progresso": st.column_config.ProgressColumn(
+                            texto_tabela("progresso"),
+                            min_value=0,
+                            max_value=100,
+                            format="%.0f%%",
+                            width="small",
+                        ),
+                        "excluir": st.column_config.CheckboxColumn(
+                            texto_tabela("excluir"), width="small"
+                        ),
+                    },
                 )
-            if avisos:
-                with st.expander(
-                    texto_importacao("avisos_csv", quantidade=len(avisos))
+            if st.button(texto_tabela("salvar"), type="primary"):
+                erros = []
+                ids_exclusao = []
+                atualizacoes = []
+                for r in edited.itertuples():
+                    if r.excluir:
+                        ids_exclusao.append(int(r.id))
+                    elif r.total < 0 or r.possuo < 0:
+                        erros.append(
+                            texto_tabela(
+                                "valores_negativos", idol=r.idol, bot=r.bot
+                            )
+                        )
+                    elif r.possuo > r.total:
+                        erros.append(
+                            texto_tabela(
+                                "possuo_maior_total", idol=r.idol, bot=r.bot
+                            )
+                        )
+                    else:
+                        atualizacoes.append(
+                            (
+                                r.bot,
+                                r.grupo,
+                                r.idol,
+                                traducoes_cadastro["categorias"].get(
+                                    r.categoria, r.categoria
+                                ),
+                                traducoes_cadastro["prioridades"].get(
+                                    r.prioridade, r.prioridade
+                                ),
+                                int(r.total),
+                                int(r.possuo),
+                                int(r.id),
+                            )
+                        )
+
+                if not erros and atualizacoes:
+                    try:
+                        run_many(
+                            "UPDATE colecao SET bot=?, grupo=?, idol=?, categoria=?, "
+                            "prioridade=?, total=?, possuo=? WHERE id=?",
+                            atualizacoes,
+                        )
+                    except psycopg2.IntegrityError:
+                        repeticoes = {}
+                        for atualizacao in atualizacoes:
+                            chave = atualizacao[:3]
+                            repeticoes[chave] = repeticoes.get(chave, 0) + 1
+                        for atualizacao in atualizacoes:
+                            bot, grupo, idol = atualizacao[:3]
+                            conflito = repeticoes[(bot, grupo, idol)] > 1
+                            if not conflito:
+                                conflito = not q(
+                                    "SELECT id FROM colecao "
+                                    "WHERE bot=? AND grupo=? AND idol=? AND id<>? LIMIT 1",
+                                    (bot, grupo, idol, atualizacao[-1]),
+                                ).empty
+                            if conflito:
+                                erros.append(
+                                    texto_tabela(
+                                        "duplicado", idol=idol, grupo=grupo, bot=bot
+                                    )
+                                )
+                        if not erros:
+                            raise
+                if erros:
+                    for e in erros:
+                        st.error(e)
+                elif ids_exclusao:
+                    st.session_state["confirmar_exclusao_cards"] = ids_exclusao
+                    dialog_confirmar_exclusao_cards()
+                else:
+                    st.session_state["tabela_alteracoes_salvas"] = True
+                    st.rerun(scope="app")
+            exportacao = df_all[
+                [
+                    "id", "bot", "grupo", "idol", "categoria", "prioridade",
+                    "total", "possuo", "possuo_auto", "possuo_total", "image_url",
+                    "descricao_pt", "descricao_url", "descricao_versao",
+                ]
+            ].rename(columns=traducoes_tabela["colunas_exportadas"])
+            st.download_button(
+                texto_tabela("baixar_csv"),
+                dataframe_para_csv_seguro(exportacao),
+                "binderlog.csv",
+                "text/csv",
+            )
+
+# ---------------------------------------------------------------- Fotos
+if aba_deve_renderizar(tab_fotos):
+    restaurar_estado_aba("f_")
+    with tab_fotos:
+        if df_all.empty:
+            st.info(texto_fotos("vazio"))
+        else:
+            st.caption(texto_fotos("descricao_busca"))
+            if time.time() < st.session_state.get("kpopping_fotos_cooldown_ate", 0):
+                st.info(texto_fotos("kpopping_pausado"))
+
+            with st.container(border=True):
+                st.subheader(texto_fotos("buscar_lote"))
+                fb2 = st.multiselect(
+                    texto_fotos("filtrar_bot"),
+                    sorted(df_all["bot"].unique()),
+                    placeholder=texto_fotos("escolher_bots"),
+                    key="f_bots",
+                )
+                dff = df_all[df_all["bot"].isin(fb2)] if fb2 else df_all
+                dff = ordenar(dff, "Idol (A–Z)")
+                contagem = dff["url_foto"].dropna().value_counts()
+                repetidas = set(contagem[contagem > 1].index)
+                falta = dff["url_foto"].isna()
+                rep = dff["url_foto"].isin(repetidas)
+                idioma = st.session_state.get("idioma_interface", IDIOMAS[0])
+                modos_fotos = {
+                    "Só as que faltam": "so_faltantes",
+                    "Faltam + repetidas": "faltantes_repetidas",
+                    "Todas (substituir)": "todas_substituir",
+                }
+                modo = st.radio(
+                    texto_fotos("buscar_para"),
+                    list(modos_fotos),
+                    format_func=lambda value: texto_fotos(modos_fotos[value]),
+                    horizontal=True,
+                    key="f_modo",
+                )
+                alvo = {
+                    "Só as que faltam": dff[falta],
+                    "Faltam + repetidas": dff[falta | rep],
+                    "Todas (substituir)": dff,
+                }[modo]
+                c_limite, c_busca = st.columns(
+                    [1, 2], vertical_alignment="bottom"
+                )
+                limite = c_limite.number_input(
+                    texto_fotos("limite"),
+                    min_value=1,
+                    max_value=100,
+                    value=30,
+                    key="f_lim",
+                )
+                if c_busca.button(
+                    texto_fotos("buscar_contagem", quantidade=len(alvo)),
+                    disabled=alvo.empty,
+                    width="stretch",
                 ):
-                    for a in avisos:
-                        st.write("• " + a)
-            previa_exibicao = prev.copy()
-            previa_exibicao["categoria"] = previa_exibicao["categoria"].map(
-                traducoes_cadastro["categorias"].get
+                    barra_p = st.progress(0.0)
+                    achou, falhou = 0, []
+                    pausa_kprofiles = None
+                    alvo = alvo.head(int(limite))
+                    for i, r in enumerate(alvo.itertuples(), 1):
+                        try:
+                            atual = _url(r.url_foto) if modo != "Só as que faltam" else None
+                            if trocar_foto(r.id, r.idol, r.grupo, atual):
+                                achou += 1
+                            else:
+                                falhou.append(f"{r.idol} ({r.grupo})")
+                        except KProfilesRateLimited as e:
+                            pausa_kprofiles = str(e)
+                            barra_p.progress(i / len(alvo))
+                            break
+                        except Exception as e:
+                            falhou.append(f"{r.idol} ({r.grupo}): {e}")
+                        barra_p.progress(i / len(alvo))
+                        time.sleep(0.2)
+                    st.success(texto_fotos("atualizadas", quantidade=achou))
+                    if pausa_kprofiles:
+                        st.warning(
+                            texto_fotos("lote_interrompido", erro=pausa_kprofiles)
+                        )
+                    if falhou:
+                        st.warning(
+                            texto_fotos("sem_novas", itens="; ".join(falhou))
+                        )
+                    if not pausa_kprofiles and not falhou:
+                        st.rerun()
+                st.caption(
+                    f'{texto_fotos("sem_foto_contagem", quantidade=int(falta.sum()))} · '
+                    f'{texto_fotos("repetidas_contagem", quantidade=int(rep.sum()))}'
+                )
+
+            with st.container(border=True):
+                st.subheader(texto_fotos("ajuste_individual"))
+                rotulo = {
+                    int(r.id): f"{r.idol} — {r.grupo} ({r.bot})"
+                    for r in ordenar(df_all, "Idol (A–Z)").itertuples()
+                }
+                sel_id = st.selectbox(
+                    texto_fotos("idol"),
+                    list(rotulo),
+                    format_func=rotulo.get,
+                    key="f_idol",
+                )
+                linha = df_all[df_all["id"] == sel_id].iloc[0]
+                atual = _url(linha["url_foto"])
+                g1, g2 = st.columns([1, 2], gap="large", vertical_alignment="center")
+                with g1:
+                    if atual:
+                        st.image(atual, width=220)
+                    else:
+                        st.info(texto_fotos("card_sem_foto"))
+                with g2:
+                    if st.button(
+                        texto_fotos("buscar_outra"),
+                        key="f_troca",
+                        width="stretch",
+                    ):
+                        try:
+                            if trocar_foto(sel_id, linha["idol"], linha["grupo"], atual):
+                                st.rerun()
+                            else:
+                                st.warning(texto_fotos("outra_nao_encontrada"))
+                        except KProfilesRateLimited as e:
+                            st.warning(str(e))
+                        except Exception as e:
+                            st.error(str(e))
+                    nova = st.text_input(
+                        texto_fotos("url_direta"), key=f"f_url_{sel_id}"
+                    )
+                    if st.button(
+                        texto_fotos("salvar_url"),
+                        key="f_salva",
+                        disabled=not _url(nova),
+                        width="stretch",
+                    ):
+                        run(
+                            "UPDATE colecao SET image_url=? WHERE id=?",
+                            (_url(nova), int(sel_id)),
+                        )
+                        st.rerun()
+
+# ---------------------------------------------------------------- Pendências
+if aba_deve_renderizar(tab_pendencias):
+    restaurar_estado_aba("pendencias_")
+    with tab_pendencias:
+        st.subheader(texto_navegacao("aba_pendencias"))
+        bots_pendencias = sorted(df_all["bot"].dropna().unique())
+        bot_pendente = st.selectbox(
+            texto_tabela("bot"),
+            [texto_painel("todos")] + bots_pendencias,
+            key="pendencias_bot",
+        )
+        df_pendencias = (
+            df_all
+            if bot_pendente == texto_painel("todos")
+            else df_all[df_all["bot"] == bot_pendente]
+        )
+
+        cartas_faltantes = int(df_pendencias["faltam"].clip(lower=0).sum())
+        sem_foto = int(df_pendencias["url_foto"].isna().sum())
+        contagem_urls = df_pendencias["url_foto"].dropna().value_counts()
+        repetidas = int((contagem_urls[contagem_urls > 1] - 1).sum())
+
+        card_ids = df_pendencias["id"].tolist()
+        if card_ids:
+            registros_pendentes = q(
+                "SELECT 'era' AS tipo, e.id, c.bot, c.grupo, c.idol, e.nome, "
+                "e.diamantes AS quantidade "
+                "FROM colecao_eras e JOIN colecao c ON c.id=e.colecao_id "
+                "WHERE e.colecao_id = ANY(?) AND e.conquistada=FALSE "
+                "UNION ALL "
+                "SELECT 'evento' AS tipo, e.id, c.bot, c.grupo, c.idol, e.nome, "
+                "e.marcadores AS quantidade "
+                "FROM colecao_eventos e JOIN colecao c ON c.id=e.colecao_id "
+                "WHERE e.colecao_id = ANY(?) "
+                "AND e.conquistada=FALSE ORDER BY bot, idol, nome",
+                (card_ids, card_ids),
             )
-            previa_exibicao["prioridade"] = previa_exibicao["prioridade"].map(
-                traducoes_cadastro["prioridades"].get
+            eras_pendentes = (
+                registros_pendentes[registros_pendentes["tipo"] == "era"]
+                .drop(columns="tipo")
+                .rename(columns={"quantidade": "diamantes"})
+                .reset_index(drop=True)
             )
+            eventos_pendentes = (
+                registros_pendentes[registros_pendentes["tipo"] == "evento"]
+                .drop(columns="tipo")
+                .rename(columns={"quantidade": "marcadores"})
+                .reset_index(drop=True)
+            )
+        else:
+            eras_pendentes = pd.DataFrame()
+            eventos_pendentes = pd.DataFrame()
+
+        c1, c2, c3, c4, c5 = st.columns(5)
+        c1.metric(texto_tabela("faltam"), cartas_faltantes)
+        c2.metric(texto_fotos("sem_foto_contagem", quantidade=sem_foto), sem_foto)
+        c3.metric(texto_detalhe("eras"), len(eras_pendentes))
+        c4.metric(texto_detalhe("eventos"), len(eventos_pendentes))
+        c5.metric(texto_painel("repetidas"), repetidas)
+
+        if card_ids and cartas_faltantes:
+            if st.button(
+                texto_painel("concluir_colecao"),
+                key="concluir_colecao_pendente",
+                width="content",
+            ):
+                st.session_state["confirmar_conclusao_ids"] = card_ids
+                dialog_confirmar_conclusao_colecao()
+
+        if cartas_faltantes:
+            st.subheader(texto_tabela("faltam"))
+            faltantes = df_pendencias[df_pendencias["faltam"] > 0].copy()
+            faltantes = ordenar(faltantes, "Mais cartas faltando")
+            faltantes["possuo"] = faltantes["possuo_total"]
             st.dataframe(
-                previa_exibicao,
+                faltantes[["bot", "grupo", "idol", "possuo", "total", "faltam", "prioridade"]],
                 hide_index=True,
                 width="stretch",
-                height=520,
-                column_config={
-                    "grupo": st.column_config.TextColumn(
-                        texto_importacao("col_grupo"), width="medium"
-                    ),
-                    "idol": st.column_config.TextColumn(
-                        texto_importacao("col_idol"), width="medium"
-                    ),
-                    "total": st.column_config.NumberColumn(
-                        texto_importacao("col_total"), width="small"
-                    ),
-                    "possuo": st.column_config.NumberColumn(
-                        texto_importacao("col_possuo"), width="small"
-                    ),
-                    "categoria": st.column_config.TextColumn(
-                        texto_importacao("col_categoria"), width="small"
-                    ),
-                    "prioridade": st.column_config.TextColumn(
-                        texto_importacao("col_prioridade"), width="small"
-                    ),
-                },
             )
-            if st.button(
-                texto_importacao("importar"),
-                type="primary",
+            st.download_button(
+                texto_painel("baixar_faltantes"),
+                dataframe_para_csv_seguro(
+                    faltantes[["bot", "grupo", "idol", "possuo", "total", "faltam", "prioridade"]]
+                ),
+                "cartas_faltantes.csv",
+                "text/csv",
+                key="download_cartas_faltantes",
+            )
+
+        if sem_foto:
+            st.subheader(texto_fotos("ajuste_individual"))
+            st.dataframe(
+                df_pendencias[df_pendencias["url_foto"].isna()][["bot", "grupo", "idol", "faltam"]],
+                hide_index=True,
                 width="stretch",
-                disabled=not duplicados.empty,
-            ):
-                run_many(
-                    UPSERT,
-                    [
-                        (
-                            bot_imp,
-                            r.grupo,
-                            r.idol,
-                            traducoes_cadastro["categorias"].get(
-                                r.categoria, r.categoria
-                            ),
-                            traducoes_cadastro["prioridades"].get(
-                                r.prioridade, r.prioridade
-                            ),
-                            int(r.total),
-                            int(r.possuo),
-                        )
-                        for r in previa_exibicao.itertuples()
-                    ],
+            )
+
+        if not eras_pendentes.empty:
+            st.subheader(texto_detalhe("eras"))
+            eras_exibicao = eras_pendentes.rename(columns={
+                "grupo": texto_tabela("grupo"),
+                "idol": texto_tabela("idol"),
+                "nome": texto_detalhe("nome_era"),
+                "diamantes": texto_detalhe("diamantes_era"),
+            })
+            st.dataframe(
+                eras_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
+                               texto_detalhe("nome_era"), texto_detalhe("diamantes_era")]],
+                hide_index=True,
+                width="stretch",
+            )
+            st.download_button(
+                texto_painel("baixar_eras"),
+                dataframe_para_csv_seguro(
+                    eras_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
+                                   texto_detalhe("nome_era"), texto_detalhe("diamantes_era")]]
+                ),
+                "eras_pendentes.csv",
+                "text/csv",
+                key="download_eras_pendentes",
+            )
+
+        if not eventos_pendentes.empty:
+            st.subheader(texto_detalhe("eventos"))
+            eventos_exibicao = eventos_pendentes.rename(columns={
+                "grupo": texto_tabela("grupo"),
+                "idol": texto_tabela("idol"),
+                "nome": texto_detalhe("nome_evento"),
+                "marcadores": texto_detalhe("marcadores"),
+            })
+            st.dataframe(
+                eventos_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
+                                  texto_detalhe("nome_evento"), texto_detalhe("marcadores")]],
+                hide_index=True,
+                width="stretch",
+            )
+            st.download_button(
+                texto_painel("baixar_eventos"),
+                dataframe_para_csv_seguro(
+                    eventos_exibicao[[texto_tabela("grupo"), texto_tabela("idol"),
+                                      texto_detalhe("nome_evento"), texto_detalhe("marcadores")]]
+                ),
+                "eventos_pendentes.csv",
+                "text/csv",
+                key="download_eventos_pendentes",
+            )
+
+        if eras_pendentes.empty and eventos_pendentes.empty:
+            st.success(texto_detalhe("nada_faltando"))
+
+        st.subheader(texto_painel("historico_conquistas"))
+        card_ids_historico = df_pendencias["id"].tolist()
+        if card_ids_historico:
+            historico = q(
+                "SELECT h.tipo, h.nome, h.nivel, h.conquistada_em, c.bot, c.grupo, c.idol "
+                "FROM colecao_historico_conquistas h "
+                "JOIN colecao c ON c.id=h.colecao_id "
+                "WHERE h.colecao_id = ANY(?) "
+                "ORDER BY h.conquistada_em DESC",
+                (card_ids_historico,),
+            )
+        else:
+            historico = pd.DataFrame()
+
+        if historico.empty:
+            st.caption(texto_painel("nenhuma_conquista"))
+        else:
+            historico["conquistada_em"] = pd.to_datetime(
+                historico["conquistada_em"], utc=True
+            ).dt.tz_convert(None)
+            historico["mes"] = historico["conquistada_em"].dt.strftime("%Y-%m")
+            por_mes = historico.groupby("mes").size()
+            st.bar_chart(por_mes)
+            st.dataframe(
+                historico[["conquistada_em", "tipo", "nome", "nivel", "bot", "grupo", "idol"]],
+                hide_index=True,
+                width="stretch",
+            )
+
+# ---------------------------------------------------------------- Importar CSV
+if aba_deve_renderizar(tab_imp):
+    restaurar_estado_aba("bot_imp")
+    with tab_imp:
+        idioma = st.session_state.get("idioma_interface", IDIOMAS[0])
+        traducoes_importacao = TRADUCOES_NAVEGACAO["importacao"][idioma]
+        traducoes_cadastro = TRADUCOES_NAVEGACAO["cadastro"][idioma]
+        st.subheader(texto_importacao("titulo"))
+        st.caption(texto_importacao("descricao"))
+        bot_imp = st.selectbox(texto_importacao("bot"), BOTS, key="bot_imp")
+        geracao_csv = st.session_state.get("_csv_upload_generation", 0)
+        upload_banco = st.file_uploader(
+            texto_importacao("bancodedados"),
+            type="csv",
+            key=f"csv_banco_{geracao_csv}",
+        )
+        upload_prio = st.file_uploader(
+            texto_importacao("priolist"),
+            type="csv",
+            key=f"csv_prio_{geracao_csv}",
+        )
+        f_banco, banco_preservado = recuperar_csv_enviado(
+            upload_banco, "_csv_banco_preservado"
+        )
+        f_prio, prio_preservado = recuperar_csv_enviado(
+            upload_prio, "_csv_prio_preservado"
+        )
+        if banco_preservado:
+            st.caption(
+                texto_importacao(
+                    "arquivo_preservado",
+                    nome=st.session_state["_csv_banco_preservado"][0],
                 )
-                st.success(
-                    texto_importacao(
-                        "importados", quantidade=len(prev), bot=bot_imp
+            )
+        if prio_preservado:
+            st.caption(
+                texto_importacao(
+                    "arquivo_preservado",
+                    nome=st.session_state["_csv_prio_preservado"][0],
+                )
+            )
+        if st.session_state.get("_csv_banco_preservado") or st.session_state.get(
+            "_csv_prio_preservado"
+        ):
+            st.button(
+                texto_importacao("limpar_arquivos"),
+                key="limpar_csv_preservado",
+                on_click=limpar_csv_preservado,
+            )
+        if f_banco:
+            try:
+                prev, avisos, duplicados = parse_garam(
+                    f_banco,
+                    f_prio,
+                    texto_importacao=texto_importacao,
+                    grupo_completo=GRUPO_COMPLETO,
+                )
+                st.divider()
+                st.subheader(texto_importacao("previa"))
+                st.caption(
+                    texto_importacao("linhas_prontas", quantidade=len(prev))
+                )
+                if not duplicados.empty:
+                    st.error(texto_importacao("erro_duplicados"))
+                    duplicados_exibicao = duplicados.rename(columns={
+                        "grupo": texto_importacao("col_grupo"),
+                        "idol": texto_importacao("col_idol"),
+                    })
+                    st.dataframe(
+                        duplicados_exibicao,
+                        hide_index=True,
+                        width="stretch",
                     )
+                if avisos:
+                    with st.expander(
+                        texto_importacao("avisos_csv", quantidade=len(avisos))
+                    ):
+                        for a in avisos:
+                            st.write("• " + a)
+                previa_exibicao = prev.copy()
+                previa_exibicao["categoria"] = previa_exibicao["categoria"].map(
+                    traducoes_cadastro["categorias"].get
                 )
-        except Exception as e:
-            st.error(str(e))
+                previa_exibicao["prioridade"] = previa_exibicao["prioridade"].map(
+                    traducoes_cadastro["prioridades"].get
+                )
+                st.dataframe(
+                    previa_exibicao,
+                    hide_index=True,
+                    width="stretch",
+                    height=520,
+                    column_config={
+                        "grupo": st.column_config.TextColumn(
+                            texto_importacao("col_grupo"), width="medium"
+                        ),
+                        "idol": st.column_config.TextColumn(
+                            texto_importacao("col_idol"), width="medium"
+                        ),
+                        "total": st.column_config.NumberColumn(
+                            texto_importacao("col_total"), width="small"
+                        ),
+                        "possuo": st.column_config.NumberColumn(
+                            texto_importacao("col_possuo"), width="small"
+                        ),
+                        "categoria": st.column_config.TextColumn(
+                            texto_importacao("col_categoria"), width="small"
+                        ),
+                        "prioridade": st.column_config.TextColumn(
+                            texto_importacao("col_prioridade"), width="small"
+                        ),
+                    },
+                )
+                if st.button(
+                    texto_importacao("importar"),
+                    type="primary",
+                    width="stretch",
+                    disabled=not duplicados.empty,
+                ):
+                    run_many(
+                        UPSERT,
+                        [
+                            (
+                                bot_imp,
+                                r.grupo,
+                                r.idol,
+                                traducoes_cadastro["categorias"].get(
+                                    r.categoria, r.categoria
+                                ),
+                                traducoes_cadastro["prioridades"].get(
+                                    r.prioridade, r.prioridade
+                                ),
+                                int(r.total),
+                                int(r.possuo),
+                            )
+                            for r in previa_exibicao.itertuples()
+                        ],
+                    )
+                    st.success(
+                        texto_importacao(
+                            "importados", quantidade=len(prev), bot=bot_imp
+                        )
+                    )
+            except Exception as e:
+                st.error(str(e))
