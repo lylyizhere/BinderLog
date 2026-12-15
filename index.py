@@ -2,7 +2,7 @@ import os
 import re
 import time
 import tomllib
-from contextlib import closing
+from contextlib import contextmanager
 from html import escape as esc
 from html.parser import HTMLParser
 from pathlib import Path
@@ -10,6 +10,7 @@ from urllib.parse import quote, urljoin
 
 import pandas as pd
 import psycopg2
+from psycopg2.pool import PoolError, ThreadedConnectionPool
 import requests
 import streamlit as st
 
@@ -47,11 +48,6 @@ TRADUCOES_NAVEGACAO = {
         "Português (Brasil)": "Idioma",
         "English": "Language",
         "Español": "Idioma",
-    },
-    "tema_claro": {
-        "Português (Brasil)": "Tema claro",
-        "English": "Light theme",
-        "Español": "Tema claro",
     },
     "colecao_bots_discord": {
         "Português (Brasil)": "Coleção de bots do Discord",
@@ -1026,6 +1022,35 @@ def _secret(name):
 
 
 # ---------------------------------------------------------------- Banco (PostgreSQL)
+@st.cache_resource
+def _connection_pool(database_url):
+    return ThreadedConnectionPool(
+        minconn=1,
+        maxconn=10,
+        dsn=database_url,
+        connect_timeout=10,
+        application_name="BinderLog",
+    )
+
+
+def _release_connection(pool, connection, pooled, *, discard=False):
+    if pooled:
+        pool.putconn(connection, close=discard or bool(connection.closed))
+    else:
+        connection.close()
+
+
+def _rollback_and_release(pool, connection, pooled):
+    try:
+        if not connection.closed:
+            connection.rollback()
+    except psycopg2.Error:
+        _release_connection(pool, connection, pooled, discard=True)
+        raise
+    _release_connection(pool, connection, pooled)
+
+
+@contextmanager
 def conn():
     url = _secret("DATABASE_URL")
     if not url:
@@ -1040,14 +1065,34 @@ def conn():
     if not user_sub or not user_email or not owner_email:
         st.error(texto_sistema("login_necessario"))
         st.stop()
+
+    try:
+        pool = _connection_pool(url)
+    except psycopg2.OperationalError:
+        time.sleep(1)
+        try:
+            pool = _connection_pool(url)
+        except psycopg2.OperationalError:
+            st.error(
+                "Não foi possível conectar ao PostgreSQL. "
+                "Confira DATABASE_URL e se o servidor/banco está disponível."
+            )
+            st.stop()
+
     connection = None
+    pooled = True
     for tentativa in range(2):
         try:
-            connection = psycopg2.connect(
-                url,
-                connect_timeout=10,
-                application_name="BinderLog",
-            )
+            try:
+                connection = pool.getconn()
+                pooled = True
+            except PoolError:
+                connection = psycopg2.connect(
+                    url,
+                    connect_timeout=10,
+                    application_name="BinderLog",
+                )
+                pooled = False
             with connection.cursor() as cursor:
                 cursor.execute(
                     "SELECT set_config('binderlog.user_sub', %s, false), "
@@ -1055,28 +1100,53 @@ def conn():
                     "set_config('binderlog.owner_email', %s, false)",
                     (user_sub, user_email, owner_email),
                 )
-                cursor.execute(
-                    "SELECT COALESCE(bool_or(rolsuper OR rolbypassrls), false) "
-                    "FROM pg_roles WHERE rolname = current_user "
-                    "OR pg_has_role(current_user, oid, 'MEMBER')"
-                )
-                bypasses_policies = cursor.fetchone()[0]
-            if bypasses_policies:
-                connection.close()
-                st.error(texto_sistema("role_insegura"))
-                st.stop()
-            return connection
+                if not st.session_state.get("_database_role_verified"):
+                    cursor.execute(
+                        "SELECT COALESCE(bool_or(rolsuper OR rolbypassrls), false) "
+                        "FROM pg_roles WHERE rolname = current_user "
+                        "OR pg_has_role(current_user, oid, 'MEMBER')"
+                    )
+                    bypasses_policies = cursor.fetchone()[0]
+                    if bypasses_policies:
+                        _release_connection(
+                            pool, connection, pooled, discard=True
+                        )
+                        connection = None
+                        st.error(texto_sistema("role_insegura"))
+                        st.stop()
+            st.session_state["_database_role_verified"] = True
+            break
         except psycopg2.OperationalError:
             if connection is not None:
-                connection.close()
+                _release_connection(pool, connection, pooled, discard=True)
                 connection = None
             if tentativa == 0:
                 time.sleep(1)
-    st.error(
-        "Não foi possível conectar ao PostgreSQL. "
-        "Confira DATABASE_URL e se o servidor/banco está disponível."
-    )
-    st.stop()
+            else:
+                st.error(
+                    "Não foi possível conectar ao PostgreSQL. "
+                    "Confira DATABASE_URL e se o servidor/banco está disponível."
+                )
+                st.stop()
+        except BaseException:
+            if connection is not None:
+                _rollback_and_release(pool, connection, pooled)
+            raise
+
+    if connection is None:
+        st.error(
+            "Não foi possível conectar ao PostgreSQL. "
+            "Confira DATABASE_URL e se o servidor/banco está disponível."
+        )
+        st.stop()
+
+    try:
+        yield connection
+    except BaseException:
+        _rollback_and_release(pool, connection, pooled)
+        raise
+    else:
+        _release_connection(pool, connection, pooled)
 
 
 def _sql(sql):
@@ -1084,7 +1154,7 @@ def _sql(sql):
 
 
 def q(sql, params=()):
-    with closing(conn()) as c:
+    with conn() as c:
         with c, c.cursor() as cur:  # "with c" confirma (commit) a transação; INSERT ... RETURNING precisa disso
             cur.execute(_sql(sql), params)
             if cur.description is None:
@@ -1094,26 +1164,24 @@ def q(sql, params=()):
 
 
 def run(sql, params=()):
-    with closing(conn()) as c:
+    with conn() as c:
         with c, c.cursor() as cur:  # "with c" confirma (commit) a transação
             cur.execute(_sql(sql), params)
 
 
 def run_many(sql, linhas):
-    c = conn()
-    try:
-        with c:
-            with c.cursor() as cur:
-                cur.execute("SAVEPOINT binderlog_run_many")
-                for linha in linhas:
-                    cur.execute(_sql(sql), linha)
-                cur.execute("RELEASE SAVEPOINT binderlog_run_many")
-    except Exception:
-        if not c.closed:
-            c.rollback()
-        raise
-    finally:
-        c.close()
+    with conn() as c:
+        try:
+            with c:
+                with c.cursor() as cur:
+                    cur.execute("SAVEPOINT binderlog_run_many")
+                    for linha in linhas:
+                        cur.execute(_sql(sql), linha)
+                    cur.execute("RELEASE SAVEPOINT binderlog_run_many")
+        except Exception:
+            if not c.closed:
+                c.rollback()
+            raise
 
 
 def texto_navegacao(chave):
@@ -1229,8 +1297,6 @@ def mostrar_configuracoes_conta(nome, email, avatar_html):
         st.caption(texto_navegacao("label_idioma"))
         seletor_idioma()
         st.divider()
-        st.session_state.setdefault("tema_claro", False)
-        st.toggle(texto_navegacao("tema_claro"), key="tema_claro")
         if st.button(
             texto_navegacao("sair_conta"),
             key="account_dialog_logout",
@@ -1654,12 +1720,15 @@ def migrar_dados_usuario(user_sub):
 
 
 def reivindicar_colecao_existente():
+    if st.session_state.get("_colecao_existente_verificada"):
+        return
     email = st.session_state["authenticated_user_email"]
     if email == st.session_state["owner_email"]:
         run(
             "UPDATE colecao SET owner_id=? WHERE owner_id IS NULL",
             (st.session_state["authenticated_user_sub"],),
         )
+    st.session_state["_colecao_existente_verificada"] = True
 
 
 # ---------------------------------------------------------------- Visual
@@ -1669,9 +1738,6 @@ st.markdown(
     f"<style>{app_css}</style>",
     unsafe_allow_html=True,
 )
-st.session_state.setdefault("tema_claro", False)
-if st.session_state["tema_claro"]:
-    st.container(key="theme_light")
 
 autenticar_usuario()
 init_db()
@@ -3712,19 +3778,30 @@ with tab_pendencias:
 
     card_ids = df_pendencias["id"].tolist()
     if card_ids:
-        eras_pendentes = q(
-            "SELECT e.id, c.bot, c.grupo, c.idol, e.nome, e.diamantes "
+        registros_pendentes = q(
+            "SELECT 'era' AS tipo, e.id, c.bot, c.grupo, c.idol, e.nome, "
+            "e.diamantes AS quantidade "
             "FROM colecao_eras e JOIN colecao c ON c.id=e.colecao_id "
             "WHERE e.colecao_id = ANY(?) AND e.conquistada=FALSE "
-            "ORDER BY c.bot, c.idol, e.nome",
-            (card_ids,),
-        )
-        eventos_pendentes = q(
-            "SELECT e.id, c.bot, c.grupo, c.idol, e.nome, e.marcadores "
+            "UNION ALL "
+            "SELECT 'evento' AS tipo, e.id, c.bot, c.grupo, c.idol, e.nome, "
+            "e.marcadores AS quantidade "
             "FROM colecao_eventos e JOIN colecao c ON c.id=e.colecao_id "
-            "WHERE e.colecao_id = ANY(?) AND e.conquistada=FALSE "
-            "ORDER BY c.bot, c.idol, e.nome",
-            (card_ids,),
+            "WHERE e.colecao_id = ANY(?) "
+            "AND e.conquistada=FALSE ORDER BY bot, idol, nome",
+            (card_ids, card_ids),
+        )
+        eras_pendentes = (
+            registros_pendentes[registros_pendentes["tipo"] == "era"]
+            .drop(columns="tipo")
+            .rename(columns={"quantidade": "diamantes"})
+            .reset_index(drop=True)
+        )
+        eventos_pendentes = (
+            registros_pendentes[registros_pendentes["tipo"] == "evento"]
+            .drop(columns="tipo")
+            .rename(columns={"quantidade": "marcadores"})
+            .reset_index(drop=True)
         )
     else:
         eras_pendentes = pd.DataFrame()
