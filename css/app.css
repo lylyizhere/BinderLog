@@ -56,7 +56,6 @@
 }
 
 
-
 .stApp {
     color: var(--text) !important;
     background:
@@ -988,65 +987,4 @@ button p {color:inherit !important}
     --badge-bg: rgba(16, 19, 33, .90);
     --badge-border: rgba(121, 223, 242, .30);
     color-scheme: dark;
-}
-
-/* Optional light theme, activated by the theme_light Streamlit container */
-:root:has(.st-key-theme_light) {
-    --brand: #102A43;
-    --gold: #9A7A3A;
-    --bg: #EEF3F7;
-    --bg-soft: #F7FAFC;
-    --panel: rgba(255, 255, 255, .96);
-    --panel-solid: #FFFFFF;
-    --panel-raised: #F1F6F9;
-    --line: rgba(36, 94, 122, .13);
-    --line-strong: rgba(36, 94, 122, .24);
-    --accent: #147E98;
-    --accent-strong: #147E98;
-    --accent-soft: rgba(20, 126, 152, .10);
-    --text: #243746;
-    --heading: #102A43;
-    --muted: #5C7080;
-    --tabs-text: #5C7080;
-    --subtle: #718794;
-    --page-glow-one: rgba(66, 217, 245, .12);
-    --page-glow-two: rgba(216, 181, 109, .08);
-    --header-bg: rgba(255, 255, 255, .92);
-    --pill-bg: rgba(255, 255, 255, .94);
-    --hero-bg: linear-gradient(125deg, #FFFFFF, #EAF5F8);
-    --hero-title-gradient: linear-gradient(90deg, #102A43, #147E98 72%);
-    --hero-sub: #4E697A;
-    --bar-track: rgba(16, 42, 67, .10);
-    --ring-track: rgba(16, 42, 67, .10);
-    --ring-center: #FFFFFF;
-    --ring-sm-center: #EDF4F7;
-    --tabs-bg: rgba(255, 255, 255, .96);
-    --tab-hover-bg: rgba(20, 126, 152, .08);
-    --tab-active-bg: linear-gradient(135deg, #147E98, #42D9F5);
-    --tab-active-color: #FFFFFF;
-    --tab-active-shadow: 0 5px 16px rgba(36, 94, 122, .14);
-    --button-secondary-bg: #FFFFFF;
-    --button-primary-bg: linear-gradient(135deg, #147E98, #42D9F5);
-    --button-primary-text: #FFFFFF;
-    --input-bg: #FFFFFF;
-    --uploader-bg: rgba(255, 255, 255, .76);
-    --uploader-hover-bg: #EDF7FA;
-    --alert-info-bg: rgba(20, 126, 152, .08);
-    --alert-success-bg: rgba(44, 143, 104, .10);
-    --alert-warning-bg: rgba(216, 181, 109, .16);
-    --alert-error-bg: rgba(190, 70, 90, .10);
-    --expander-bg: rgba(255, 255, 255, .86);
-    --collection-button-bg: #FFFFFF;
-    --card-action-bg: rgba(20, 126, 152, .08);
-    --card-bg: linear-gradient(160deg, #FFFFFF, #F6F9FB);
-    --card-shadow: 0 10px 28px rgba(36, 94, 122, .10);
-    --card-shadow-hover: 0 16px 35px rgba(36, 94, 122, .16);
-    --photo-bg: #E8F0F4;
-    --badge-bg: rgba(255, 255, 255, .92);
-    --badge-border: rgba(36, 94, 122, .18);
-    color-scheme: light;
-}
-
-.st-key-theme_light {
-    display: none;
 }
