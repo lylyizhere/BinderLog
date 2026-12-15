@@ -26,6 +26,14 @@ def quantidade_faltante(total, manual, automatico):
     return limite - quantidade_possuidas(total, manual, automatico)
 
 
+def progresso_colecao(total, possuidas, pendencias=0):
+    total_itens = max(0, int(total)) + max(0, int(pendencias))
+    if total_itens == 0:
+        return 0.0
+    quantidade = max(0, min(total_itens, int(possuidas)))
+    return quantidade / total_itens * 100
+
+
 def valores_duplicados(valores):
     vistos = set()
     duplicados = set()

@@ -11,7 +11,7 @@ Acompanhe o progresso da sua coleção de cards de K-pop nos bots do Discord **G
 - Cadastro de eras com nome, sigla e de 1 a 3 diamantes.
 - Cadastro de eventos com sigla automática, marcadores e ícone sugerido pelo nome.
 - Dados de eras e eventos independentes para cada card.
-- Progresso atualizado automaticamente: eras e eventos conquistados contam separadamente da quantidade manual e são somados ao total de cards possuídos, respeitando o limite cadastrado.
+- Progresso atualizado automaticamente: eras e eventos conquistados contam separadamente da quantidade manual; registros ainda pendentes também entram no total geral, impedindo que a coleção apareça como 100% concluída antes de completar os itens acompanhados.
 - Destaque das três coleções mais avançadas de cada bot na página inicial.
 - Cards de grupo completo que buscam integrantes no KProfiles e mostram um bloco por pessoa, com eras, eventos e resumo individual.
 - Importação dos CSVs da **Garam** (*Bancodedados* e *Priolist*).

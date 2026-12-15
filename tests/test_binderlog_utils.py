@@ -12,6 +12,7 @@ from binderlog_utils import (
     proteger_formula_csv,
     quantidade_faltante,
     quantidade_possuidas,
+    progresso_colecao,
     url_imagem_segura,
     validar_tamanho_csv,
     valores_duplicados,
@@ -47,6 +48,10 @@ class BinderLogUtilsTests(unittest.TestCase):
     def test_calcula_faltantes_somando_quantidades_manualmente_e_automaticamente(self):
         self.assertEqual(quantidade_faltante(14, 10, 4), 0)
         self.assertEqual(quantidade_faltante(14, 10, 0), 4)
+
+    def test_progresso_nao_marca_colecao_como_completa_com_registros_pendentes(self):
+        self.assertEqual(progresso_colecao(14, 14, 2), 87.5)
+        self.assertEqual(progresso_colecao(14, 14, 0), 100)
 
     def test_identifica_todos_os_valores_repetidos(self):
         self.assertEqual(
