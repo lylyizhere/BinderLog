@@ -576,7 +576,16 @@ TRADUCOES_NAVEGACAO = {
     "autenticacao": {
         "Português (Brasil)": {
             "entrar_google": "Entrar com Google",
-            "login_copy": "Entre com sua conta Google para acessar sua coleção privada.",
+            "login_eyebrow": "SEU CANTINHO DE PHOTOCARDS",
+            "login_form_eyebrow": "ENTRE PARA CONTINUAR",
+            "login_title": "Sua coleção merece um lugar só dela.",
+            "login_copy": "Organize seus cards, acompanhe o progresso e guarde cada era e evento em um só lugar.",
+            "login_art_title": "Cada card conta uma história.",
+            "login_art_copy": "Deixe suas coleções organizadas e veja o quanto já conquistou.",
+            "login_feature_cards": "Cards",
+            "login_feature_eras": "Eras & eventos",
+            "login_feature_progress": "Seu progresso",
+            "login_secure_note": "Sua coleção é privada e fica vinculada à sua conta Google.",
             "auth_nao_configurada": "O login com Google ainda não foi configurado. Configure a seção [auth] nos segredos do Streamlit e reinicie o app.",
             "como_usar": "Como usar o site",
             "titulo_ajuda": "Como usar o site",
@@ -595,7 +604,16 @@ TRADUCOES_NAVEGACAO = {
         },
         "English": {
             "entrar_google": "Sign in with Google",
-            "login_copy": "Sign in with your Google account to access your private collection.",
+            "login_eyebrow": "YOUR PHOTOCARD CORNER",
+            "login_form_eyebrow": "SIGN IN TO CONTINUE",
+            "login_title": "Your collection deserves a place of its own.",
+            "login_copy": "Organize your cards, track your progress, and keep every era and event in one place.",
+            "login_art_title": "Every card tells a story.",
+            "login_art_copy": "Keep your collection organized and see how far you've come.",
+            "login_feature_cards": "Cards",
+            "login_feature_eras": "Eras & events",
+            "login_feature_progress": "Your progress",
+            "login_secure_note": "Your collection is private and linked to your Google account.",
             "auth_nao_configurada": "Google sign-in is not configured. Set up the [auth] section in Streamlit secrets and restart the app.",
             "como_usar": "How to use BinderLog",
             "titulo_ajuda": "How to use BinderLog",
@@ -614,7 +632,16 @@ TRADUCOES_NAVEGACAO = {
         },
         "Español": {
             "entrar_google": "Iniciar sesión con Google",
-            "login_copy": "Inicia sesión con tu cuenta de Google para acceder a tu colección privada.",
+            "login_eyebrow": "TU RINCÓN DE PHOTOCARDS",
+            "login_form_eyebrow": "INICIA SESIÓN PARA CONTINUAR",
+            "login_title": "Tu colección merece un espacio propio.",
+            "login_copy": "Organiza tus tarjetas, sigue tu progreso y guarda cada era y evento en un solo lugar.",
+            "login_art_title": "Cada tarjeta cuenta una historia.",
+            "login_art_copy": "Mantén tu colección organizada y descubre cuánto has avanzado.",
+            "login_feature_cards": "Tarjetas",
+            "login_feature_eras": "Eras y eventos",
+            "login_feature_progress": "Tu progreso",
+            "login_secure_note": "Tu colección es privada y está vinculada a tu cuenta de Google.",
             "auth_nao_configurada": "El inicio de sesión con Google no está configurado. Configura la sección [auth] en los secretos de Streamlit y reinicia la aplicación.",
             "como_usar": "Cómo usar BinderLog",
             "titulo_ajuda": "Cómo usar BinderLog",
@@ -1307,40 +1334,84 @@ def mostrar_configuracoes_conta(nome, email, avatar_html):
     dialog_configuracoes()
 
 
+def renderizar_tela_login(auth_configurada):
+    with st.container(key="login_screen"):
+        visual, formulario = st.columns(
+            [1.12, 0.88], gap="large", vertical_alignment="center"
+        )
+        with visual:
+            with st.container(key="login_visual"):
+                st.markdown(
+                    '<div class="login-art">'
+                    '<div class="login-art__brand">'
+                    '<span class="login-art__logo">💿</span>'
+                    '<span>BinderLog</span>'
+                    '</div>'
+                    '<div class="login-art__stage" aria-hidden="true">'
+                    '<span class="login-orbit login-orbit--one"></span>'
+                    '<span class="login-orbit login-orbit--two"></span>'
+                    '<span class="login-spark login-spark--one">✦</span>'
+                    '<span class="login-spark login-spark--two">✧</span>'
+                    '<div class="login-vinyl"><span></span></div>'
+                    '<div class="login-mini-card login-mini-card--back">'
+                    '<span>ERA</span><b>✦</b></div>'
+                    '<div class="login-mini-card login-mini-card--front">'
+                    '<span>MY COLLECTION</span><b>♥</b></div>'
+                    '</div>'
+                    f'<div class="login-art__eyebrow">{esc(texto_autenticacao("login_eyebrow"))}</div>'
+                    f'<h2>{esc(texto_autenticacao("login_art_title"))}</h2>'
+                    f'<p>{esc(texto_autenticacao("login_art_copy"))}</p>'
+                    '<div class="login-art__features">'
+                    f'<span><i>✦</i>{esc(texto_autenticacao("login_feature_cards"))}</span>'
+                    f'<span><i>✧</i>{esc(texto_autenticacao("login_feature_eras"))}</span>'
+                    f'<span><i>◌</i>{esc(texto_autenticacao("login_feature_progress"))}</span>'
+                    '</div>'
+                    '</div>',
+                    unsafe_allow_html=True,
+                )
+        with formulario:
+            with st.container(key="login_form"):
+                seletor_idioma()
+                st.markdown(
+                    '<div class="login-form__intro">'
+                    f'<span>{esc(texto_autenticacao("login_form_eyebrow"))}</span>'
+                    f'<h1>{esc(texto_autenticacao("login_title"))}</h1>'
+                    f'<p>{esc(texto_autenticacao("login_copy"))}</p>'
+                    '</div>',
+                    unsafe_allow_html=True,
+                )
+                if auth_configurada:
+                    if st.button(
+                        texto_autenticacao("entrar_google"),
+                        type="primary",
+                        width="stretch",
+                        key="login_google",
+                    ):
+                        st.login()
+                    st.markdown(
+                        '<div class="login-secure-note">'
+                        f'<span>🔒</span>{esc(texto_autenticacao("login_secure_note"))}'
+                        '</div>',
+                        unsafe_allow_html=True,
+                    )
+                    if st.button(
+                        texto_autenticacao("como_usar"),
+                        width="stretch",
+                        key="como_usar_site",
+                    ):
+                        mostrar_como_usar()
+                else:
+                    st.error(texto_autenticacao("auth_nao_configurada"))
+
+
 def autenticar_usuario():
     estado_login = getattr(st.user, "is_logged_in", None)
     if estado_login is None:
-        with st.container(key="login_screen"):
-            seletor_idioma()
-            st.markdown(
-                '<h1 class="login-title">BinderLog</h1>'
-                f'<p class="login-copy">{esc(texto_autenticacao("login_copy"))}</p>',
-                unsafe_allow_html=True,
-            )
-            st.error(texto_autenticacao("auth_nao_configurada"))
+        renderizar_tela_login(auth_configurada=False)
         st.stop()
 
     if not estado_login:
-        with st.container(key="login_screen"):
-            seletor_idioma()
-            st.markdown(
-                '<h1 class="login-title">BinderLog</h1>'
-                f'<p class="login-copy">{esc(texto_autenticacao("login_copy"))}</p>',
-                unsafe_allow_html=True,
-            )
-            if st.button(
-                texto_autenticacao("entrar_google"),
-                type="primary",
-                width="content",
-                key="login_google",
-            ):
-                st.login()
-            if st.button(
-                texto_autenticacao("como_usar"),
-                width="content",
-                key="como_usar_site",
-            ):
-                mostrar_como_usar()
+        renderizar_tela_login(auth_configurada=True)
         st.stop()
 
     email = str(st.user.get("email", "")).strip().casefold()
