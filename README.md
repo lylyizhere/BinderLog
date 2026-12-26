@@ -18,6 +18,7 @@ Acompanhe o progresso da sua coleção de cards de K-pop nos bots do Discord **G
 - Filtros, busca e ordenação alfabética ou por progresso, cartas faltando e prioridade.
 - Galeria com foto de cada idol, incluindo uma foto diferente para cada card do mesmo idol.
 - Exportação em CSV.
+- Backup completo em JSON e restauração segura, incluindo cards, integrantes, eras, eventos e histórico de conquistas.
 - Login com Google e coleções separadas por conta.
 - Seletor de idioma com opções em português, inglês e espanhol.
 - Interface responsiva com tema escuro fixo.
@@ -147,6 +148,12 @@ A importação mescla os dados: cards correspondentes são atualizados e os que 
 
 Cada pessoa deve entrar com sua própria conta Google para manter a coleção isolada. Não compartilhe a mesma conta Google entre usuários.
 
+## Backup e restauração
+
+Abra o menu **⋮** ao lado do perfil, entre em **Configurações da conta** e baixe o backup completo em JSON. O arquivo inclui cards, fotos e descrições, integrantes, eras, eventos e histórico de conquistas; ele não inclui credenciais nem dados de outras contas.
+
+Para restaurar, envie um arquivo JSON do BinderLog e confira a prévia antes de confirmar. A restauração mescla somente itens ausentes: não sobrescreve nem apaga dados atuais, e pode ser repetida sem duplicar itens já restaurados. Use uma cópia de backup confiável e mantenha o arquivo em local privado.
+
 ## Fotos dos idols
 
 O botão **Buscar fotos**, na aba **Fotos**, procura primeiro no KProfiles e usa kpopping.com como alternativa quando não encontra imagens. Os termos são montados automaticamente com grupo e integrante (por exemplo, `ALLDAY PROJECT Annie`) ou com `Soloist` para idols solo.
@@ -173,10 +180,10 @@ Execute a validação dos utilitários e a compilação dos arquivos com:
 
 ```bash
 python -m unittest discover -s tests -v
-python -m compileall -q index.py kprofiles.py binderlog_utils.py local_summaries.py
+python -m compileall -q index.py kprofiles.py binderlog_utils.py backup_utils.py local_summaries.py
 ```
 
-Esse comando verifica apenas a sintaxe. Ele não testa o login com Google, a conexão e as permissões do PostgreSQL, o isolamento entre contas nem os fluxos de importação, exportação ou busca de fotos. Para validar esses recursos, configure o OAuth e o banco conforme as instruções acima e teste o app em execução.
+Os testes verificam a validação dos arquivos de backup, mas não testam o login com Google, a conexão e as permissões do PostgreSQL, o isolamento entre contas nem a restauração transacional no banco. Para validar esses recursos, configure o OAuth e o banco conforme as instruções acima e teste o app em execução.
 
 ## Segurança
 
