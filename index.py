@@ -6,6 +6,7 @@ import re
 import time
 import tomllib
 from contextlib import contextmanager
+from datetime import datetime, timezone
 from html import escape as esc
 from html.parser import HTMLParser
 from pathlib import Path
@@ -26,6 +27,7 @@ from binderlog_utils import (
     progresso_colecao,
     url_imagem_segura,
 )
+from backup_utils import serializar_backup, validar_backup
 from local_summaries import buscar_resumo_local
 
 from kprofiles import (
@@ -1009,6 +1011,47 @@ TRADUCOES_NAVEGACAO = {
             "acima_total": "{grupo} / {idol}: la cantidad que tienes ({possuo}) supera el total ({total}); se ajustó al total.",
         },
     },
+    "backup": {
+        "Português (Brasil)": {
+            "titulo": "Backup e restauração",
+            "descricao": "Baixe um arquivo JSON com cards, integrantes, eras, eventos e histórico de conquistas. A restauração mescla os dados: itens novos são adicionados e nada que já existe é sobrescrito ou apagado.",
+            "baixar": "Baixar backup completo",
+            "enviar": "Arquivo de backup do BinderLog (.json)",
+            "previa": "Backup válido: {cards} cards, {membros} integrantes, {eras} eras, {eventos} eventos e {historico} conquistas no histórico.",
+            "restaurar": "Restaurar dados ausentes",
+            "restaurado": "Backup mesclado: {cards} cards, {membros} integrantes, {eras} eras, {eventos} eventos e {historico} conquistas adicionados.",
+            "erro_arquivo": "Não foi possível validar o backup: {erro}",
+            "erro_exportacao": "Não foi possível gerar o backup: {erro}",
+            "erro_restauracao": "A restauração falhou e nenhuma alteração foi aplicada: {erro}",
+            "aviso": "A restauração não substitui nem remove dados atuais. Ela pode ser feita novamente sem duplicar itens já restaurados.",
+        },
+        "English": {
+            "titulo": "Backup and restore",
+            "descricao": "Download a JSON file containing cards, members, eras, events, and achievement history. Restore merges data: missing items are added, and existing data is never overwritten or deleted.",
+            "baixar": "Download full backup",
+            "enviar": "BinderLog backup file (.json)",
+            "previa": "Valid backup: {cards} cards, {membros} members, {eras} eras, {eventos} events, and {historico} achievement history entries.",
+            "restaurar": "Restore missing data",
+            "restaurado": "Backup merged: added {cards} cards, {membros} members, {eras} eras, {eventos} events, and {historico} achievement history entries.",
+            "erro_arquivo": "Could not validate the backup: {erro}",
+            "erro_exportacao": "Could not create the backup: {erro}",
+            "erro_restauracao": "Restore failed and no changes were applied: {erro}",
+            "aviso": "Restore does not replace or remove current data. You can restore the same backup again without duplicating already restored items.",
+        },
+        "Español": {
+            "titulo": "Copia de seguridad y restauración",
+            "descricao": "Descarga un archivo JSON con tarjetas, integrantes, eras, eventos e historial de logros. La restauración combina los datos: añade los elementos que faltan y no sobrescribe ni elimina los existentes.",
+            "baixar": "Descargar copia completa",
+            "enviar": "Archivo de copia de BinderLog (.json)",
+            "previa": "Copia válida: {cards} tarjetas, {membros} integrantes, {eras} eras, {eventos} eventos y {historico} logros en el historial.",
+            "restaurar": "Restaurar datos que faltan",
+            "restaurado": "Copia combinada: se añadieron {cards} tarjetas, {membros} integrantes, {eras} eras, {eventos} eventos y {historico} logros al historial.",
+            "erro_arquivo": "No se pudo validar la copia: {erro}",
+            "erro_exportacao": "No se pudo crear la copia: {erro}",
+            "erro_restauracao": "La restauración falló y no se aplicaron cambios: {erro}",
+            "aviso": "La restauración no reemplaza ni elimina datos actuales. Puedes restaurar la misma copia de nuevo sin duplicar elementos ya restaurados.",
+        },
+    },
     "sistema": {
         "Português (Brasil)": {
             "erro_secrets_sintaxe": "Erro de sintaxe no arquivo de segredos {arquivo}: {erro}",
@@ -1232,6 +1275,298 @@ def run_many(sql, linhas):
             raise
 
 
+def coletar_backup():
+    consultas = {
+        "colecao": (
+            "SELECT id, bot, grupo, idol, categoria, prioridade, total, possuo, "
+            "image_url, descricao_pt, descricao_url, descricao_versao "
+            "FROM colecao ORDER BY id"
+        ),
+        "membros": (
+            "SELECT id, colecao_id, nome, descricao_pt, descricao_url, "
+            "descricao_versao FROM colecao_membros ORDER BY id"
+        ),
+        "eras": (
+            "SELECT id, colecao_id, membro_id, nome, sigla, diamantes, "
+            "conquistada, descricao FROM colecao_eras ORDER BY id"
+        ),
+        "eventos": (
+            "SELECT id, colecao_id, membro_id, nome, sigla, marcadores, "
+            "conquistada, descricao FROM colecao_eventos ORDER BY id"
+        ),
+        "historico": (
+            "SELECT id, colecao_id, membro_id, tipo, registro_id, nome, nivel, "
+            "conquistada_em FROM colecao_historico_conquistas ORDER BY id"
+        ),
+    }
+    tabelas = {}
+    with conn() as connection:
+        with connection, connection.cursor() as cursor:
+            for tabela, consulta in consultas.items():
+                cursor.execute(consulta)
+                colunas = [coluna.name for coluna in cursor.description]
+                tabelas[tabela] = [
+                    dict(zip(colunas, linha)) for linha in cursor.fetchall()
+                ]
+    return serializar_backup(tabelas)
+
+
+def _instante_utc(valor):
+    instante = (
+        valor
+        if isinstance(valor, datetime)
+        else datetime.fromisoformat(valor)
+    )
+    if instante.tzinfo is None:
+        instante = instante.replace(tzinfo=timezone.utc)
+    return instante.astimezone(timezone.utc)
+
+
+def restaurar_backup(pacote):
+    tabelas = pacote["tabelas"]
+    adicionados = {
+        "cards": 0,
+        "membros": 0,
+        "eras": 0,
+        "eventos": 0,
+        "historico": 0,
+    }
+    ids_colecoes = {}
+    ids_membros = {}
+    ids_registros = {"era": {}, "evento": {}}
+
+    with conn() as connection:
+        with connection:
+            with connection.cursor() as cursor:
+                for card in tabelas["colecao"]:
+                    cursor.execute(
+                        "INSERT INTO colecao "
+                        "(bot, grupo, idol, categoria, prioridade, total, possuo, "
+                        "image_url, descricao_pt, descricao_url, descricao_versao) "
+                        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+                        "ON CONFLICT (owner_id, bot, grupo, idol) DO NOTHING "
+                        "RETURNING id",
+                        (
+                            card["bot"], card["grupo"], card["idol"],
+                            card["categoria"], card["prioridade"], card["total"],
+                            card["possuo"], card["image_url"], card["descricao_pt"],
+                            card["descricao_url"], card["descricao_versao"],
+                        ),
+                    )
+                    resultado = cursor.fetchone()
+                    if resultado:
+                        colecao_id = int(resultado[0])
+                        adicionados["cards"] += 1
+                    else:
+                        cursor.execute(
+                            "SELECT id FROM colecao "
+                            "WHERE bot=%s AND grupo=%s AND idol=%s",
+                            (card["bot"], card["grupo"], card["idol"]),
+                        )
+                        existente = cursor.fetchone()
+                        if not existente:
+                            raise RuntimeError(
+                                "Não foi possível localizar o card após a mesclagem."
+                            )
+                        colecao_id = int(existente[0])
+                    ids_colecoes[card["id"]] = colecao_id
+
+                colecoes_destino = sorted(set(ids_colecoes.values()))
+                membros_existentes = {}
+                if colecoes_destino:
+                    cursor.execute(
+                        "SELECT id FROM colecao WHERE id=ANY(%s) ORDER BY id FOR UPDATE",
+                        (colecoes_destino,),
+                    )
+                    cursor.fetchall()
+                    cursor.execute(
+                        "SELECT id, colecao_id, nome FROM colecao_membros "
+                        "WHERE colecao_id=ANY(%s) ORDER BY id",
+                        (colecoes_destino,),
+                    )
+                    for membro_id, colecao_id, nome in cursor.fetchall():
+                        membros_existentes.setdefault(
+                            (int(colecao_id), str(nome)), []
+                        ).append(int(membro_id))
+                membros_processados = {}
+                for membro in tabelas["membros"]:
+                    colecao_id = ids_colecoes[membro["colecao_id"]]
+                    chave = (colecao_id, membro["nome"])
+                    ocorrencia = membros_processados.get(chave, 0)
+                    membros_processados[chave] = ocorrencia + 1
+                    ids_existentes = membros_existentes.setdefault(chave, [])
+                    if ocorrencia < len(ids_existentes):
+                        membro_id = ids_existentes[ocorrencia]
+                    else:
+                        cursor.execute(
+                            "INSERT INTO colecao_membros "
+                            "(colecao_id, nome, descricao_pt, descricao_url, "
+                            "descricao_versao) VALUES (%s,%s,%s,%s,%s) RETURNING id",
+                            (
+                                colecao_id, membro["nome"], membro["descricao_pt"],
+                                membro["descricao_url"], membro["descricao_versao"],
+                            ),
+                        )
+                        membro_id = int(cursor.fetchone()[0])
+                        ids_existentes.append(membro_id)
+                        adicionados["membros"] += 1
+                    ids_membros[membro["id"]] = membro_id
+
+                for tabela, tipo, coluna_quantidade in (
+                    ("eras", "era", "diamantes"),
+                    ("eventos", "evento", "marcadores"),
+                ):
+                    nome_tabela = (
+                        "colecao_eras" if tipo == "era" else "colecao_eventos"
+                    )
+                    colunas = (
+                        "id, colecao_id, membro_id, nome, sigla, diamantes, "
+                        "conquistada, descricao"
+                        if tipo == "era"
+                        else (
+                            "id, colecao_id, membro_id, nome, sigla, marcadores, "
+                            "conquistada, descricao"
+                        )
+                    )
+                    cursor.execute(
+                        f"SELECT {colunas} FROM {nome_tabela} "
+                        "WHERE colecao_id=ANY(%s) ORDER BY id",
+                        (colecoes_destino,),
+                    )
+                    existentes = {}
+                    for registro in cursor.fetchall():
+                        (
+                            registro_id, colecao_id, membro_id, nome, sigla,
+                            quantidade, conquistada, descricao,
+                        ) = registro
+                        chave = (
+                            int(colecao_id),
+                            int(membro_id) if membro_id is not None else None,
+                            str(nome), sigla, int(quantidade),
+                            bool(conquistada), descricao or "",
+                        )
+                        existentes.setdefault(chave, []).append(int(registro_id))
+
+                    registros_processados = {}
+                    for registro in tabelas[tabela]:
+                        colecao_id = ids_colecoes[registro["colecao_id"]]
+                        membro_id = (
+                            ids_membros[registro["membro_id"]]
+                            if registro["membro_id"] is not None
+                            else None
+                        )
+                        chave = (
+                            colecao_id, membro_id, registro["nome"],
+                            registro["sigla"], registro[coluna_quantidade],
+                            registro["conquistada"], registro["descricao"] or "",
+                        )
+                        ocorrencia = registros_processados.get(chave, 0)
+                        registros_processados[chave] = ocorrencia + 1
+                        ids_existentes = existentes.setdefault(chave, [])
+                        if ocorrencia < len(ids_existentes):
+                            registro_id = ids_existentes[ocorrencia]
+                        else:
+                            if tipo == "era":
+                                cursor.execute(
+                                    "INSERT INTO colecao_eras "
+                                    "(colecao_id, membro_id, nome, sigla, diamantes, "
+                                    "conquistada, descricao) "
+                                    "VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id",
+                                    (
+                                        colecao_id, membro_id, registro["nome"],
+                                        registro["sigla"], registro["diamantes"],
+                                        registro["conquistada"],
+                                        registro["descricao"] or "",
+                                    ),
+                                )
+                            else:
+                                cursor.execute(
+                                    "INSERT INTO colecao_eventos "
+                                    "(colecao_id, membro_id, nome, sigla, marcadores, "
+                                    "conquistada, descricao) "
+                                    "VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id",
+                                    (
+                                        colecao_id, membro_id, registro["nome"],
+                                        registro["sigla"], registro["marcadores"],
+                                        registro["conquistada"],
+                                        registro["descricao"] or "",
+                                    ),
+                                )
+                            registro_id = int(cursor.fetchone()[0])
+                            ids_existentes.append(registro_id)
+                            adicionados[tabela] += 1
+                        ids_registros[tipo][registro["id"]] = registro_id
+
+                cursor.execute(
+                    "SELECT tipo, registro_id FROM colecao_historico_conquistas"
+                )
+                ids_historico_existentes = {
+                    (tipo, int(registro_id))
+                    for tipo, registro_id in cursor.fetchall()
+                }
+                cursor.execute(
+                    "SELECT colecao_id, membro_id, tipo, nome, nivel, conquistada_em "
+                    "FROM colecao_historico_conquistas "
+                    "WHERE colecao_id=ANY(%s)",
+                    (colecoes_destino,),
+                )
+                historico_existente = {}
+                for (
+                    colecao_id, membro_id, tipo, nome, nivel, conquistada_em
+                ) in cursor.fetchall():
+                    chave = (
+                        int(colecao_id),
+                        int(membro_id) if membro_id is not None else None,
+                        tipo, nome, int(nivel), _instante_utc(conquistada_em),
+                    )
+                    historico_existente.setdefault(chave, []).append(True)
+                historico_processado = {}
+                for conquista in tabelas["historico"]:
+                    colecao_id = ids_colecoes[conquista["colecao_id"]]
+                    membro_id = (
+                        ids_membros[conquista["membro_id"]]
+                        if conquista["membro_id"] is not None
+                        else None
+                    )
+                    conquistada_em = _instante_utc(conquista["conquistada_em"])
+                    chave = (
+                        colecao_id, membro_id, conquista["tipo"],
+                        conquista["nome"], conquista["nivel"], conquistada_em,
+                    )
+                    ocorrencia = historico_processado.get(chave, 0)
+                    historico_processado[chave] = ocorrencia + 1
+                    existentes = historico_existente.setdefault(chave, [])
+                    if ocorrencia < len(existentes):
+                        continue
+                    registro_id = ids_registros[conquista["tipo"]].get(
+                        conquista["registro_id"]
+                    )
+                    if (
+                        registro_id is not None
+                        and (conquista["tipo"], registro_id)
+                        in ids_historico_existentes
+                    ):
+                        continue
+                    if registro_id is None:
+                        registro_id = -abs(conquista["id"])
+                        while (conquista["tipo"], registro_id) in ids_historico_existentes:
+                            registro_id -= 1
+                    cursor.execute(
+                        "INSERT INTO colecao_historico_conquistas "
+                        "(colecao_id, membro_id, tipo, registro_id, nome, nivel, "
+                        "conquistada_em) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                        (
+                            colecao_id, membro_id, conquista["tipo"], registro_id,
+                            conquista["nome"], conquista["nivel"], conquistada_em,
+                        ),
+                    )
+                    existentes.append(True)
+                    ids_historico_existentes.add((conquista["tipo"], registro_id))
+                    adicionados["historico"] += 1
+
+    return adicionados
+
+
 def texto_navegacao(chave):
     idioma = st.session_state.get("idioma_interface", IDIOMAS[0])
     return TRADUCOES_NAVEGACAO[chave][idioma]
@@ -1285,6 +1620,11 @@ def texto_fotos(chave, **valores):
 def texto_importacao(chave, **valores):
     idioma = st.session_state.get("idioma_interface", IDIOMAS[0])
     return TRADUCOES_NAVEGACAO["importacao"][idioma][chave].format(**valores)
+
+
+def texto_backup(chave, **valores):
+    idioma = st.session_state.get("idioma_interface", IDIOMAS[0])
+    return TRADUCOES_NAVEGACAO["backup"][idioma][chave].format(**valores)
 
 
 def preservar_estado_abas():
@@ -1384,7 +1724,7 @@ def mostrar_como_usar():
 def mostrar_configuracoes_conta(nome, email, avatar_html):
     @st.dialog(
         texto_navegacao("configuracoes_conta"),
-        width="small",
+        width="large",
         position="center",
     )
     def dialog_configuracoes():
@@ -1396,6 +1736,66 @@ def mostrar_configuracoes_conta(nome, email, avatar_html):
         )
         st.caption(texto_navegacao("label_idioma"))
         seletor_idioma()
+        st.divider()
+        st.subheader(texto_backup("titulo"))
+        st.caption(texto_backup("descricao"))
+        try:
+            dados_backup = coletar_backup()
+        except ValueError as erro:
+            st.error(texto_backup("erro_exportacao", erro=erro))
+        except psycopg2.Error as erro:
+            st.error(texto_backup("erro_exportacao", erro=erro))
+        else:
+            st.download_button(
+                texto_backup("baixar"),
+                data=dados_backup,
+                file_name=(
+                    "binderlog-backup-"
+                    f"{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}.json"
+                ),
+                mime="application/json",
+                width="stretch",
+                key="download_full_backup",
+            )
+        arquivo_backup = st.file_uploader(
+            texto_backup("enviar"),
+            type=["json"],
+            key="restore_full_backup_file",
+            max_upload_size=25,
+        )
+        if arquivo_backup is not None:
+            try:
+                pacote = validar_backup(arquivo_backup.getvalue())
+            except ValueError as erro:
+                st.error(texto_backup("erro_arquivo", erro=erro))
+            else:
+                tabelas_backup = pacote["tabelas"]
+                st.caption(
+                    texto_backup(
+                        "previa",
+                        cards=len(tabelas_backup["colecao"]),
+                        membros=len(tabelas_backup["membros"]),
+                        eras=len(tabelas_backup["eras"]),
+                        eventos=len(tabelas_backup["eventos"]),
+                        historico=len(tabelas_backup["historico"]),
+                    )
+                )
+                st.info(texto_backup("aviso"))
+                if st.button(
+                    texto_backup("restaurar"),
+                    type="primary",
+                    width="stretch",
+                    key="restore_full_backup",
+                ):
+                    try:
+                        resultado = restaurar_backup(pacote)
+                    except (psycopg2.Error, RuntimeError) as erro:
+                        st.error(
+                            texto_backup("erro_restauracao", erro=erro)
+                        )
+                    else:
+                        st.success(texto_backup("restaurado", **resultado))
+                        st.rerun(scope="app")
         st.divider()
         if st.button(
             texto_navegacao("sair_conta"),
